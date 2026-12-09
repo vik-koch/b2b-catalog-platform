@@ -24,7 +24,7 @@ export type SegmentSize = keyof typeof sizes;
 const brand: Record<SegmentState, string> = {
   selected: 'bg-primary text-white hover:bg-accent active:bg-primary-press',
   available: `text-ink
-              hover:bg-surface-subtle-hover hover:text-accent
+              hover:bg-surface-subtle-hover hover:text-accent-strong
               active:bg-surface-subtle-press active:text-primary`,
   unavailable: `text-ink-subtle
                 hover:bg-surface-subtle-hover

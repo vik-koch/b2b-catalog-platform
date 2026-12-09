@@ -448,7 +448,7 @@ let nextId = 0;
                 class="flex cursor-pointer items-center justify-center gap-1
                        border-t border-edge px-3 py-2.5 text-sm font-medium
                        text-primary transition-colors
-                       hover:bg-surface-subtle-hover hover:text-accent
+                       hover:bg-surface-subtle-hover hover:text-accent-strong
                        active:text-primary-press"
                 (click)="showAll()"
               >

@@ -33,7 +33,7 @@ const variants = {
                   active:text-white`,
   /** Chromeless until hovered, for controls repeated in a row. */
   ghost: `text-ink
-          hover:bg-surface-subtle-hover hover:text-accent
+          hover:bg-surface-subtle-hover hover:text-accent-strong
           active:bg-surface-subtle-press active:text-primary`,
 } as const;
 

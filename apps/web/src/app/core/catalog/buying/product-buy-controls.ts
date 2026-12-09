@@ -598,7 +598,7 @@ export class ProductBuyControls {
       `flex shrink-0 cursor-pointer items-center justify-center border
        border-edge-strong text-ink transition-colors select-none
        ${this.compact() ? 'w-9' : 'w-10'}
-       hover:bg-surface-subtle-hover hover:text-accent
+       hover:bg-surface-subtle-hover hover:text-accent-strong
        active:bg-surface-subtle-press active:text-primary
        focus-visible:-outline-offset-2
        disabled:cursor-not-allowed disabled:text-ink-disabled`,
