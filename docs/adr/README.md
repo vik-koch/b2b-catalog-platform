@@ -45,7 +45,7 @@ The index below is generated from each record's heading and status line
 | 0026 | [Define a stable sync row contract with per-run intent, applied through a staged preview](0026-catalog-bulk-sync-import-contract-and-run-model.md) | 2026-07-30 | accepted, amended |
 | 0027 | [Keep a fixed page set, make publication and placement per-deployment](0027-fixed-page-set-with-per-deployment-publication.md) | 2026-07-31 | accepted, amended |
 | 0028 | [Back up the media volume, and give the operator scripted off-box copies and restore](0028-media-backups-and-operator-restore.md) | 2026-07-31 | accepted, amended |
-| 0029 | [Attribute bundled dependencies from the build's own notice file, and gate production licenses in CI](0029-third-party-license-attribution-and-policy-gate.md) | 2026-08-01 | accepted |
+| 0029 | [Attribute bundled dependencies from the build's own notice file, and gate production licenses in CI](0029-third-party-license-attribution-and-policy-gate.md) | 2026-08-01 | accepted, amended |
 | 0030 | [Search products with Postgres full-text search scored together with trigram word similarity](0030-product-search-postgres-fts-and-trigram.md) | 2026-08-01 | accepted |
 | 0031 | [Customer tiers are database rows; a product's non-default prices live in a side table](0031-customer-tiers-and-price-lists.md) | 2026-08-04 | accepted, amended |
 | 0032 | [Customer accounts are staff-approved, and self-deletion anonymizes](0032-account-lifecycle-and-staff-approval.md) | 2026-08-06 | accepted, amended |

@@ -148,6 +148,8 @@ test('serves the third-party license notice behind the footer link', async ({
   await expect(page.locator('h1')).toHaveText('Licenses');
   // The list is fetched on hydration, so any entry proves the round trip.
   await expect(page.getByText('@angular/core', { exact: true })).toBeVisible();
+  // The copied-in glyphs, which the build cannot see, are appended to it.
+  await expect(page.getByText('lucide-static', { exact: true })).toBeVisible();
 });
 
 // The marks beside the enquiry button are files in the deployment's assets

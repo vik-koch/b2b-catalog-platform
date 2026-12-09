@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -29,6 +30,10 @@ import {
   isMaintenanceOn,
   isStaffPreview,
 } from './app/storefront/site/maintenance/maintenance.server';
+import {
+  appendOwnedNotices,
+  OWNED_NOTICES,
+} from './app/storefront/site/pages/license-notice.server';
 import { requireEnv } from './env';
 
 const serverDistFolder = dirname(fileURLToPath(import.meta.url));
@@ -136,21 +141,41 @@ app.get('/admin-text.json', (_req, res, next) => {
 /**
  * Attribution for the code shipped to browsers. `extractLicenses` (production
  * builds) writes `3rdpartylicenses.txt` for exactly what esbuild bundled, so
- * it never goes stale. It lands beside `browser/`, so it needs this route;
+ * it never goes stale; the notices of code copied into the repository are
+ * appended to it. It lands beside `browser/`, so it needs this route;
  * /licenses fetches it. Development builds have none: a 404 the page words as
  * "not available in this build".
  */
 const licenseNoticeFile = resolve(serverDistFolder, '../3rdpartylicenses.txt');
+let licenseNotices: Promise<string> | undefined;
 
-app.get('/licenses.txt', (_req, res, next) => {
+function readLicenseNotices(): Promise<string> {
+  licenseNotices ??= (async () => {
+    const owned = await Promise.all(
+      OWNED_NOTICES.map(async (notice) => ({
+        ...notice,
+        text: await readFile(resolve(browserDistFolder, notice.asset), 'utf8'),
+      })),
+    );
+    return appendOwnedNotices(await readFile(licenseNoticeFile, 'utf8'), owned);
+  })();
+  return licenseNotices;
+}
+
+app.get('/licenses.txt', async (_req, res, next) => {
   if (!existsSync(licenseNoticeFile)) {
     res.status(404).end();
     return;
   }
-  res.set('Cache-Control', 'public, max-age=300');
-  res.sendFile(licenseNoticeFile, (error) => {
-    if (error) next(error);
-  });
+  try {
+    res
+      .set('Cache-Control', 'public, max-age=300')
+      .type('text/plain')
+      .send(await readLicenseNotices());
+  } catch (error) {
+    licenseNotices = undefined;
+    next(error);
+  }
 });
 
 app.get('/sitemap.xml', async (_req, res, next) => {

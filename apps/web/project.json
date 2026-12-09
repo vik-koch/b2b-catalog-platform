@@ -19,6 +19,11 @@
           {
             "glob": "**/*",
             "input": "apps/web/public"
+          },
+          {
+            "glob": "LICENSE",
+            "input": "libs/ui/src/icons/glyphs",
+            "output": "notices/lucide"
           }
         ],
         "styles": ["apps/web/src/styles.css"],
