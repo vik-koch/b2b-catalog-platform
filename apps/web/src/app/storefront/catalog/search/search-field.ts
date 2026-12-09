@@ -467,7 +467,7 @@ let nextId = 0;
           class="flex shrink-0 cursor-pointer items-center rounded-r-md
                  border-l-2 border-primary bg-primary px-3 text-sm font-medium
                  text-white transition-colors
-                 peer-[:hover:not(:focus-within)]:border-accent
+                 [@media(hover:hover)]:peer-[:hover:not(:focus-within)]:border-accent
                  peer-focus-within:border-secondary
                  hover:border-accent hover:bg-accent
                  active:border-primary-press active:bg-primary-press

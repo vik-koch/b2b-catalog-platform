@@ -1,7 +1,8 @@
 import { computed, Directive, input } from '@angular/core';
 
 /** Hover wins over open: Tailwind orders the variant after the plain utility. */
-const base = 'transition-colors has-[ui-disclosure-toggle:hover]:border-accent';
+const base =
+  'transition-colors [@media(hover:hover)]:has-[ui-disclosure-toggle:hover]:border-accent';
 
 const borders = {
   open: 'border-secondary',

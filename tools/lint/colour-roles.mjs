@@ -97,6 +97,14 @@ export function tailwindChecks(entryPoint, ignore = []) {
               message: `A literal colour other than black or white. ${COLOR_MESSAGE}`,
             },
             {
+              // `hover:` is gated in ui.css; a `:hover` written into a
+              // selector is not, and sticks after a tap on a touch screen.
+              pattern:
+                '^(?!.*\\[@media\\(hover:hover\\)\\]:).*\\[[^\\]]*:hover',
+              message:
+                'A `:hover` in an arbitrary selector sticks on touch screens; put `[@media(hover:hover)]:` in front, as `hover:` does in ui.css.',
+            },
+            {
               // Typography has a colour theme for every palette name.
               pattern: '(?:^|:)prose-(?!(?:sm|base|lg|xl|2xl|invert)$)[a-z]+$',
               message:

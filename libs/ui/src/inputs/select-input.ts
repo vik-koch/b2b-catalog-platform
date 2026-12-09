@@ -28,7 +28,7 @@ const chevrons = {
   // The chevron follows the select's border states; only the wrapper sees both.
   host: {
     class: `relative block
-            [&:has(select:enabled):not(:focus-within):hover_ui-icon]:text-accent
+            [@media(hover:hover)]:[&:has(select:enabled):not(:focus-within):hover_ui-icon]:text-accent
             [&:focus-within_ui-icon]:text-secondary`,
   },
   template: `

@@ -54,7 +54,9 @@ The floors are WCAG 2.1 AA.
 | `ink-disabled`, lines, separators, a dot beside its own words | none | |
 
 A state keeps its floor: text that turns `accent` on hover still reaches 4.5:1 on the ground it
-hovers over. Colour is never the only sign of a state; a refusal also says so in words.
+hovers over. Colour is never the only sign of a state; a refusal also says so in words. Hover
+answers only a pointer that can hover: a touch screen keeps `:hover` after a tap, so `hover:` is
+gated in `ui.css`, and lint refuses a `:hover` written into a selector without the same gate.
 
 How the defaults meet the floors:
 
