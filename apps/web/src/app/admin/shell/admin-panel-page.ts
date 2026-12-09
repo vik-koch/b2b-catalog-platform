@@ -43,8 +43,8 @@ import { BuildInfoService } from '../platform/build-info.service';
 import { adminMomentFormat } from '../platform/dates/admin-date';
 import { OwnershipService } from '../platform/ownership/ownership.service';
 import { MaintenanceSwitchService } from '../site/maintenance-switch.service';
-import { PanelCard } from './panel-card';
-import { PanelRow } from './panel-row';
+import { PanelCard } from './ui/panel-card';
+import { PanelRow } from './ui/panel-row';
 
 /**
  * The staff's first screen: orders and accounts, then what changes the shop's

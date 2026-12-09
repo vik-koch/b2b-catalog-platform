@@ -40,7 +40,7 @@ import { OwnershipService } from '../platform/ownership/ownership.service';
 import { SettingChangesService } from '../platform/setting-changes.service';
 import { MaintenanceSwitchService } from '../site/maintenance-switch.service';
 import { ADMIN_SITE_TEXT } from '../site/site-text';
-import { SwitchCard } from './switch-card';
+import { SwitchCard } from './ui/switch-card';
 
 /**
  * The two runtime switches and their one trail, read together when something

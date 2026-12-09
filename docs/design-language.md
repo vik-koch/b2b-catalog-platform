@@ -196,7 +196,9 @@ semibold are barely apart, so a deployment that ships its own font sets
 
 Glyphs are [Lucide](https://lucide.dev)'s (ISC), owned as data: one constant per glyph in
 [icons/glyphs/](../libs/ui/src/icons/glyphs/), drawn by one `Icon` component
-([ADR 0008](adr/0008-tailwind-owned-primitives-runtime-theming.md)).
+([ADR 0008](adr/0008-tailwind-owned-primitives-runtime-theming.md)). Lucide's licence sits beside
+them as `LICENSE` and ships on the `/licenses` page
+([ADR 0029](adr/0029-third-party-license-attribution-and-policy-gate.md)).
 
 - **One stroke weight**, 1.75 on Lucide's 24-unit grid, the same on both sides of the app. Emphasis
   raises it to 2.25 (the navigation's current tab) through `--icon-stroke-width`; nothing else

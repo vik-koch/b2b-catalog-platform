@@ -79,3 +79,11 @@ reviewer sees rather than a line in an allowlist.
 - (−) Server-side dependencies get no attribution page. That is the intended
   reading of the licenses, not an omission — revisit it if any part of the API
   is ever distributed as a binary or an image handed to a third party.
+
+## Amendment — 2026-12-09: code copied in, not installed
+
+The build lists only what esbuild took from `node_modules`, so the Lucide glyphs
+copied into `libs/ui/src/icons/glyphs` shipped without their notice. Their
+`LICENSE` sits beside them, the build copies it into the browser output, and the
+SSR tier appends it to the build's file in the same format (`OWNED_NOTICES` in
+`license-notice.server.ts`). Copying in other code adds an entry there.
