@@ -331,6 +331,14 @@ export function buildMailPreviews(
       content: invitationMail('invite-token', text, 'created'),
     },
     {
+      slug: 'invitation-resent',
+      shows: 'invitationResent',
+      group: 'Signing up and getting in',
+      title: 'Invitation — sent again',
+      note: 'The same link once more, from the login form or from staff, worded for whoever made the account.',
+      content: invitationMail('invite-token', text, 'resent'),
+    },
+    {
       slug: 'password-reset',
       shows: 'passwordReset',
       group: 'The account itself',

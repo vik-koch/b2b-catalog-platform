@@ -34,6 +34,13 @@
       "body": "Wir haben Ihnen in unserem Onlineshop ein Kundenkonto eingerichtet. Wählen Sie ein Passwort, und Sie können sofort bestellen.",
       "action": "Passwort wählen"
     },
+    "invitationResent": {
+      "subject": "Wählen Sie ein Passwort für Ihr Konto",
+      "preheader": "Ein neuer Link für Ihre erste Anmeldung.",
+      "heading": "Wählen Sie ein Passwort für Ihr Konto",
+      "body": "Hier ist ein neuer Link zu Ihrem Kundenkonto in unserem Onlineshop. Wählen Sie ein Passwort, und Sie können sofort bestellen. Frühere Links von uns funktionieren nicht mehr.",
+      "action": "Passwort wählen"
+    },
     "passwordReset": {
       "subject": "Passwort zurücksetzen",
       "preheader": "Wählen Sie ein neues Passwort für Ihr Konto.",

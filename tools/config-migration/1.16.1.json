@@ -3,6 +3,15 @@
   "keys": {
     "texts/storefront.json:ordering.checkout.errors.preferredDateUnavailable": {
       "new": "The day you asked for is no longer on offer. Please choose another below."
+    },
+    "texts/mail.json:accounts.invitationResent": {
+      "new": {
+        "subject": "Choose a password for your account",
+        "preheader": "A new link to sign in for the first time.",
+        "heading": "Choose a password for your account",
+        "body": "Here is a new link to your customer account at our online shop. Choose a password and you can start ordering right away. Any link we sent you before no longer works.",
+        "action": "Choose your password"
+      }
     }
   },
   "drop": [],
