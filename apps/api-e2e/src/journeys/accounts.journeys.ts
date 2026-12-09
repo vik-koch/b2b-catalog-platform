@@ -202,7 +202,7 @@ export const accountJourneys: readonly AccountJourney[] = [
         what: 'A manager sends them a link.',
         actor: 'manager',
         action: 'sendPasswordLink',
-        expect: { mail: ['invitationApproved'] },
+        expect: { mail: ['invitationResent'] },
       },
       {
         what: 'They follow it and choose a password.',

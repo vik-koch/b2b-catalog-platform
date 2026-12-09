@@ -702,7 +702,7 @@ Three roles exist: **admin** (full access: products, users, and role assignment)
 
 #### <a id="fr-auth-04"></a>FR-AUTH-04 — Manager account administration
 
-Manager can view all registered users, approve pending registrations, and assign or change a user's customer tier. Manager can also deactivate an approved account — ending its sessions, while leaving the password it holds alone — and reactivate it later, which returns it to the state it was in: usable with the password its owner already chose, or awaiting one where they never chose it. Neither direction notifies the account holder. A manager may also send an account a way back in — the invitation while it has no password, the reset link once it has — for somebody who asks the shop instead of using the form ([FR-AUTH-02](#fr-auth-02)). Changing a user's **role** is admin-only.
+Manager can view all registered users, approve pending registrations, and assign or change a user's customer tier. Manager can also deactivate an approved account — ending its sessions, while leaving the password it holds alone — and reactivate it later, which returns it to the state it was in: usable with the password its owner already chose, or awaiting one where they never chose it. Neither direction notifies the account holder. A manager may also send an account a way back in — the invitation while it has no password, the reset link once it has — for somebody who asks the shop instead of using the form ([FR-AUTH-02](#fr-auth-02)). An invitation sent again, from here or from that form, does not say how the account came about. Changing a user's **role** is admin-only.
 
 #### <a id="fr-auth-05"></a>FR-AUTH-05 — Tier to price-list mapping
 

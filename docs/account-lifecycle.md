@@ -91,8 +91,8 @@ the form. It is the same link and the same message either way.
 ## What gets written to an account holder
 
 Every message the app can send is rendered in [the email gallery](mail.md).
-Four of them belong to an account rather than to an order: the registration
-receipt, the two invitations (approved, or created by staff), the password-reset
+These belong to an account rather than to an order: the registration receipt,
+the invitations (approved, created by staff, or sent again), the password-reset
 link, and the confirmation that an account was deleted.
 
 Everything else staff do to an account is silent. Approving is not, because it
@@ -222,12 +222,12 @@ state no single action reaches.
 
 **Which leaves it.** Where it stands: `invited`<br>Can sign in: `no`<br>Price group: `base`
 
-| #   | What happens                          | Who      | What changes                                                                    |
-| --- | ------------------------------------- | -------- | ------------------------------------------------------------------------------- |
-| 1   | A manager switches the account off.   | manager  | Where it stands: `disabled`                                                     |
-| 2   | A manager switches it back on.        | manager  | Where it stands: `invited`<br>Can sign in: `no`                                 |
-| 3   | A manager sends them a link.          | manager  | Mail to the account holder: [`invitationApproved`](mail.md#invitation-approved) |
-| 4   | They follow it and choose a password. | customer | Where it stands: `active`<br>Can sign in: `yes`                                 |
+| #   | What happens                          | Who      | What changes                                                                |
+| --- | ------------------------------------- | -------- | --------------------------------------------------------------------------- |
+| 1   | A manager switches the account off.   | manager  | Where it stands: `disabled`                                                 |
+| 2   | A manager switches it back on.        | manager  | Where it stands: `invited`<br>Can sign in: `no`                             |
+| 3   | A manager sends them a link.          | manager  | Mail to the account holder: [`invitationResent`](mail.md#invitation-resent) |
+| 4   | They follow it and choose a password. | customer | Where it stands: `active`<br>Can sign in: `yes`                             |
 
 </details>
 

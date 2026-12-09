@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { hash } from '@node-rs/argon2';
 import axios from 'axios';
 import { Client } from 'pg';
 
-import { requireEnv } from '../support/env';
+import { configFile, requireEnv } from '../support/env';
 import {
   deleteMatching,
   messageBody,
@@ -16,6 +17,13 @@ const PENDING_EMAIL = `e2e-forgot-pending-${SUFFIX}@example.com`;
 const DISABLED_EMAIL = `e2e-forgot-disabled-${SUFFIX}@example.com`;
 const UNKNOWN_EMAIL = `e2e-forgot-nobody-${SUFFIX}@example.com`;
 const PASSWORD = 'e2e-forgot-password';
+
+/** The resend's own subject: it may not claim the account was approved. */
+const RESENT_SUBJECT = (
+  JSON.parse(readFileSync(configFile('texts/mail.json'), 'utf8')) as {
+    accounts: { invitationResent: { subject: string } };
+  }
+).accounts.invitationResent.subject;
 
 const seeded = [ACTIVE_EMAIL, INVITED_EMAIL, PENDING_EMAIL, DISABLED_EMAIL];
 
@@ -145,6 +153,7 @@ describe('/auth/forgot-password', () => {
 
     const messages = await messagesMatching(INVITED_EMAIL);
     expect(messages).toHaveLength(1);
+    expect(messages[0].Subject).toBe(RESENT_SUBJECT);
     const token = tokenFrom((await messageBody(messages[0].ID)).HTML);
 
     const described = await axios.get(`/auth/password-token/${token}`, {
