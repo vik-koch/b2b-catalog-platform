@@ -34,6 +34,13 @@
       "body": "We have set up a customer account for you at our online shop. Choose a password and you can start ordering right away.",
       "action": "Choose your password"
     },
+    "invitationResent": {
+      "subject": "Choose a password for your account",
+      "preheader": "A new link to sign in for the first time.",
+      "heading": "Choose a password for your account",
+      "body": "Here is a new link to your customer account at our online shop. Choose a password and you can start ordering right away. Any link we sent you before no longer works.",
+      "action": "Choose your password"
+    },
     "passwordReset": {
       "subject": "Reset your password",
       "preheader": "Choose a new password for your account.",

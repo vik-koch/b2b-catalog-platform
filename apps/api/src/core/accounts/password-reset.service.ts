@@ -51,17 +51,11 @@ export class PasswordResetService {
     id: string;
     email: string;
     status: string;
-    /** A row's or a serialized timestamp; only its presence is read. */
-    approvedAt: Date | string | null;
   }): Promise<void> {
     if (user.status === 'invited') {
       const token = await this.tokens.issue(user.id, INVITE_TTL_MS);
       await this.mail.dispatch(
-        invitationMail(
-          token,
-          this.text,
-          user.approvedAt ? 'approved' : 'created',
-        ),
+        invitationMail(token, this.text, 'resent'),
         { to: user.email },
         'invitation',
       );

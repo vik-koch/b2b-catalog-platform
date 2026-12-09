@@ -41,6 +41,19 @@ export const accountsMailTextShape = {
     })
     .strict(),
   /**
+   * The invitation again, sent from the login form or by staff. Neutral:
+   * approval, staff and the customer sync all leave the same row behind.
+   */
+  invitationResent: z
+    .object({
+      subject: z.string(),
+      preheader: z.string(),
+      heading: z.string(),
+      body: z.string(),
+      action: z.string(),
+    })
+    .strict(),
+  /**
    * The reset link somebody asked for from the login page (FR-AUTH-02).
    * Carries its own `expiry` rather than `common.linkExpiry`: a reset link
    * lives an hour, an invitation a week.

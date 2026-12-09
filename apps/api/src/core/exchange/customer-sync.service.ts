@@ -231,6 +231,7 @@ export class CustomerSyncService {
       plan: CustomerSyncPlan;
       invitedIds: string[];
       mailLinkIds: string[];
+      approveIds: string[];
     };
     try {
       outcome = await this.db.transaction(async (tx) => {
@@ -292,6 +293,7 @@ export class CustomerSyncService {
           plan,
           invitedIds,
           mailLinkIds: actions.mailLinkIds,
+          approveIds: actions.approveIds,
         };
       });
     } catch (error) {
@@ -305,7 +307,11 @@ export class CustomerSyncService {
       throw error;
     }
 
-    await this.sendLinks(outcome.invitedIds, outcome.mailLinkIds);
+    await this.sendLinks(
+      outcome.invitedIds,
+      outcome.mailLinkIds,
+      outcome.approveIds,
+    );
     return {
       run: outcome.run,
       applied: outcome.plan.summary,
@@ -419,14 +425,22 @@ export class CustomerSyncService {
   private async sendLinks(
     invitedIds: string[],
     mailLinkIds: string[],
+    approveIds: string[],
   ): Promise<void> {
     for (const id of invitedIds) {
       const user = await this.staffUsers.findById(id);
       if (user) await this.invitations.send(user, 'created');
     }
+    // An approval in this run is the first invitation, worded as a manager's
+    // would be; any other link is a resend and says nothing of the origin.
+    const approved = new Set(approveIds);
     for (const id of mailLinkIds) {
       const user = await this.staffUsers.findById(id);
       if (!user) continue;
+      if (approved.has(id) && user.status === 'invited') {
+        await this.invitations.send(user, 'approved');
+        continue;
+      }
       try {
         await this.invitations.sendPasswordLink(user);
       } catch (error) {

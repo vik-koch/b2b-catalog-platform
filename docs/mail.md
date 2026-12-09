@@ -70,6 +70,17 @@ The same link for an account nobody applied for, so it says where the account ca
 
 [View rendered](https://htmlpreview.github.io/?https://raw.githubusercontent.com/vik-koch/b2b-catalog-platform/HEAD/docs/mail/invitation-created.html) · [HTML source](mail/invitation-created.html) · [Plain text](mail/invitation-created.txt)
 
+<a id="invitation-resent"></a>
+
+### Invitation — sent again
+
+The same link once more, from the login form or from staff, worded for whoever made the account.
+
+**Subject:** Choose a password for your account  
+**Preheader:** A new link to sign in for the first time.
+
+[View rendered](https://htmlpreview.github.io/?https://raw.githubusercontent.com/vik-koch/b2b-catalog-platform/HEAD/docs/mail/invitation-resent.html) · [HTML source](mail/invitation-resent.html) · [Plain text](mail/invitation-resent.txt)
+
 ## The account itself
 
 <a id="password-reset"></a>

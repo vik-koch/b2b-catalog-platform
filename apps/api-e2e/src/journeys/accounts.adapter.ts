@@ -109,6 +109,7 @@ const MAIL_KINDS: Readonly<Record<string, string>> = {
   registrationReceived: 'registrationReceived',
   accountApproved: 'invitationApproved',
   accountCreated: 'invitationCreated',
+  invitationResent: 'invitationResent',
   passwordReset: 'passwordReset',
   accountDeleted: 'accountDeleted',
 };

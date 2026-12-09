@@ -1,6 +1,6 @@
 # 0032 — Customer accounts are staff-approved, and self-deletion anonymizes
 
-**Status:** accepted (amended 2026-08-23) · **Date:** 2026-08-06
+**Status:** accepted (amended 2026-08-23, 2026-09-09, 2026-12-09) · **Date:** 2026-08-06
 
 ## Context
 
@@ -298,3 +298,18 @@ account's status in the one place the login form decides it too.
 - (−) Accounts deactivated before this release have no password to come back
   to, so they reactivate to `invited` as they always did. That is correct
   rather than a migration gap, and the release notes say so.
+
+## Amendment — 2026-12-09: a re-sent invitation is worded for anyone
+
+The wart the last amendment closed was only half of it. A re-sent invitation
+still picked its wording from `approvedAt`, and approval, staff creation and the
+customer sync all set it, so an account staff made or a sync created was told
+its registration had been approved. Nothing in the row says how the account came
+about, and storing that would again be state kept to pick a subject line.
+
+So a resend, from the login form or from the account screen, has one wording of
+its own that names no origin. The first invitation keeps the two it had.
+
+- (+) No mail claims a history the account does not have.
+- (−) A resend no longer reminds the holder whether they applied or were set up;
+  the first mail already said it.
