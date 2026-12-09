@@ -16,6 +16,7 @@ import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { usePageSeo } from '../../platform/page-seo';
 import { ADMIN_ACCOUNTS_TEXT } from '../accounts/accounts-text';
 import { OwnershipService } from '../platform/ownership/ownership.service';
+import { LockedNote } from '../platform/ownership/ui/locked-note';
 import {
   CUSTOMER_SYNC_PRESETS,
   customerPresetFor,
@@ -39,6 +40,7 @@ import { SyncUploadForm } from './ui/sync-upload-form';
   imports: [
     Button,
     Link,
+    LockedNote,
     PageHeader,
     RouterLink,
     SyncCustomerPlanView,
@@ -58,13 +60,9 @@ import { SyncUploadForm } from './ui/sync-upload-form';
       <!-- Replaced rather than disabled while the area is owned: a greyed
            form invites an attempt the API would refuse. -->
       @if (owned()) {
-        <p
-          class="rounded-md border border-edge bg-surface px-4 py-3 text-sm
-                 text-ink-subtle"
-          role="status"
-        >
+        <app-locked-note>
           {{ text.formatErrors['customers-externally-owned'] }}
-        </p>
+        </app-locked-note>
       } @else {
         <app-sync-upload-form
           [presets]="presets"
