@@ -360,6 +360,9 @@ export class DataGrid<T> {
   /** Whether a row is over, and greyed. A card template applies it itself:
    * only it knows which part is the body and which the buttons. */
   readonly muted = input<(row: T) => boolean>(() => false);
+  /** False while a cell still waits on a second request (a name for an id):
+   * widths measured then would be frozen around a blank. */
+  readonly cellsLoaded = input(true);
   /** What went wrong with a row's own action, said under it; null for none. */
   readonly rowError = input<(row: T) => string | null>(() => null);
   /** Narrowings with no column: chips, counted with the column filters. */
@@ -528,7 +531,7 @@ export class DataGrid<T> {
     // Measured once rows are laid out: a bare header sizes to its headings.
     afterRenderEffect(() => {
       if (this.narrow() || this.widths() !== null) return;
-      if (this.rows().length === 0) return;
+      if (this.rows().length === 0 || !this.cellsLoaded()) return;
       const cells = this.headerCells();
       if (cells.length !== this.columns().length) return;
       const flexible = cells.filter(

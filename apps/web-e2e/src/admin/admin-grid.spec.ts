@@ -176,6 +176,59 @@ test.describe('the product grid stock column', () => {
   });
 });
 
+/** A row action the server fails (deferred fix #1): the grid says so under the
+ * row it belongs to, and the request is answered here, so nothing changes. */
+test.describe('the product grid row actions', () => {
+  test('says under the row when publishing it failed', async ({ page }) => {
+    await logIn(page);
+    await page.route('**/admin/catalog/products/*/published', (route) =>
+      route.fulfill({ status: 500, body: '{}' }),
+    );
+    await page.goto('/admin/products?state=unpublished');
+
+    const record = page.locator('tbody tr, li').filter({
+      has: page.getByRole('button', { name: 'Publish' }),
+    });
+    await expect(record.first()).toBeVisible();
+    await record.first().getByRole('button', { name: 'Publish' }).click();
+
+    await expect(page.getByRole('alert')).toHaveText(
+      'This change could not be saved. Please try again.',
+    );
+  });
+});
+
+/** Widths frozen while the category names were still on their way would be
+ * cut to a blank column. */
+test.describe('the product grid widths', () => {
+  test.skip(
+    ({ isMobile }) => !!isMobile,
+    'a phone gets the list of records, which has no columns to measure',
+  );
+
+  test('waits for the category names before measuring', async ({ page }) => {
+    await logIn(page);
+    await page.goto('/admin/products');
+    await expect(page.locator('colgroup col').first()).toBeAttached();
+    const prompt = await columnWidths(page);
+
+    let release: (() => void) | undefined;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/admin/catalog/categories', async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.reload();
+    await expect(page.locator('tbody tr').first()).toBeVisible();
+    // Rows are drawn and the names are not: nothing is frozen yet.
+    await expect(page.locator('colgroup')).toHaveCount(0);
+
+    release?.();
+    await expect(page.locator('colgroup col').first()).toBeAttached();
+    expect(await columnWidths(page)).toEqual(prompt);
+  });
+});
+
 test.describe('admin grids on a phone', () => {
   // Also under the desktop project, at a phone's width: the shape is chosen by
   // how wide the window is, and nothing here needs a touch screen.

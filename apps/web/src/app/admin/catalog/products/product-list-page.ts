@@ -162,6 +162,7 @@ function knownValues<T extends string>(
         [trackBy]="bySlug"
         [muted]="isDeleted"
         [rowError]="rowErrorOf"
+        [cellsLoaded]="!categories.isLoading()"
         [sort]="headerSort()"
         [defaultSort]="defaultSort"
         [defaultSortLabel]="text.bestMatch"
