@@ -196,7 +196,11 @@ export class HiddenProductsSection {
     this.busy.set(item.slug);
     this.error.set(null);
     try {
-      await (await this.catalog()).setPublished(item.slug, true);
+      const result = await (await this.catalog()).setPublished(item.slug, true);
+      if (!result.ok) {
+        this.error.set(this.text.revealError);
+        return;
+      }
       this.hidden.reload();
       this.published.emit();
     } catch {

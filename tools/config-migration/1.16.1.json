@@ -12,6 +12,9 @@
         "body": "Here is a new link to your customer account at our online shop. Choose a password and you can start ordering right away. Any link we sent you before no longer works.",
         "action": "Choose your password"
       }
+    },
+    "texts/admin.json:catalog.products.list.actionError": {
+      "new": "This change could not be saved. Please try again."
     }
   },
   "drop": [],

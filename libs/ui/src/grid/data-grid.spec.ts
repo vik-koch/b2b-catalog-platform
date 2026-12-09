@@ -51,6 +51,7 @@ const columns: GridColumn[] = [
       [sort]="null"
       [total]="total()"
       [filtered]="filtered()"
+      [rowError]="rowError()"
       countLabel="Rows: {count}"
       emptyMessage="Nothing here"
     >
@@ -70,6 +71,7 @@ class Host {
   readonly rows = signal<Row[]>(rows);
   readonly total = signal<number | null>(null);
   readonly filtered = signal(false);
+  readonly rowError = signal<(row: Row) => string | null>(() => null);
   readonly byId = (row: Row): string => row.id;
 }
 
@@ -149,6 +151,23 @@ describe('DataGrid on a desktop (FR-ADM-05)', () => {
     expect(el.querySelector('.name-cell')?.textContent).toContain('Alex');
   });
 
+  it('says under a row what went wrong with it, across every column', () => {
+    const { fixture, el } = render();
+    fixture.componentInstance.rowError.set((row) =>
+      row.id === '1' ? 'Could not save' : null,
+    );
+    fixture.detectChanges();
+
+    const bodyRows = el.querySelectorAll('tbody tr');
+    expect(bodyRows.length).toBe(rows.length + 1);
+    const note = bodyRows[1].querySelector('td');
+    expect(note?.getAttribute('colspan')).toBe(String(columns.length));
+    expect(note?.querySelector('[role="alert"]')?.textContent).toContain(
+      'Could not save',
+    );
+    expect(bodyRows[2].textContent).toContain('Sam');
+  });
+
   // Nothing measured yet (a test DOM lays nothing out), so the browser still
   // owns the widths and there is no boundary to drag.
   it('leaves the columns to the browser until they have been measured', () => {
@@ -225,6 +244,20 @@ describe('DataGrid on a phone', () => {
     expect(items.length).toBe(rows.length);
     expect(items[0].textContent).toContain('Alex — active');
     expect(el.textContent).toContain('Rows: 2');
+  });
+
+  it('says in the card what went wrong with its record', () => {
+    const { fixture, el } = render();
+    fixture.componentInstance.rowError.set((row) =>
+      row.id === '2' ? 'Could not save' : null,
+    );
+    fixture.detectChanges();
+
+    const items = el.querySelectorAll('li');
+    expect(items[0].querySelector('[role="alert"]')).toBeNull();
+    expect(items[1].querySelector('[role="alert"]')?.textContent).toContain(
+      'Could not save',
+    );
   });
 
   // The filters live in the column headings, and there are none here: without

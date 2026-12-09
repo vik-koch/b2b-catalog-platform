@@ -21,6 +21,7 @@ import { TextButton } from '../actions/text-button';
 import { COUNT_DOT } from '../content/count-dot';
 import { fill } from '../core/fill';
 import { injectNarrowScreen, NarrowBreakpoint } from '../core/narrow-screen';
+import { ErrorText } from '../fields/error-text';
 import { funnelIcon } from '../icons/glyphs/funnel';
 import { Icon } from '../icons/icon';
 import { Popover } from '../overlay/popover';
@@ -76,6 +77,7 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
     IconButton,
     Icon,
     Popover,
+    ErrorText,
   ],
   template: `
     @if (narrow()) {
@@ -109,6 +111,9 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
                   [ngTemplateOutlet]="card().template"
                   [ngTemplateOutletContext]="{ $implicit: row }"
                 />
+                @if (rowError()(row); as message) {
+                  <p uiErrorText class="mt-2" role="alert">{{ message }}</p>
+                }
               </li>
             }
           </ul>
@@ -295,12 +300,21 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
               </thead>
               <tbody class="divide-y divide-edge-subtle">
                 @for (row of rows(); track trackBy()(row)) {
-                  <tr [class]="rowClasses(row)">
+                  @let message = rowError()(row);
+                  <!-- The line under the row joins it: no divider between. -->
+                  <tr [class]="rowClasses(row)" [class.border-b-0]="!!message">
                     <ng-container
                       [ngTemplateOutlet]="cells().template"
                       [ngTemplateOutletContext]="{ $implicit: row }"
                     />
                   </tr>
+                  @if (message) {
+                    <tr>
+                      <td [attr.colspan]="columns().length" class="pt-0!">
+                        <p uiErrorText role="alert">{{ message }}</p>
+                      </td>
+                    </tr>
+                  }
                 }
               </tbody>
             </table>
@@ -346,6 +360,8 @@ export class DataGrid<T> {
   /** Whether a row is over, and greyed. A card template applies it itself:
    * only it knows which part is the body and which the buttons. */
   readonly muted = input<(row: T) => boolean>(() => false);
+  /** What went wrong with a row's own action, said under it; null for none. */
+  readonly rowError = input<(row: T) => string | null>(() => null);
   /** Narrowings with no column: chips, counted with the column filters. */
   readonly chips = input<readonly GridChip[]>([]);
   /** Facts asked either way: a panel behind the `factsHeading` column's

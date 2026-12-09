@@ -67,12 +67,16 @@ export class ProductsService implements EditModeCatalog {
     return { ok: true, product: result.data };
   }
 
-  remove(slug: string): Promise<AdminProduct> {
-    return this.afterWork(this.client.deleteProduct({ params: { slug } }));
+  remove(slug: string): Promise<ProductSaveResult> {
+    return this.afterWork(
+      this.saved(this.client.deleteProduct({ params: { slug } })),
+    );
   }
 
-  restore(slug: string): Promise<AdminProduct> {
-    return this.afterWork(this.client.restoreProduct({ params: { slug } }));
+  restore(slug: string): Promise<ProductSaveResult> {
+    return this.afterWork(
+      this.saved(this.client.restoreProduct({ params: { slug } })),
+    );
   }
 
   /** Deletes a deleted product for good (FR-ADM-21). */
@@ -88,12 +92,14 @@ export class ProductsService implements EditModeCatalog {
     return { ok: true };
   }
 
-  setPublished(slug: string, published: boolean): Promise<AdminProduct> {
+  setPublished(slug: string, published: boolean): Promise<ProductSaveResult> {
     return this.afterWork(
-      this.client.setProductPublished({
-        params: { slug },
-        body: { published },
-      }),
+      this.saved(
+        this.client.setProductPublished({
+          params: { slug },
+          body: { published },
+        }),
+      ),
     );
   }
 
