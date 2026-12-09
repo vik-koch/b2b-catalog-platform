@@ -223,6 +223,7 @@
         "stateLive": "Live",
         "deletedMatches": "Deleted products matching: {count}.",
         "showDeleted": "Show deleted products",
+        "actionError": "This change could not be saved. Please try again.",
         "allCategories": "All categories",
         "categoryDirect": "{name}, without subcategories",
         "stock": "Stock",

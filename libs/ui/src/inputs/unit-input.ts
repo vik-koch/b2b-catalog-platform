@@ -23,7 +23,7 @@ const compactUnit = 'sm:pr-2';
   host: {
     class: `flex items-center rounded-md border border-edge-strong bg-white
             transition-colors
-            [&:has(input:enabled):not(:focus-within):hover]:border-accent
+            [@media(hover:hover)]:[&:has(input:enabled):not(:focus-within):hover]:border-accent
             focus-within:border-secondary focus-within:outline-1
             focus-within:-outline-offset-1 focus-within:outline-secondary
             has-[input:disabled]:bg-surface`,

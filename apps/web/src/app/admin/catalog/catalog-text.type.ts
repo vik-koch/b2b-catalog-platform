@@ -91,6 +91,9 @@ export const adminCatalogTextShape = {
            * link that switches to them. */
           deletedMatches: z.string(),
           showDeleted: z.string(),
+          /** Under a row whose publish, delete or restore failed for a
+           * reason the server did not name. */
+          actionError: z.string(),
           allCategories: z.string(),
           /** The category filter's option for the products filed in a
            * category itself, not in its subcategories. `{name}` is the

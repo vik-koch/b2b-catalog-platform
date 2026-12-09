@@ -85,7 +85,11 @@ import {
 } from './product-grid-query';
 import { PurgeText, purgeWithConfirmation } from './product-removal';
 import { ProductRowActions, ProductRowState } from './product-row-actions';
-import { ProductsService } from './products.service';
+import {
+  ProductSaveErrorCode,
+  ProductSaveResult,
+  ProductsService,
+} from './products.service';
 
 /** The category filter's "without subcategories" option; a uuid never ends
  * this way. */
@@ -157,6 +161,8 @@ function knownValues<T extends string>(
         [rows]="data.items"
         [trackBy]="bySlug"
         [muted]="isDeleted"
+        [rowError]="rowErrorOf"
+        [cellsLoaded]="!categories.isLoading()"
         [sort]="headerSort()"
         [defaultSort]="defaultSort"
         [defaultSortLabel]="text.bestMatch"
@@ -543,7 +549,7 @@ export class ProductListPage {
       this.stateKey() !== DEFAULT_STATE,
   );
 
-  private readonly categories = resource({
+  protected readonly categories = resource({
     loader: () => this.categoriesService.list(),
   });
   protected readonly categoryOf = computed(
@@ -818,8 +824,9 @@ export class ProductListPage {
     }
     this.publishing.set(item.slug);
     try {
-      await this.productsService.setPublished(item.slug, publish);
-      this.products.reload();
+      await this.act(item, () =>
+        this.productsService.setPublished(item.slug, publish),
+      );
     } finally {
       this.publishing.set(null);
     }
@@ -834,11 +841,11 @@ export class ProductListPage {
   /** Unconfirmed: the row has already said why a live product cannot go, and
    * restore undoes the rest in one click (FR-ADM-01). */
   protected async remove(item: ProductRowState): Promise<void> {
-    await this.productsService.remove(item.slug);
-    this.products.reload();
+    await this.act(item, () => this.productsService.remove(item.slug));
   }
 
   protected async purge(item: ProductRowState): Promise<void> {
+    this.rowError.set(null);
     await purgeWithConfirmation(
       this.confirm,
       this.productsService,
@@ -850,8 +857,39 @@ export class ProductListPage {
   }
 
   protected async restore(item: ProductRowState): Promise<void> {
-    await this.productsService.restore(item.slug);
+    await this.act(item, () => this.productsService.restore(item.slug));
+  }
+
+  /** One row's failure at a time: the next action on any row clears it. */
+  private readonly rowError = signal<{ slug: string; message: string } | null>(
+    null,
+  );
+
+  protected readonly rowErrorOf = (item: { slug: string }): string | null => {
+    const error = this.rowError();
+    return error?.slug === item.slug ? error.message : null;
+  };
+
+  /** A refusal reloads too: it usually means the row is out of date. */
+  private async act(
+    item: ProductRowState,
+    call: () => Promise<ProductSaveResult>,
+  ): Promise<void> {
+    this.rowError.set(null);
+    const result = await call().catch(() => null);
+    if (!result?.ok) {
+      this.rowError.set({
+        slug: item.slug,
+        message: result ? this.refusalText(result.code) : this.text.actionError,
+      });
+    }
     this.products.reload();
+  }
+
+  private refusalText(code: ProductSaveErrorCode): string {
+    return code === 'catalog-externally-owned'
+      ? this.adminCatalogText.ownership.productRestore
+      : this.adminCatalogText.catalogErrors[code];
   }
 
   constructor() {

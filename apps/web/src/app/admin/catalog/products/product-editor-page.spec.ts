@@ -160,7 +160,9 @@ async function render(
     updateProduct: vi
       .fn()
       .mockResolvedValue({ ok: true, product: storedProduct }),
-    setProductPublished: vi.fn().mockResolvedValue(publishedProduct),
+    setProductPublished: vi
+      .fn()
+      .mockResolvedValue({ ok: true, product: publishedProduct }),
     navigate: vi.fn().mockResolvedValue(true),
     ask: vi.fn().mockResolvedValue(true),
     unpublishMessage: vi.fn().mockResolvedValue('Take it off?'),

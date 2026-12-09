@@ -294,8 +294,11 @@ body {
   transition: background-color 150ms;
 }
 
-a:hover .logo-mark {
-  background-color: var(--color-accent);
+/* Gated as `hover:` is in ui.css: a touch screen keeps `:hover` after a tap. */
+@media (hover: hover) {
+  a:hover .logo-mark {
+    background-color: var(--color-accent);
+  }
 }
 
 a:active .logo-mark {
@@ -319,8 +322,10 @@ a:active .logo-mark {
   transition: background-color 150ms;
 }
 
-a:hover .elsewhere-mark {
-  background-color: var(--color-accent);
+@media (hover: hover) {
+  a:hover .elsewhere-mark {
+    background-color: var(--color-accent);
+  }
 }
 
 a:active .elsewhere-mark {
@@ -497,9 +502,11 @@ body:has(dialog[open]) {
     color 150ms,
     text-decoration-color 150ms;
 }
-.prose a:hover {
-  color: var(--color-accent);
-  text-decoration-color: var(--color-accent);
+@media (hover: hover) {
+  .prose a:hover {
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+  }
 }
 
 /*

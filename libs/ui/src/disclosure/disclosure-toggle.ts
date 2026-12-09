@@ -35,7 +35,7 @@ import { Icon } from '../icons/icon';
       <ui-icon
         [glyph]="chevronDownIcon"
         class="size-4 shrink-0 text-ink-subtle transition-[transform,color]
-               [button:hover_&]:text-accent"
+               [@media(hover:hover)]:[button:hover_&]:text-accent"
         [class.rotate-180]="open()"
       />
     </button>

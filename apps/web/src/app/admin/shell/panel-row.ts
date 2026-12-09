@@ -53,7 +53,7 @@ export function panelRowFloor(height: number): number {
         #labelEl
         [routerLink]="link()"
         [queryParams]="queryParams()"
-        class="after:absolute after:inset-0 group-hover/row:text-accent"
+        class="after:absolute after:inset-0 group-hover/row:text-accent-strong"
       >
         {{ label() }}
       </a>

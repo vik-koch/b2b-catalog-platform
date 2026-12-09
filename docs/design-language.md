@@ -54,7 +54,9 @@ The floors are WCAG 2.1 AA.
 | `ink-disabled`, lines, separators, a dot beside its own words | none | |
 
 A state keeps its floor: text that turns `accent` on hover still reaches 4.5:1 on the ground it
-hovers over. Colour is never the only sign of a state; a refusal also says so in words.
+hovers over. Colour is never the only sign of a state; a refusal also says so in words. Hover
+answers only a pointer that can hover: a touch screen keeps `:hover` after a tap, so `hover:` is
+gated in `ui.css`, and lint refuses a `:hover` written into a selector without the same gate.
 
 How the defaults meet the floors:
 
@@ -64,6 +66,7 @@ How the defaults meet the floors:
 | `ink` / `ink-subtle` on `surface`, the darkest ground they meet | 16.0 / 4.95 |
 | `primary` / `accent` on `surface` | 6.8 / 4.6 |
 | `accent-strong` on `chip` / on the stone-200 hover grounds | 6.3 / 5.7 |
+| `accent-strong` on `surface-subtle-hover` | 6.5 |
 | `danger` / `warning` / `success` on `surface` | 5.9 / 4.6 / 4.5 |
 | A status `-ink` on its `-surface` (danger, warning, success, info) | 6.9 / 6.4 / 6.5 / 6.5 |
 | White on `primary` / `primary-press` / `accent` | 7.4 / 10.0 / 5.0 |
@@ -95,7 +98,7 @@ The defaults below are the coffee theme's; [Themes](#themes) says what a deploym
 | `primary-press` | primary, 15% toward black | A pressed button, segment or icon control. A colour of its own, because a press that only undid the hover would show nothing to a finger, which never hovers. Links and linked text answer only to hover so far |
 | `secondary` | `#8b6f52` | Focus, on every control |
 | `accent` | `#b45309` | Hover, on every control; highlights and eyebrows |
-| `accent-strong` | accent, 15% toward black | Accent on a ground too dark for it: a hovered chip, a segment hovered inside its track, a notice badge |
+| `accent-strong` | accent, 15% toward black | Accent on a ground too dark for it: a hovered chip, a control or row hovered onto `surface-subtle-hover`, a segment hovered inside its track, a notice badge |
 
 ### Text
 

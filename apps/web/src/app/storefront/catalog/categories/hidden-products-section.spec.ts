@@ -61,7 +61,7 @@ function provide(admin: Partial<EditModeCatalog>) {
 }
 
 async function render(items: HiddenProduct[]) {
-  const setPublished = vi.fn().mockResolvedValue({});
+  const setPublished = vi.fn().mockResolvedValue({ ok: true });
   const fixture = provide({
     listHidden: vi.fn().mockResolvedValue(items),
     setPublished,
@@ -125,6 +125,21 @@ describe('HiddenProductsSection', () => {
 
     expect(setPublished).toHaveBeenCalledWith('old-roast', true);
     expect(published).toHaveBeenCalled();
+  });
+
+  // A refusal comes back as a result, not a throw: the section must still say so.
+  it('says so when the server refuses to publish', async () => {
+    const { fixture, el, setPublished } = await render([hidden()]);
+    setPublished.mockResolvedValue({ ok: false, code: 'product-deleted' });
+    const published = vi.fn();
+    fixture.componentInstance.published.subscribe(published);
+
+    actionButton(el, text.publishProduct)?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain(text.revealError);
+    expect(published).not.toHaveBeenCalled();
   });
 
   it('offers the editor on every tile, returning to this page', async () => {

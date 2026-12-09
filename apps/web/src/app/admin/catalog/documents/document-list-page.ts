@@ -50,7 +50,8 @@ import { DEPLOYMENT_CONFIG } from '../../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { delayedLoading } from '../../../platform/delayed-loading';
 import {
-  documentFileCaption,
+  documentFileLabel,
+  documentFileSize,
   documentLinkHost,
 } from '../../../platform/document-file';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
@@ -146,9 +147,11 @@ type DocumentStatusFilter = (typeof STATUS_FILTERS)[number];
               >
             </ui-grid-title>
           </td>
-          <td class="truncate text-ink-subtle" [title]="names(document)">
-            <span class="block truncate">{{ fileLabel(document) }}</span>
-            <span class="block truncate text-xs">{{ names(document) }}</span>
+          <td class="text-ink-subtle">
+            <ng-container
+              [ngTemplateOutlet]="sourceLines"
+              [ngTemplateOutletContext]="{ $implicit: document }"
+            />
           </td>
           <td class="truncate">
             <ng-container
@@ -188,9 +191,12 @@ type DocumentStatusFilter = (typeof STATUS_FILTERS)[number];
               >{{ document.title }}</a
             >
             <div recordBody>
-              <p class="mt-1 truncate text-sm text-ink-subtle">
-                {{ fileLabel(document) }} · {{ names(document) }}
-              </p>
+              <div class="mt-1 text-sm text-ink-subtle">
+                <ng-container
+                  [ngTemplateOutlet]="sourceLines"
+                  [ngTemplateOutletContext]="{ $implicit: document }"
+                />
+              </div>
               <p class="mt-1 truncate text-sm">
                 <ng-container
                   [ngTemplateOutlet]="productLink"
@@ -231,6 +237,18 @@ type DocumentStatusFilter = (typeof STATUS_FILTERS)[number];
     } @else if (showSkeleton()) {
       <ui-skeleton [lines]="6" />
     }
+
+    <!-- One line per source, each cut short on its own: the kind always
+         shows, the name gives way. -->
+    <ng-template #sourceLines let-document>
+      @for (source of sources(document); track source.kind) {
+        <span class="flex min-w-0 items-baseline gap-2" [title]="source.name">
+          <span class="shrink-0">{{ source.kind }}</span
+          >&ngsp;
+          <span class="truncate">{{ source.name }}</span>
+        </span>
+      }
+    </ng-template>
 
     <ng-template #productLink let-document>
       @if (document.productCount) {
@@ -419,21 +437,23 @@ export class DocumentListPage {
     return document.file?.url ?? document.link ?? '';
   }
 
-  /** "PDF · 240 kB", "Link", or both joined. */
-  protected fileLabel({ file, link }: ProductDocument): string {
+  /** "PDF 240 kB" beside the uploaded name, "Link" beside the site: what
+   * an admin recognises. */
+  protected sources({
+    file,
+    link,
+  }: ProductDocument): { kind: string; name: string }[] {
     return [
-      file && documentFileCaption(file, this.sizes),
-      link && this.text.link,
-    ]
-      .filter(Boolean)
-      .join(' · ');
-  }
-
-  /** The uploaded name and the link's site: what an admin recognises. */
-  protected names({ file, link }: ProductDocument): string {
-    return [file?.name, link && documentLinkHost(link)]
-      .filter(Boolean)
-      .join(' · ');
+      ...(file
+        ? [
+            {
+              kind: `${documentFileLabel(file.contentType)} ${documentFileSize(file.byteSize, this.sizes)}`,
+              name: file.name,
+            },
+          ]
+        : []),
+      ...(link ? [{ kind: this.text.link, name: documentLinkHost(link) }] : []),
+    ];
   }
 
   /** Empty for a date that is not set. */

@@ -14,8 +14,8 @@ export interface EditModeCatalog {
     product: { slug: string; name: string },
     text: { unpublishConfirm: { message: string }; unpublishStranded: string },
   ): Promise<string>;
-  /** Edit mode reloads the page after it, so what comes back is not read. */
-  setPublished(slug: string, published: boolean): Promise<unknown>;
+  /** Edit mode reloads the page after it, so only whether it worked is read. */
+  setPublished(slug: string, published: boolean): Promise<{ ok: boolean }>;
 }
 
 /**

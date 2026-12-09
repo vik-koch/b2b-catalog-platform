@@ -1379,12 +1379,18 @@ export class ProductEditorPage implements UnsavedChangesAware, FieldAttempt {
       if (andPublish) {
         // The edits are saved by now, so a failure here is a failure to
         // publish, not to save.
-        try {
-          product = await this.productsService.setPublished(product.slug, true);
-        } catch {
-          this.error.set(this.text.publishError);
+        const published = await this.productsService
+          .setPublished(product.slug, true)
+          .catch(() => null);
+        if (!published?.ok) {
+          this.error.set(
+            published
+              ? this.refusalText(published.code, false)
+              : this.text.publishError,
+          );
           return;
         }
+        product = published.product;
       }
       this.unsaved.leave();
       await this.leaveTo(product);

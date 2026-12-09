@@ -200,6 +200,19 @@ describe('DocumentListPage', () => {
       expect(rows()).toContain('example.org');
     });
 
+    // Each source on its own line, so one long name cannot hide the other.
+    it('gives the file and the link a line each, with no dot inside', async () => {
+      const { el } = await render({ documents: [document({ link })] });
+
+      const lines = [
+        ...el.querySelectorAll('tbody td:nth-child(2) > span'),
+      ].map((line) => line.textContent?.replace(/\s+/g, ' ').trim());
+      expect(lines).toEqual([
+        'PDF 2 kB certificate.pdf',
+        `${text.link} example.org`,
+      ]);
+    });
+
     it('narrows the list by link too', async () => {
       const { el } = await render({
         documents: [

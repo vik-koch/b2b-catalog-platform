@@ -148,6 +148,7 @@ function resolveUserSort(raw: string): UserSort {
         [sort]="sortKey()"
         [defaultSort]="defaultSort"
         [muted]="isClosed"
+        [cellsLoaded]="!tierList.isLoading()"
         [busy]="users.isLoading()"
         [filtered]="filtered()"
         [emptyMessage]="filtered() ? text.noResults : text.empty"
@@ -356,7 +357,7 @@ export class UserListPage {
 
   protected readonly showSkeleton = delayedLoading(this.users.isLoading);
 
-  private readonly tierList = resource({ loader: () => this.tiers.list() });
+  protected readonly tierList = resource({ loader: () => this.tiers.list() });
   private readonly tierNames = computed(
     () =>
       new Map((this.tierList.value()?.tiers ?? []).map((t) => [t.id, t.label])),
