@@ -243,8 +243,7 @@ type DocumentStatusFilter = (typeof STATUS_FILTERS)[number];
     <ng-template #sourceLines let-document>
       @for (source of sources(document); track source.kind) {
         <span class="flex min-w-0 items-baseline gap-2" [title]="source.name">
-          <span class="shrink-0">{{ source.kind }}</span
-          >&ngsp;
+          <span class="shrink-0">{{ source.kind }}</span>&ngsp;
           <span class="truncate">{{ source.name }}</span>
         </span>
       }

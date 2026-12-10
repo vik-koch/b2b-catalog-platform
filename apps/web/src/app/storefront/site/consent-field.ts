@@ -42,8 +42,9 @@ let nextId = 0;
                box, which made pointing at the link look like ticking it. -->
           <span [id]="id + '-text'">
             @if (parts(); as parts) {
-              <label [for]="id" class="cursor-pointer">{{ parts.before }}</label
-              ><a
+              <label [for]="id" class="cursor-pointer">{{
+                parts.before
+              }}</label><a
                 uiLink
                 [routerLink]="consent().path"
                 target="_blank"
