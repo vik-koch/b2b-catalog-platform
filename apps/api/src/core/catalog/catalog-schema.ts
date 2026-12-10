@@ -484,6 +484,11 @@ export const documents = pgTable(
     byteSize: integer('byteSize'),
     /** Where it is held outside the shop, such as a register entry. */
     link: text('link'),
+    /** For signed-in visitors only (FR-DOC-06). A kept file's bytes live in the
+     * private directory under the name `fileUrl` gives, which nginx never
+     * serves. A check keeps each false where its part is missing. */
+    fileKept: boolean('fileKept').notNull().default(false),
+    linkKept: boolean('linkKept').notNull().default(false),
     issuedAt: date('issuedAt'),
     expiresAt: date('expiresAt'),
     createdAt: timestamp('createdAt', { withTimezone: true })
@@ -508,6 +513,11 @@ export const documents = pgTable(
     check(
       'documents_file_or_link',
       sql`${t.fileUrl} is not null or ${t.link} is not null`,
+    ),
+    check(
+      'documents_kept_part_exists',
+      sql`(not ${t.fileKept} or ${t.fileUrl} is not null)
+        and (not ${t.linkKept} or ${t.link} is not null)`,
     ),
   ],
 );

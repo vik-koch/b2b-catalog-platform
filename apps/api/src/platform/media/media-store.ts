@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+
 /** The store for uploaded images and documents. It takes checked, final bytes
  * and owns their names; sniffing, size caps and re-encoding are the caller's. */
 
@@ -11,6 +13,17 @@ export interface StoredDocument {
   readonly url: string;
 }
 
+/** A document file a caller named is not where it asked: a name the store
+ * never gave, or bytes neither directory holds. */
+export class DocumentFileMissing extends Error {
+  constructor(filename: string) {
+    super(`No stored document file ${JSON.stringify(filename)}`);
+  }
+}
+
+/** Open files are nginx's to serve, kept ones the API's alone. */
+export type DocumentShelf = 'open' | 'kept';
+
 export interface MediaStore {
   /** Stored as `<contenthash>.<ext>`. */
   put(input: { bytes: Buffer; ext: string }): Promise<StoredImage>;
@@ -22,6 +35,18 @@ export interface MediaStore {
   /** Bytes no URL reaches, such as order documents naming a customer: only
    * the API reads them back, by key. */
   putPrivate(input: { bytes: Buffer; ext: string }): Promise<{ key: string }>;
+
+  /** Puts a document's file in the directory `shelf` names, copying it from
+   * the other one where it is missing there (FR-DOC-06). Rejects with
+   * `DocumentFileMissing` where neither holds it. */
+  shelveDocument(filename: string, shelf: DocumentShelf): Promise<void>;
+
+  /** Takes the file out of that directory only; succeeds where it is absent. */
+  unshelveDocument(filename: string, shelf: DocumentShelf): Promise<void>;
+
+  /** A kept file's bytes. Rejects with `DocumentFileMissing` where the kept
+   * directory lacks it. */
+  readKeptDocument(filename: string): Promise<Buffer>;
 
   /** Reads a private file back. Rejects if the key names nothing. */
   readPrivate(key: string): Promise<Buffer>;
@@ -38,3 +63,7 @@ export const DOCUMENT_SUBDIR = 'documents';
 
 /** Not routed by the media server, and skipped by the sweep. */
 export const PRIVATE_SUBDIR = 'private';
+
+/** Under the private directory, so the media server's refusal of it covers
+ * kept documents too. Swept against kept rows only. */
+export const KEPT_DOCUMENT_SUBDIR = join(PRIVATE_SUBDIR, DOCUMENT_SUBDIR);

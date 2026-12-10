@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Client } from 'pg';
 
-import { DOCUMENT_SUBDIR } from '../media-store';
+import { DOCUMENT_SUBDIR, KEPT_DOCUMENT_SUBDIR } from '../media-store';
 import {
   collectReferencedFilenames,
   MediaReferences,
@@ -79,7 +79,7 @@ export async function pruneMediaFiles({
   return result;
 }
 
-/** Two sweeps, one per kind of source. */
+/** One sweep per kind of source. */
 export async function runMediaPrune(params: {
   connectionString: string;
   sources: MediaReferences;
@@ -109,13 +109,17 @@ export async function runMediaPrune(params: {
       join(params.mediaRoot, DOCUMENT_SUBDIR),
       await collectReferencedFilenames(db, params.sources.documents),
     );
-    return addResults(images, documents);
+    const keptDocuments = await sweep(
+      join(params.mediaRoot, KEPT_DOCUMENT_SUBDIR),
+      await collectReferencedFilenames(db, params.sources.keptDocuments),
+    );
+    return [documents, keptDocuments].reduce(addResults, images);
   } finally {
     await client.end().catch(() => undefined);
   }
 }
 
-/** One log line for both sweeps of the volume. */
+/** One log line for every sweep of the volume. */
 function addResults(a: PruneResult, b: PruneResult): PruneResult {
   return {
     scanned: a.scanned + b.scanned,

@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import {
   access,
+  copyFile,
   mkdir,
   readFile,
   rename,
@@ -18,6 +19,9 @@ import {
 import { env } from '../env';
 import {
   DOCUMENT_SUBDIR,
+  DocumentFileMissing,
+  DocumentShelf,
+  KEPT_DOCUMENT_SUBDIR,
   MediaStore,
   PRIVATE_SUBDIR,
   StoredDocument,
@@ -55,6 +59,54 @@ export class LocalMediaStore implements MediaStore {
     const root = join(env.MEDIA_ROOT as string, DOCUMENT_SUBDIR);
     const filename = await this.writeHashed(root, bytes, ext);
     return { url: `${DOCUMENT_URL_PREFIX}/${filename}` };
+  }
+
+  async shelveDocument(filename: string, shelf: DocumentShelf): Promise<void> {
+    const target = this.documentPath(filename, shelf);
+    if (await this.exists(target)) return;
+    const other = shelf === 'kept' ? 'open' : 'kept';
+    const root = this.documentRoot(shelf);
+    await mkdir(root, { recursive: true });
+    // Through a temp name, as a write is: nginx must never serve half a file.
+    const tmp = join(root, `.${filename}.${randomBytes(6).toString('hex')}`);
+    try {
+      await copyFile(this.documentPath(filename, other), tmp);
+    } catch (error) {
+      throw missingIfAbsent(error, filename);
+    }
+    await rename(tmp, target);
+    this.logger.log(`Moved ${filename} to the ${shelf} documents`);
+  }
+
+  async unshelveDocument(
+    filename: string,
+    shelf: DocumentShelf,
+  ): Promise<void> {
+    await rm(this.documentPath(filename, shelf), { force: true });
+  }
+
+  async readKeptDocument(filename: string): Promise<Buffer> {
+    try {
+      return await readFile(this.documentPath(filename, 'kept'));
+    } catch (error) {
+      throw missingIfAbsent(error, filename);
+    }
+  }
+
+  private documentRoot(shelf: DocumentShelf): string {
+    return join(
+      env.MEDIA_ROOT as string,
+      shelf === 'kept' ? KEPT_DOCUMENT_SUBDIR : DOCUMENT_SUBDIR,
+    );
+  }
+
+  /** The name comes from a stored row or a request path, so it is held to the
+   * shape `writeHashed` gives before it is joined to a directory. */
+  private documentPath(filename: string, shelf: DocumentShelf): string {
+    if (!/^[0-9a-f]{12}\.[a-z0-9]{1,8}$/.test(filename)) {
+      throw new DocumentFileMissing(filename);
+    }
+    return join(this.documentRoot(shelf), filename);
   }
 
   async putPrivate({
@@ -127,4 +179,11 @@ export class LocalMediaStore implements MediaStore {
       return false;
     }
   }
+}
+
+/** A file that is not there is the caller's mistake; a disk that fails is not. */
+function missingIfAbsent(error: unknown, filename: string): unknown {
+  return (error as NodeJS.ErrnoException).code === 'ENOENT'
+    ? new DocumentFileMissing(filename)
+    : error;
 }

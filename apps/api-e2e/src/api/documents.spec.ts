@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import { basename } from 'node:path';
 import { hash } from '@node-rs/argon2';
 import axios from 'axios';
@@ -678,6 +678,169 @@ describe('Product documents (FR-DOC-01)', () => {
 
       expect(res.status).toBe(200);
       expect(res.data.documents).toEqual([]);
+    });
+  });
+
+  /**
+   * Kept for signed-in visitors (FR-DOC-06). Hiding the entry is not enough:
+   * the public copy has to go, or its old address keeps answering.
+   */
+  describe('kept for signed-in visitors (FR-DOC-06)', () => {
+    const link = 'https://example.org/register/0006';
+    const keptPath = (url: string) =>
+      mediaPath('private', 'documents', basename(url));
+    const exists = (path: string) =>
+      access(path).then(
+        () => true,
+        () => false,
+      );
+    const productDocuments = async (slug: string, cookie = '') =>
+      (await get(`/catalog/products/${slug}`, cookie)).data.documents;
+    // The suite's base URL ends in /api, so a stored URL is the kept route.
+    const keptRoute = (url: string, cookie: string) =>
+      axios.get(url, {
+        headers: cookie ? { Cookie: cookie } : {},
+        responseType: 'arraybuffer',
+        validateStatus: () => true,
+      });
+
+    it('shows a guest only the open parts, and serves a kept file to a session', async () => {
+      const slug = await createProduct('Kept file');
+      await publishProduct(slug);
+      const bytes = pdf(`kept ${R}`);
+      const file = (await upload(form(bytes, 'kept.pdf', 'application/pdf')))
+        .data;
+      const created = await createDocument({
+        title: `Kept ${R}`,
+        file,
+        link,
+        fileKept: true,
+        productSlugs: [slug],
+      });
+      expect(created.status).toBe(201);
+      expect(created.data).toMatchObject({ fileKept: true, linkKept: false });
+
+      // Off the public path at once, not at the next sweep.
+      expect(await exists(mediaPath('documents', basename(file.url)))).toBe(
+        false,
+      );
+      expect(await readFile(keptPath(file.url))).toEqual(bytes);
+
+      const keptUrl = file.url.replace('/documents/', '/api/documents/');
+      // Only the open part: nothing says a file was left out.
+      expect(await productDocuments(slug)).toEqual([
+        { title: `Kept ${R}`, file: null, link },
+      ]);
+      expect((await productDocuments(slug, managerCookie))[0].file.url).toBe(
+        keptUrl,
+      );
+
+      expect((await keptRoute(file.url, '')).status).toBe(401);
+      const opened = await keptRoute(file.url, managerCookie);
+      expect(opened.status).toBe(200);
+      expect(Buffer.from(opened.data)).toEqual(bytes);
+      expect(opened.headers['cache-control']).toBe('private, no-store');
+      expect(opened.headers['x-robots-tag']).toBe('noindex');
+    });
+
+    it('shows a guest nothing of a document with no open part', async () => {
+      const slug = await createProduct('Kept link');
+      await publishProduct(slug);
+      await createDocument({
+        title: `A both kept ${R}`,
+        file: await uploadPdf(`both kept ${R}`),
+        link,
+        fileKept: true,
+        linkKept: true,
+        productSlugs: [slug],
+      });
+      await createDocument({
+        title: `B link kept ${R}`,
+        link,
+        linkKept: true,
+        productSlugs: [slug],
+      });
+      await createDocument({
+        title: `D file kept ${R}`,
+        file: await uploadPdf(`file kept ${R}`),
+        fileKept: true,
+        productSlugs: [slug],
+      });
+      await createDocument({
+        title: `C file open ${R}`,
+        file: await uploadPdf(`file open ${R}`),
+        link,
+        linkKept: true,
+        productSlugs: [slug],
+      });
+
+      const guest = await productDocuments(slug);
+      expect(guest.map((d: { title: string }) => d.title)).toEqual([
+        `C file open ${R}`,
+      ]);
+      expect(guest[0].link).toBeNull();
+      expect(await productDocuments(slug, managerCookie)).toHaveLength(4);
+    });
+
+    it('opens a kept file again at its public address', async () => {
+      const file = await uploadPdf(`reopened ${R}`);
+      const created = await createDocument({
+        title: `Reopened ${R}`,
+        file,
+        fileKept: true,
+      });
+
+      const res = await put(`/admin/documents/${created.data.id}`, {
+        title: `Reopened ${R}`,
+        file,
+        fileKept: false,
+      });
+
+      expect(res.status).toBe(200);
+      expect(await exists(mediaPath('documents', basename(file.url)))).toBe(
+        true,
+      );
+      expect(await exists(keptPath(file.url))).toBe(false);
+      expect((await keptRoute(file.url, managerCookie)).status).toBe(404);
+    });
+
+    // The bytes are public through the open one either way.
+    it('leaves the public copy where an open document has the same bytes', async () => {
+      const file = await uploadPdf(`shared ${R}`);
+      await createDocument({ title: `Open twin ${R}`, file });
+      await createDocument({
+        title: `Kept twin ${R}`,
+        file,
+        fileKept: true,
+      });
+
+      expect(await exists(mediaPath('documents', basename(file.url)))).toBe(
+        true,
+      );
+      expect(await exists(keptPath(file.url))).toBe(true);
+    });
+
+    it('refuses a save naming a file that was never stored', async () => {
+      const res = await createDocument({
+        title: `Phantom ${R}`,
+        file: {
+          url: '/documents/0123456789ab.pdf',
+          name: 'phantom.pdf',
+          contentType: 'application/pdf',
+          byteSize: 10,
+        },
+        fileKept: true,
+      });
+
+      expect(res.status).toBe(404);
+      expect(res.data.code).toBe('document-file-not-found');
+    });
+
+    it('serves no file through the API that no kept document holds', async () => {
+      const file = await uploadPdf(`open only ${R}`);
+      await createDocument({ title: `Open only ${R}`, file });
+
+      expect((await keptRoute(file.url, managerCookie)).status).toBe(404);
     });
   });
 

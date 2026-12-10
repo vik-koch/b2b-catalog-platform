@@ -1053,9 +1053,9 @@ Notes:
   is exposed today: the shop's certificates are public until the first slice ships.
 - **A document can be kept for signed-in visitors** (planned 2026-12-10,
   [FR-DOC-06](requirements.md#fr-doc-06)). A shop selling to the trade wants its certificates
-  seen, not handed to anyone who passes. A document's file and its link are each kept or open; a
-  guest still sees a kept file's title, which leads to signing in. Hiding the entry would not be
-  enough, because a file's address is public and permanent today: a kept file moves out of the
+  seen, not handed to anyone who passes. A document's file and its link are each kept or open, and a
+  guest sees only the open parts, with nothing to say that more exists. Hiding the entry would not
+  be enough, because a file's address is public and permanent today: a kept file moves out of the
   public file server and is served by the API to a signed-in visitor, so the address it had stops
   working. That revisits the decision that documents are served as stored, by the file server.
 - **A deployment sets the featured row's share** (planned 2026-12-10,

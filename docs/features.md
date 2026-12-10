@@ -53,7 +53,8 @@ What it deliberately does not do is in [scope-and-limitations.md](scope-and-limi
 - **Product documents** — certificates, declarations and data sheets, uploaded once and
   linked to any number of products, or a link to where the document is held elsewhere, such
   as a public register. A document is stored exactly as uploaded and leaves the storefront
-  the day it expires. [FR-DOC-01…05](requirements.md#fr-doc)
+  the day it expires. Its file or its link can be kept for signed-in visitors, and a guest
+  never learns it is there. [FR-DOC-01…06](requirements.md#fr-doc)
 
 <details>
 <summary>Screenshots</summary>

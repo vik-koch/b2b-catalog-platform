@@ -2,10 +2,12 @@ import { Controller } from '@nestjs/common';
 import { Implement, implement } from '@orpc/nest';
 
 import { parseAttributeParams } from '@b2b-catalog-platform/shared/core/catalog';
+import { AuthUser } from '@b2b-catalog-platform/shared/platform';
 import { catalogContract } from '@b2b-catalog-platform/shared/storefront/catalog';
 
 import { PricingTier } from '../../core/catalog/pricing-tier.decorator';
 import { TierPriced } from '../../core/catalog/tier-priced.decorator';
+import { CurrentUserOptional } from '../../platform/auth/current-user.decorator';
 import { CatalogService } from './catalog.service';
 
 /**
@@ -91,12 +93,22 @@ export class CatalogController {
     }));
   }
 
+  /** A session also opens the documents kept for signed-in visitors
+   * (FR-DOC-06); `@TierPriced()` already keeps the answer out of shared
+   * caches. */
   @TierPriced()
   @Implement(catalogContract.getProduct)
-  getProduct(@PricingTier() tierId: string | null) {
+  getProduct(
+    @PricingTier() tierId: string | null,
+    @CurrentUserOptional() user: AuthUser | null,
+  ) {
     return implement(catalogContract.getProduct).handler(
       async ({ input: { params }, errors }) => {
-        const product = await this.catalog.getProduct(params.slug, tierId);
+        const product = await this.catalog.getProduct(
+          params.slug,
+          tierId,
+          user !== null,
+        );
         if (!product)
           throw errors['not-found']({ message: 'Product not found' });
         return product;

@@ -35,6 +35,8 @@ function document(overrides: Partial<ProductDocument> = {}): ProductDocument {
     title: 'Certificate of analysis',
     file: storedFile,
     link: null,
+    fileKept: false,
+    linkKept: false,
     issuedAt: '2026-01-15',
     expiresAt: '2027-01-15',
     productCount: 0,
@@ -144,6 +146,27 @@ describe('DocumentListPage', () => {
     );
     expect(link?.getAttribute('href')).toContain('documentId=doc-1');
     expect(link?.getAttribute('href')).toContain('state=unpublished');
+  });
+
+  // FR-DOC-06: nginx no longer serves a kept file, so the title must not lead
+  // to its public address.
+  it('marks a kept part and opens a kept file through the API', async () => {
+    const { el } = await render({
+      documents: [
+        document({
+          fileKept: true,
+          link: 'https://example.org/register/1',
+        }),
+      ],
+    });
+
+    const row = el.querySelector('tbody tr') as HTMLElement;
+    expect(
+      row.querySelector('a[href="/api/documents/aaaaaaaaaaaa.pdf"]'),
+    ).toBeTruthy();
+    expect(row.querySelector('a[href^="/documents/"]')).toBeNull();
+    // Once, beside the file: the link is open.
+    expect(row.textContent?.split(text.kept).length).toBe(2);
   });
 
   it('says so when a document never expires', async () => {

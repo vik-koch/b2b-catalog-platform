@@ -11,9 +11,12 @@ import {
 import {
   ACCEPTED_DOCUMENT_MIME_TYPES,
   fillText,
+  keptDocumentUrl,
 } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
+import { Checkbox } from '@b2b-catalog-platform/ui/choices/checkbox';
+import { TickLabel } from '@b2b-catalog-platform/ui/choices/tick-label';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
@@ -86,6 +89,8 @@ interface DocumentDraft {
     ErrorText,
     Hint,
     DropZone,
+    Checkbox,
+    TickLabel,
   ],
   // No <form>: the page itself says when the form has been sent.
   providers: [
@@ -153,7 +158,7 @@ interface DocumentDraft {
               <span class="ml-auto flex shrink-0 items-center gap-2">
                 <a
                   uiIconButton
-                  [href]="stored.url"
+                  [href]="opens(stored)"
                   target="_blank"
                   rel="noopener"
                   [attr.aria-label]="text.open"
@@ -208,6 +213,18 @@ interface DocumentDraft {
             </button>
           }
           <span uiHint class="mt-1">{{ text.fileHint }}</span>
+          @if (file()) {
+            <label uiTickLabel class="mt-3">
+              <input
+                type="checkbox"
+                uiCheckbox
+                [checked]="fileKept()"
+                (change)="fileKept.set($any($event.target).checked)"
+              />
+              <span>{{ text.fileKept }}</span>
+            </label>
+            <span uiHint class="mt-1 pl-6">{{ text.fileKeptHint }}</span>
+          }
         </div>
 
         <!-- No required mark: a file or a link is required, which a star on
@@ -243,6 +260,20 @@ interface DocumentDraft {
             }
           </div>
         </ui-field>
+        @if (link().trim()) {
+          <div class="-mt-3">
+            <label uiTickLabel>
+              <input
+                type="checkbox"
+                uiCheckbox
+                [checked]="linkKept()"
+                (change)="linkKept.set($any($event.target).checked)"
+              />
+              <span>{{ text.linkKept }}</span>
+            </label>
+            <span uiHint class="mt-1 pl-6">{{ text.linkKeptHint }}</span>
+          </div>
+        }
 
         <div class="grid gap-6 sm:grid-cols-2">
           <ui-field
@@ -325,6 +356,12 @@ export class DocumentEditorPage implements UnsavedChangesAware, FieldAttempt {
   protected readonly error = signal<string | null>(null);
 
   protected readonly file = signal<StoredDocumentFile | null>(null);
+  /** For signed-in visitors only (FR-DOC-06); sent only with its part. */
+  protected readonly fileKept = signal(false);
+  protected readonly linkKept = signal(false);
+  /** Where the stored file is until the next save moves it: an upload is
+   * open, a kept file only the API serves. */
+  private readonly savedKeptUrl = signal<string | null>(null);
   protected readonly products = signal<LinkedProduct[]>([]);
   private readonly model = signal<DocumentDraft>({
     title: '',
@@ -379,6 +416,12 @@ export class DocumentEditorPage implements UnsavedChangesAware, FieldAttempt {
     return documentFileCaption(stored, this.sizes);
   }
 
+  protected opens(stored: StoredDocumentFile): string {
+    return stored.url === this.savedKeptUrl()
+      ? keptDocumentUrl(stored.url)
+      : stored.url;
+  }
+
   private async load(): Promise<void> {
     if (this.isNew) {
       this.unsaved.loaded();
@@ -394,6 +437,11 @@ export class DocumentEditorPage implements UnsavedChangesAware, FieldAttempt {
         expiresAt: document.expiresAt ?? '',
       });
       this.file.set(document.file);
+      this.fileKept.set(document.fileKept);
+      this.linkKept.set(document.linkKept);
+      this.savedKeptUrl.set(
+        document.fileKept ? (document.file?.url ?? null) : null,
+      );
       this.products.set(document.products);
       this.unsaved.loaded();
       this.loaded.set(true);
@@ -407,6 +455,8 @@ export class DocumentEditorPage implements UnsavedChangesAware, FieldAttempt {
       ...draft,
       link: draft.link.trim(),
       file: this.file(),
+      fileKept: this.fileKept() && this.file() !== null,
+      linkKept: this.linkKept() && draft.link.trim() !== '',
       products: this.products().map((p) => p.slug),
     });
   }
@@ -453,6 +503,8 @@ export class DocumentEditorPage implements UnsavedChangesAware, FieldAttempt {
       title: draft.title.trim(),
       file: stored,
       link,
+      fileKept: this.fileKept() && stored !== null,
+      linkKept: this.linkKept() && link !== null,
       issuedAt,
       expiresAt,
       productSlugs: this.products().map((p) => p.slug),

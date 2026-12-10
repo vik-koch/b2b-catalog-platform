@@ -58,6 +58,10 @@ export const documentInputSchema = z
     title: z.string().trim().min(1).max(DOCUMENT_TITLE_MAX_LENGTH),
     file: storedDocumentFileSchema.nullable().default(null),
     link: documentLinkField.nullable().default(null),
+    /** For signed-in visitors only (FR-DOC-06). Dropped where the part is
+     * missing, so removing a kept file leaves nothing kept behind. */
+    fileKept: z.boolean().default(false),
+    linkKept: z.boolean().default(false),
     issuedAt: z.iso.date().nullable().default(null),
     expiresAt: z.iso.date().nullable().default(null),
     /** The products it is shown on. The whole set: what is sent replaces
@@ -101,6 +105,10 @@ export const productDocumentSchema = z
     file: storedDocumentFileSchema.nullable(),
     /** Any string: one row refused here would fail the whole list. */
     link: z.string().nullable(),
+    /** `file.url` stays the stored name either way; a kept file opens at
+     * `keptDocumentUrl(file.url)`. */
+    fileKept: z.boolean(),
+    linkKept: z.boolean(),
     issuedAt: z.iso.date().nullable(),
     expiresAt: z.iso.date().nullable(),
     /** Products showing it: the list's link into the grid. */
@@ -122,6 +130,7 @@ const documentErrors = {
   'document-not-found': { status: 404 },
   /** A slug in `productSlugs` names no product. */
   'document-product-not-found': { status: 404 },
+  'document-file-not-found': { status: 404 },
 } as const satisfies Record<DocumentErrorCode, { status: number }>;
 
 /** Every route here is admin-only. */

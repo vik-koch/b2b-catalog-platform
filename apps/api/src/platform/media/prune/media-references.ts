@@ -29,6 +29,9 @@ export interface MediaReferenceSource {
 export interface MediaReferences {
   readonly media: readonly MediaReferenceSource[];
   readonly documents: readonly MediaReferenceSource[];
+  /** The kept directory's own (FR-DOC-06): a file both directories hold is
+   * needed in each only by the rows of its kind. */
+  readonly keptDocuments: readonly MediaReferenceSource[];
 }
 
 /** Union of the filenames every registered source currently references. */

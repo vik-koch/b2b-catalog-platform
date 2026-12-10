@@ -610,6 +610,7 @@
         "titleColumn": "Titel",
         "fileColumn": "Datei und Link",
         "link": "Link",
+        "kept": "Nur für angemeldete Besucher",
         "issuedColumn": "Ausgestellt",
         "expiresColumn": "Läuft ab",
         "statusColumn": "Status",
@@ -649,11 +650,15 @@
         "removeFile": "Datei entfernen",
         "fileHint": "PDF oder ein Bild, bis 20 MB. Die Datei wird genau so gespeichert, wie sie hochgeladen wurde.",
         "uploadError": "Diese Datei konnte nicht hochgeladen werden. Verwenden Sie PDF, PNG, JPEG, WebP oder GIF unter 20 MB.",
+        "fileKept": "Nur angemeldete Besucher können die Datei öffnen",
+        "fileKeptHint": "Gäste sehen die Datei nicht und auch keinen Hinweis darauf. Ihre öffentliche Adresse funktioniert nach dem Speichern nicht mehr.",
         "link": "Link",
         "linkPlaceholder": "https://",
         "linkHint": "Wo sich das Dokument online prüfen lässt, etwa sein Eintrag in einem öffentlichen Register. Ein Dokument braucht eine Datei, einen Link oder beides.",
         "openLink": "Link öffnen",
         "linkInvalid": "Der Link muss eine vollständige Webadresse sein, die mit https:// oder http:// beginnt.",
+        "linkKept": "Nur angemeldete Besucher sehen den Link",
+        "linkKeptHint": "Gäste sehen den Link nicht. Ein Dokument, von dem nichts mehr öffentlich ist, sehen Gäste gar nicht.",
         "issuedAt": "Ausstellungsdatum",
         "expiresAt": "Ablaufdatum",
         "datesHint": "Beide Daten sind optional. Ein Dokument ohne Ablaufdatum ist immer aktuell.",
@@ -679,7 +684,8 @@
         "notFound": "Dieses Dokument gibt es nicht mehr.",
         "errors": {
           "document-not-found": "Dieses Dokument gibt es nicht mehr. Laden Sie die Liste neu, um die aktuellen Dokumente zu sehen.",
-          "document-product-not-found": "Eines der Produkte mit diesem Dokument gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie die Produkte erneut."
+          "document-product-not-found": "Eines der Produkte mit diesem Dokument gibt es nicht mehr. Laden Sie die Seite neu und wählen Sie die Produkte erneut.",
+          "document-file-not-found": "Die Datei dieses Dokuments ist nicht mehr gespeichert. Laden Sie sie erneut hoch und speichern Sie dann."
         }
       }
     },

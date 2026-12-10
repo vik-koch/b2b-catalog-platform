@@ -16,6 +16,7 @@ import {
 } from '@b2b-catalog-platform/shared/admin/catalog';
 import {
   fillText,
+  keptDocumentUrl,
   SEARCH_QUERY_MAX_LENGTH,
   shopTimeZone,
   shopToday,
@@ -37,6 +38,7 @@ import { GridHeader } from '@b2b-catalog-platform/ui/grid/grid-header';
 import { GridRowTemplate } from '@b2b-catalog-platform/ui/grid/grid-row-template';
 import { GridTitle } from '@b2b-catalog-platform/ui/grid/grid-title';
 import { GridTitleLink } from '@b2b-catalog-platform/ui/grid/grid-title-link';
+import { lockIcon } from '@b2b-catalog-platform/ui/icons/glyphs/lock';
 import { pencilIcon } from '@b2b-catalog-platform/ui/icons/glyphs/pencil';
 import { plusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/plus';
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
@@ -245,6 +247,14 @@ type DocumentStatusFilter = (typeof STATUS_FILTERS)[number];
         <span class="flex min-w-0 items-baseline gap-2" [title]="source.name">
           <span class="shrink-0">{{ source.kind }}</span>&ngsp;
           <span class="truncate">{{ source.name }}</span>
+          @if (source.kept) {
+            <!-- A flex box, so the glyph is centred rather than set on the
+                 text's baseline. -->
+            <span class="flex shrink-0 self-center" [title]="text.kept">
+              <ui-icon [glyph]="lockIcon" class="size-3.5" />
+              <span class="sr-only">{{ text.kept }}</span>
+            </span>
+          }
         </span>
       }
     </ng-template>
@@ -297,6 +307,7 @@ export class DocumentListPage {
   protected readonly searchMaxLength = SEARCH_QUERY_MAX_LENGTH;
   protected readonly pencilIcon = pencilIcon;
   protected readonly plusIcon = plusIcon;
+  protected readonly lockIcon = lockIcon;
   protected readonly trash2Icon = trash2Icon;
   private readonly service = inject(DocumentsService);
   private readonly confirm = inject(ConfirmService);
@@ -431,9 +442,13 @@ export class DocumentListPage {
     return fillText(this.productsText.count, { count: document.productCount });
   }
 
-  /** Where the title leads: the file, or the link when there is none. */
+  /** Where the title leads: the file, or the link when there is none. A kept
+   * file is the API's to serve (FR-DOC-06). */
   protected opens(document: ProductDocument): string {
-    return document.file?.url ?? document.link ?? '';
+    if (!document.file) return document.link ?? '';
+    return document.fileKept
+      ? keptDocumentUrl(document.file.url)
+      : document.file.url;
   }
 
   /** "PDF 240 kB" beside the uploaded name, "Link" beside the site: what
@@ -441,17 +456,28 @@ export class DocumentListPage {
   protected sources({
     file,
     link,
-  }: ProductDocument): { kind: string; name: string }[] {
+    fileKept,
+    linkKept,
+  }: ProductDocument): { kind: string; name: string; kept: boolean }[] {
     return [
       ...(file
         ? [
             {
               kind: `${documentFileLabel(file.contentType)} ${documentFileSize(file.byteSize, this.sizes)}`,
               name: file.name,
+              kept: fileKept,
             },
           ]
         : []),
-      ...(link ? [{ kind: this.text.link, name: documentLinkHost(link) }] : []),
+      ...(link
+        ? [
+            {
+              kind: this.text.link,
+              name: documentLinkHost(link),
+              kept: linkKept,
+            },
+          ]
+        : []),
     ];
   }
 

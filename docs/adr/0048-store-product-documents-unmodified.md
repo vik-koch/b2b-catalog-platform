@@ -1,6 +1,6 @@
 # 0048 — Store product documents unmodified, beside the media store
 
-**Status:** accepted · **Date:** 2026-09-05
+**Status:** accepted (amended 2026-12-10) · **Date:** 2026-09-05
 
 Amends ADR 0021, which admits images only.
 
@@ -62,3 +62,11 @@ uploaded identical bytes share one stored file.
   growth now follows what the admin uploads. The size cap is the only brake.
 - (−) A document URL is unguessable but public. That is the intended reach for a
   certificate; anything confidential must not be uploaded here.
+
+## Amendment — 2026-12-10 (v1.17.0): a kept file leaves the public path
+
+A document's file can now be kept for signed-in visitors (FR-DOC-06), and a public address cannot
+be kept. [ADR 0075](0075-serve-a-kept-document-through-the-api.md) moves a kept file to
+`private/documents/` under the same name and serves it through the API to a session. Open
+documents are still served as described above. The last consequence holds only for them: a file
+that must not reach a stranger is kept rather than left out.

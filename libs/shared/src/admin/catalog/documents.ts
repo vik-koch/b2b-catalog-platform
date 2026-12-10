@@ -41,5 +41,8 @@ export function documentExpiryState(
 export const DOCUMENT_ERROR_CODES = [
   'document-not-found',
   'document-product-not-found',
+  /** The file a save names is in neither directory: an upload the sweep
+   * already took, or a URL never uploaded. */
+  'document-file-not-found',
 ] as const;
 export type DocumentErrorCode = (typeof DOCUMENT_ERROR_CODES)[number];

@@ -38,6 +38,7 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'GET /api/catalog/products/:slug/pairings': pub('storefront'),
   'GET /api/catalog/search': pub('storefront'),
   'GET /api/catalog/search/suggestions': pub('storefront'),
+  'GET /api/documents/:file': 'signed-in',
   'GET /api/catalog/sitemap': pub('crawlers'),
   'GET /api/pages/:slug': pub('static pages'),
   'GET /api/maintenance': pub('the gate itself; read by SSR and deploys'),

@@ -41,6 +41,15 @@ export type AcceptedDocumentMime =
  * from re-encoded images. */
 export const DOCUMENT_URL_PREFIX = '/documents';
 
+/** A file kept for signed-in visitors (FR-DOC-06) is read through the API, as
+ * nginx serves only the open ones. */
+export const KEPT_DOCUMENT_URL_PREFIX = '/api/documents';
+
+/** Where a kept file is opened: the stored name under the API's prefix. */
+export function keptDocumentUrl(fileUrl: string): string {
+  return fileUrl.replace(DOCUMENT_URL_PREFIX, KEPT_DOCUMENT_URL_PREFIX);
+}
+
 /** Above an image's cap: nothing downscales a document, so this is the only
  * brake on the volume. */
 export const DOCUMENT_MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
