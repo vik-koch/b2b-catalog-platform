@@ -63,6 +63,7 @@ sample content; a real shop starts empty and is filled in the admin panel or by 
 | A second sign-in step through the account's phone | `accounts.signInStep`, plus a provider container | `deployment.json`, environment |
 | When stock reads "few left", whether pairings are enforced, sort controls | `catalog` | `deployment.json` |
 | A second keyboard layout for search | `search.alternateLayout` | `deployment.json` |
+| The ways to reach the shop in the header | `contact` | `deployment.json` |
 | A notice above every page, links to the shop elsewhere, the seller line | `notice`, `site.elsewhere`, `seller` | `deployment.json` |
 | Whether the receipt attaches the terms of sale | `ordering.terms.attachToReceipt` | `api.json` |
 | How long orders, consent records and deletion records are kept | `retention` | `api.json` |

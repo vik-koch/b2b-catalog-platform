@@ -13,6 +13,17 @@ import { defaultStorefrontText } from '../../platform/config/storefront-text.fix
 import { defaultStorefrontSiteText } from '../site/site-text.fixture';
 import { Footer } from './footer';
 
+const phone = {
+  href: 'tel:+4940123',
+  label: '+49 40 123',
+  glyph: 'phone',
+} as const;
+const mail = {
+  href: 'mailto:hi@shop.example',
+  label: 'hi@shop.example',
+  glyph: 'mail',
+} as const;
+
 function config(cookieConsentEnabled: boolean): DeploymentConfigFile {
   return withSite({ cookieConsentEnabled });
 }
@@ -116,7 +127,7 @@ describe('Footer', () => {
       links.map((a) =>
         a
           .querySelector<HTMLElement>('.elsewhere-mark')
-          ?.style.getPropertyValue('--elsewhere-icon'),
+          ?.style.getPropertyValue('--mark-icon'),
       ),
     ).toEqual(configured.map((link) => `url("/${link.icon}")`));
   });
@@ -156,7 +167,7 @@ describe('Footer', () => {
     const el = await renderWith({
       ...defaultDeploymentConfig,
       seller: { name: 'Shop Ltd', registration: ['Reg 1', 'Tax 2'] },
-      contact: { phone: '+49 40 123', email: 'hi@shop.example' },
+      contact: [phone, mail],
     });
     const line = el.querySelector('address');
     const parts = Array.from(
@@ -197,9 +208,15 @@ describe('Footer', () => {
       seller: {
         name: 'Shop Ltd',
         registration: ['Reg 1'],
-        contact: { email: 'legal@shop.example' },
+        contact: [
+          {
+            href: 'mailto:legal@shop.example',
+            label: 'legal@shop.example',
+            glyph: 'mail',
+          },
+        ],
       },
-      contact: { phone: '+49 40 123', email: 'hi@shop.example' },
+      contact: [phone, mail],
     });
     const hrefs = Array.from(
       el.querySelector('address')?.querySelectorAll('a') ?? [],
@@ -210,8 +227,8 @@ describe('Footer', () => {
   it('shows no contact on the seller line when its own is empty', async () => {
     const el = await renderWith({
       ...defaultDeploymentConfig,
-      seller: { name: 'Shop Ltd', registration: ['Reg 1'], contact: {} },
-      contact: { phone: '+49 40 123', email: 'hi@shop.example' },
+      seller: { name: 'Shop Ltd', registration: ['Reg 1'], contact: [] },
+      contact: [phone, mail],
     });
     expect(el.querySelector('address a')).toBeNull();
   });

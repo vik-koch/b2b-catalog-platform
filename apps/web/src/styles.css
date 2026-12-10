@@ -312,14 +312,24 @@ a:active .logo-mark {
  * and each answers a pointer the way every other control does.
  *
  * The file differs per entry, so the url comes from the element rather than
- * from here — the call site sets `--elsewhere-icon` from the deployment's
+ * from here — the call site sets `--mark-icon` from the deployment's
  * config. Same root-relative mount as the logo.
  */
+.elsewhere-mark,
+.contact-mark {
+  -webkit-mask: var(--mark-icon) no-repeat center / contain;
+  mask: var(--mark-icon) no-repeat center / contain;
+}
+
 .elsewhere-mark {
   background-color: var(--color-primary);
-  -webkit-mask: var(--elsewhere-icon) no-repeat center / contain;
-  mask: var(--elsewhere-icon) no-repeat center / contain;
   transition: background-color 150ms;
+}
+
+/* A way to reach the shop (FR-NAV-05) sits in words, so its picture takes
+   the words' colour and their hover, as a glyph beside them does. */
+.contact-mark {
+  background-color: currentColor;
 }
 
 @media (hover: hover) {

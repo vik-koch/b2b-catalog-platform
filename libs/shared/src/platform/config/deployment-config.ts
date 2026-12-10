@@ -4,6 +4,7 @@ import { companyIdInputSchema, phoneInputSchema } from '../contact-config';
 import type { DeepReadonly } from '../deep-readonly';
 import { KEYBOARD_LAYOUTS } from '../keyboard-layout';
 import { themeConfigSchema } from '../theme-config';
+import { assetMarkShape, sizedTogether } from './asset-mark';
 
 /**
  * A line above every page and mail (FR-NAV-08), such as a holiday closure.
@@ -45,14 +46,39 @@ function isTimeZone(zone: string): boolean {
   }
 }
 
-/** How the header, footer or seller line reaches the shop; a field left out
- * is not drawn. */
-const contactLinesSchema = z
-  .object({
-    phone: z.string().optional(),
-    email: z.string().optional(),
-  })
-  .strict();
+/** The platform's own marks for a way to reach the shop (FR-NAV-05). */
+export const CONTACT_GLYPHS = [
+  'phone',
+  'mail',
+  'message-circle',
+  'send',
+  'link',
+] as const;
+
+export type ContactGlyph = (typeof CONTACT_GLYPHS)[number];
+
+/** A call, a mail or a page; nothing that runs script or leaves https. */
+const CONTACT_HREF = /^(tel:\+?[0-9]+|mailto:[^\s@]+@[^\s@]+|https:\/\/\S+)$/;
+
+const contactLinkBase = {
+  href: z.string().regex(CONTACT_HREF),
+  /** The words shown, and what a screen reader hears beside the mark. */
+  label: z.string().min(1),
+};
+
+/** One way to reach the shop, marked by a glyph or by a picture. */
+const contactLinkSchema = z.union([
+  z.object({ ...contactLinkBase, glyph: z.enum(CONTACT_GLYPHS) }).strict(),
+  z
+    .object({ ...contactLinkBase, ...assetMarkShape })
+    .strict()
+    .refine(...sizedTogether),
+]);
+
+export type ContactLink = DeepReadonly<z.infer<typeof contactLinkSchema>>;
+
+/** In the order they are drawn, the first kept where room runs out. */
+const contactLinksSchema = z.array(contactLinkSchema);
 
 /**
  * The keys of `deployment.json` no area claims: the deployment's public
@@ -131,19 +157,19 @@ export const deploymentConfigShape = {
     .object({ alternateLayout: z.enum(KEYBOARD_LAYOUTS).optional() })
     .strict()
     .optional(),
-  /** Shown in the header bar and footer. */
-  contact: contactLinesSchema.optional(),
+  /** Shown in the header, the phone's menu and the footer. */
+  contact: contactLinksSchema.optional(),
   notice: shopNoticeSchema.optional(),
   /**
    * The seller in every footer (NFR-LEGAL-02). `registration` holds whole
    * strings ("HRB 123456"), as which numbers to quote is the jurisdiction's.
-   * Its own `contact` replaces the header's, so `{}` shows neither.
+   * Its own `contact` replaces the header's, so `[]` shows none.
    */
   seller: z
     .object({
       name: z.string().min(1),
       registration: z.array(z.string().min(1)).min(1),
-      contact: contactLinesSchema.optional(),
+      contact: contactLinksSchema.optional(),
     })
     .strict()
     .optional(),

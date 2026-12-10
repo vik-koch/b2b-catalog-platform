@@ -156,11 +156,10 @@ describe('BottomNav', () => {
     view.more().click();
     await view.rerender();
 
-    const rows = view.rows();
-    expect(rows.at(-2)?.getAttribute('href')).toBe(
-      'tel:' + contact?.phone?.replace(/[^\d+]/g, ''),
+    const hrefs = view.rows().map((row) => row.getAttribute('href'));
+    expect(hrefs.slice(-(contact?.length ?? 0))).toEqual(
+      contact?.map((link) => link.href),
     );
-    expect(rows.at(-1)?.getAttribute('href')).toBe('mailto:' + contact?.email);
   });
   // The tell is the whole tab, not the glyph's colour: the caption is sr-only
   // down here, and accent means hover everywhere else in the app.

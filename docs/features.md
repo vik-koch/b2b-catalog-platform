@@ -192,6 +192,9 @@ What it deliberately does not do is in [scope-and-limitations.md](scope-and-limi
 - **Maintenance mode and a site notice** — the storefront can be closed while the admin stays
   open, and a deployment can show a line above every page and mail, such as "closed over the
   holidays". [FR-ADM-04](requirements.md#fr-adm-04), [FR-NAV-08](requirements.md#fr-nav-08)
+- **Ways to reach the shop** — the header lists the phone, the email, a messenger or any
+  other page the deployment names, each with a mark of the platform's or the shop's own, in
+  the site's colours. [FR-NAV-05](requirements.md#fr-nav-05)
 - **Links elsewhere** — the shop's social accounts, messengers or marketplace shops in the
   footer. [FR-NAV-07](requirements.md#fr-nav-07)
 

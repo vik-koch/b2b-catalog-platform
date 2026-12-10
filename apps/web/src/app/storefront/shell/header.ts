@@ -92,7 +92,7 @@ import { ContactInfo } from './contact-info';
               </a>
             }
           </nav>
-          @if (contact?.phone || contact?.email) {
+          @if (contact?.length) {
             <app-contact-info class="min-w-0 flex-1 justify-end pr-1" />
           }
         </div>

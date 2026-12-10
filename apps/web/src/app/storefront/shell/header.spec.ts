@@ -65,7 +65,7 @@ describe('Header', () => {
     ).toContain('sticky');
   });
 
-  // Both channels at every width: a narrow row narrows the address, never
+  // Every channel at every width: a narrow row narrows the address, never
   // drops it.
   it('carries every configured contact channel in both rows', async () => {
     const { el } = await render('/catalog');
@@ -78,10 +78,7 @@ describe('Header', () => {
       const hrefs = Array.from(info.querySelectorAll('a')).map((a) =>
         a.getAttribute('href'),
       );
-      expect(hrefs).toEqual([
-        'tel:' + contact?.phone?.replace(/[^\d+]/g, ''),
-        'mailto:' + contact?.email,
-      ]);
+      expect(hrefs).toEqual(contact?.map((link) => link.href));
     }
   });
 
