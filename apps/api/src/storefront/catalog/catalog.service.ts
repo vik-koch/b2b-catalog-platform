@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, eq, inArray, SQL } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, sql, SQL } from 'drizzle-orm';
 import { PgColumn } from 'drizzle-orm/pg-core';
 
 import {
@@ -56,10 +56,11 @@ import {
   directChildren,
 } from './category-tree';
 import {
+  drawFeaturedRow,
   featuredRowCandidate,
-  featuredRowOrder,
   shuffled,
 } from './featured-row';
+import { FEATURED_PLACES } from './featured-row-config';
 import { catalogOrderBy } from './listing-sort';
 import {
   buildFacets,
@@ -100,6 +101,7 @@ export class CatalogService {
     @Inject(DRIZZLE) private db: Database,
     private readonly reader: CatalogReader,
     @Inject(SITEMAP_PAGES) private readonly pages: SitemapPages,
+    @Inject(FEATURED_PLACES) private readonly featuredPlaces: number,
   ) {}
 
   /** The public tree (FR-CAT-01/02), pruned to what has something to show. */
@@ -359,13 +361,24 @@ export class CatalogService {
   async getFeaturedProducts(
     tierId: string | null = null,
   ): Promise<ProductListItem[]> {
-    const rows = await this.db
-      .select(listItemColumns(livePriceMinor(tierId)))
-      .from(products)
-      .where(and(publiclyVisible, featuredRowCandidate))
-      .orderBy(...featuredRowOrder)
-      .limit(FEATURED_ROW_SIZE);
-    return shuffled(rows).map(toListItem);
+    // Each pool can fill the whole row, as either may have to top up the other.
+    const pool = (featured: boolean) =>
+      this.db
+        .select(listItemColumns(livePriceMinor(tierId)))
+        .from(products)
+        .where(
+          and(
+            publiclyVisible,
+            featuredRowCandidate,
+            eq(products.featured, featured),
+          ),
+        )
+        .orderBy(sql`random()`)
+        .limit(FEATURED_ROW_SIZE);
+    const [featured, others] = await Promise.all([pool(true), pool(false)]);
+    return shuffled(drawFeaturedRow(featured, others, this.featuredPlaces)).map(
+      toListItem,
+    );
   }
 
   /** A kept document's file by its stored name (FR-DOC-06). Only a name a

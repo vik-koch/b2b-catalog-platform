@@ -18,6 +18,9 @@
     },
     "texts/admin.json:catalog.documents.editor.errors.document-file-not-found": {
       "new": "This document’s file is no longer stored. Upload it again, then save."
+    },
+    "api.json:catalog.featuredPlaces": {
+      "new": 5
     }
   },
   "drop": [],

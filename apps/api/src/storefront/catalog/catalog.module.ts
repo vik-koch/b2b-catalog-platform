@@ -10,6 +10,7 @@ import { MediaModule } from '../../platform/media/media.module';
 import { CatalogSearchService } from './catalog-search.service';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
+import { FEATURED_PLACES, loadFeaturedPlaces } from './featured-row-config';
 import { KeptDocumentsController } from './kept-documents.controller';
 import { SearchController } from './search.controller';
 import { SearchLogger } from './search.logger';
@@ -24,6 +25,7 @@ import { SearchLogger } from './search.logger';
     CatalogSearchService,
     SearchLogger,
     { provide: ALTERNATE_LAYOUT, useFactory: loadAlternateLayout },
+    { provide: FEATURED_PLACES, useFactory: loadFeaturedPlaces },
   ],
 })
 export class CatalogModule {}

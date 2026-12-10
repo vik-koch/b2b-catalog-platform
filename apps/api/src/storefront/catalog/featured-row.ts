@@ -1,4 +1,6 @@
-import { desc, isNull, ne, or, sql } from 'drizzle-orm';
+import { isNull, ne, or } from 'drizzle-orm';
+
+import { FEATURED_ROW_SIZE } from '@b2b-catalog-platform/shared/storefront/catalog';
 
 import { products } from '../../core/catalog/catalog-schema';
 
@@ -12,9 +14,23 @@ export const featuredRowCandidate = or(
   ne(products.availability, 'out'),
 );
 
-/** Featured products first, each half at random, so a `limit` takes as many
- * featured ones as fit and fills the rest at random. */
-export const featuredRowOrder = [desc(products.featured), sql`random()`];
+/** The row from two pools, each already in random order: the featured
+ * products take the places the deployment gives them, the rest take the
+ * others, and either fills what the other leaves open. */
+export function drawFeaturedRow<T>(
+  featured: readonly T[],
+  others: readonly T[],
+  featuredPlaces: number,
+): T[] {
+  const fromOthers = Math.min(
+    FEATURED_ROW_SIZE - Math.min(featuredPlaces, featured.length),
+    others.length,
+  );
+  return [
+    ...featured.slice(0, FEATURED_ROW_SIZE - fromOthers),
+    ...others.slice(0, fromOthers),
+  ];
+}
 
 /** A copy in random order (Fisher–Yates), so the row does not say which
  * products were featured. */
