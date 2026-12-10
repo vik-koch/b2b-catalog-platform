@@ -78,6 +78,7 @@ survives a retitling; the Contents block below is generated from those headings 
 - [FR-DOC-03](#fr-doc-03) — Documents on the product page
 - [FR-DOC-04](#fr-doc-04) — Expiry states in the admin list
 - [FR-DOC-05](#fr-doc-05) — A document held elsewhere
+- [FR-DOC-06](#fr-doc-06) — Kept for signed-in visitors
 
 **[Search (FR-SEARCH)](#fr-search)**
 
@@ -131,6 +132,7 @@ survives a retitling; the Contents block below is generated from those headings 
 - [FR-ADM-21](#fr-adm-21) — Deleting a product permanently
 - [FR-ADM-22](#fr-adm-22) — Deleted products are kept apart
 - [FR-ADM-23](#fr-adm-23) — Deleting an account on the person's request
+- [FR-ADM-24](#fr-adm-24) — Shop statistics
 
 **[Accounts, Roles & Pricing (FR-AUTH)](#fr-auth)**
 
@@ -147,6 +149,7 @@ survives a retitling; the Contents block below is generated from those headings 
 - [FR-AUTH-11](#fr-auth-11) — Declining a registration
 - [FR-AUTH-12](#fr-auth-12) — A second sign-in step
 - [FR-AUTH-13](#fr-auth-13) — Which customers the shop sells to
+- [FR-AUTH-14](#fr-auth-14) — A company document with a registration
 
 **[Cart & Checkout (FR-CART)](#fr-cart)**
 
@@ -161,6 +164,7 @@ survives a retitling; the Contents block below is generated from those headings 
 - [FR-CART-09](#fr-cart-09) — Party the order is invoiced to
 - [FR-CART-10](#fr-cart-10) — Cart persists between visits
 - [FR-CART-11](#fr-cart-11) — Address suggestions at checkout
+- [FR-CART-12](#fr-cart-12) — A company document with an order
 
 **[Order Processing (FR-ORD)](#fr-ord)**
 
@@ -210,6 +214,7 @@ survives a retitling; the Contents block below is generated from those headings 
 - [NFR-LEGAL-12](#nfr-legal-12) — A record that personal data was destroyed
 - [NFR-LEGAL-13](#nfr-legal-13) — An account of the personal data the platform holds
 - [NFR-LEGAL-14](#nfr-legal-14) — An order's personal details end
+- [NFR-LEGAL-15](#nfr-legal-15) — Counting visits without tracking visitors
 
 **[Security (NFR-SEC)](#nfr-sec)**
 
@@ -223,6 +228,7 @@ survives a retitling; the Contents block below is generated from those headings 
 - [NFR-SEC-08](#nfr-sec-08) — Proxied address suggestions
 - [NFR-SEC-09](#nfr-sec-09) — Machine tokens
 - [NFR-SEC-10](#nfr-sec-10) — Credentials kept out of logs
+- [NFR-SEC-11](#nfr-sec-11) — A file a visitor sends is rebuilt
 
 **[SEO & Accessibility (NFR-SEO)](#nfr-seo)**
 
@@ -231,6 +237,9 @@ survives a retitling; the Contents block below is generated from those headings 
 - [NFR-SEO-03](#nfr-seo-03) — Responsive layout
 - [NFR-SEO-04](#nfr-seo-04) — Listing variants kept out of the index
 - [NFR-SEO-05](#nfr-seo-05) — A form takes input only once it works
+- [NFR-SEO-06](#nfr-seo-06) — A shared link shows what it leads to
+- [NFR-SEO-07](#nfr-seo-07) — Pages described to search engines
+- [NFR-SEO-08](#nfr-seo-08) — Search engines told of changes
 
 **[Operability (NFR-OPS)](#nfr-ops)**
 
@@ -266,7 +275,7 @@ A dedicated page displays contact information, including an embedded map of the 
 
 #### <a id="fr-nav-05"></a>FR-NAV-05 — Contact details in the header
 
-Main contact information (phone, email) is displayed in the site header.
+The site header shows the ways to reach the shop that the deployment lists, in its order: a phone number, an email address, a chat in a messenger, or any other web page. Each one is an address that starts a call, a mail or opens a page, the words it is shown with, and a mark. The mark is one of the platform's own, or a picture the deployment supplies, drawn in the site's colours as the links to the shop elsewhere are ([FR-NAV-07](#fr-nav-07)), so an added service cannot change the header's colours or height. Where the header has no room for all of them, the first ones stay. The same list is shown wherever the shop's contact details are; the seller details in the footer ([NFR-LEGAL-02](#nfr-legal-02)) may name a list of their own, which replaces it there.
 
 #### <a id="fr-nav-06"></a>FR-NAV-06 — Contact form
 
@@ -318,7 +327,7 @@ Withdrawn before it was built. A category carries no description: no page had a 
 
 #### <a id="fr-cat-09"></a>FR-CAT-09 — A featured row on the main page
 
-The main page shows a row of five products above the category overview, under a heading of its own. An admin may mark products as featured; the row draws on those first and fills whatever places are left from the rest of the catalog, so a deployment that marks nothing still has a row and never has to maintain one. Which featured products, which others, and in what order are chosen at random when the shop is opened — coming back to the main page from a product finds the same row, a reload draws a new one — and nothing on the row says which entries were marked. A product that is out of stock ([FR-STOCK-03](#fr-stock-03)) is never shown, featured or not; where nothing is left to show the row is absent rather than empty. Each entry carries what a listing's item carries ([FR-CAT-04](#fr-cat-04)) — so what can be seen and bought from a listing can be seen and bought from here — drawn as a narrower card with its picture set in from the edges and without the unit facts, so the row does not outweigh the categories under it; a picture keeps its variant label ([FR-CAT-11](#fr-cat-11)). The row stands on a band of its own across the whole width of the screen; where the screen is narrower than five cards it scrolls sideways, and it never moves on its own. The mark is maintained in the admin panel only; a catalog exchange neither sets nor clears it.
+The main page shows a row of five products above the category overview, under a heading of its own. An admin may mark products as featured. A deployment sets how many of the five places they take, all five unless it says otherwise; the row draws that many from the featured products and fills the other places from the rest of the catalog, so a deployment that marks nothing still has a row and never has to maintain one. Where either kind runs short, the other fills its places, so the row has five entries whenever five products can be shown. Which featured products, which others, and in what order are chosen at random when the shop is opened — coming back to the main page from a product finds the same row, a reload draws a new one — and nothing on the row says which entries were marked. A product that is out of stock ([FR-STOCK-03](#fr-stock-03)) is never shown, featured or not; where nothing is left to show the row is absent rather than empty. Each entry carries what a listing's item carries ([FR-CAT-04](#fr-cat-04)) — so what can be seen and bought from a listing can be seen and bought from here — drawn as a narrower card with its picture set in from the edges and without the unit facts, so the row does not outweigh the categories under it; a picture keeps its variant label ([FR-CAT-11](#fr-cat-11)). The row stands on a band of its own across the whole width of the screen; where the screen is narrower than five cards it scrolls sideways, and it never moves on its own. The mark is maintained in the admin panel only; a catalog exchange neither sets nor clears it.
 
 #### <a id="fr-cat-10"></a>FR-CAT-10 — A product sold as a set of parts
 
@@ -459,6 +468,12 @@ The admin document list states each document's expiry state — valid, expiring 
 #### <a id="fr-doc-05"></a>FR-DOC-05 — A document held elsewhere
 
 A document can carry a link to where it is held outside the shop, such as its entry in a public register or the issuer's own page. A document has a file, a link, or both, and never neither: a register entry is a document whether or not anyone has its file. The link is a full web address. On the product page, a document with only a link opens it, and one with both opens its file from the title and offers the link beside it, named by the site it leads to. The admin list names the link's site beside the file and finds a document by it. Removing the file from a document that has a link leaves the link as the document. A document's dates, expiry states and product links are the same whichever it has.
+
+#### <a id="fr-doc-06"></a>FR-DOC-06 — Kept for signed-in visitors
+
+A document's file and its link can each be kept for signed-in visitors, so a shop can show what it holds without handing its paperwork to anyone who passes. A guest sees what is left. A document whose file is kept is still listed with its title, marked as opening after signing in, which is where the title then leads, and with its link where that is open. A document whose link is kept shows a guest only its file. A document with nothing left for a guest is not listed to one. Every signed-in account counts as signed in, staff included.
+
+A kept file is served only to a signed-in visitor, from an address that answers nobody else and that search engines are told not to index. Keeping a file retires the address it had, so a copy of the old link stops opening it; opening it to guests again gives it a public address. An admin sets both parts on the document's form, and for several documents at once from the admin list, which shows what each document keeps. Neither changes the document's dates, expiry state or product links.
 
 ---
 
@@ -684,6 +699,17 @@ Where an action also reaches deleted products, it says so. Renaming an attribute
 
 An admin can delete an account on the person's request. Such a request can reach the shop by letter, email or phone rather than through the account, and the person may no longer be able to sign in to delete it themselves. It is the same deletion as the holder's own ([FR-AUTH-06](#fr-auth-06)): the account is anonymized, its past orders are kept with the personal details removed from them, and the person receives the same confirmation. The admin states why, either the person's request or a withdrawn consent ([NFR-LEGAL-09](#nfr-legal-09)), and the reason is recorded with the deletion ([NFR-LEGAL-12](#nfr-legal-12)). It cannot be undone, so it is an admin's alone and asks for confirmation. An admin cannot delete their own account this way, and the last admin cannot be deleted. A registration nobody has decided on is declined instead ([FR-AUTH-11](#fr-auth-11)), which already removes it and ends its consent. It works while an external system owns customer accounts, because the person's right outranks the ownership switch, and the account is reported outward as withdrawn, as one its holder deleted is ([NFR-LEGAL-08](#nfr-legal-08)).
 
+#### <a id="fr-adm-24"></a>FR-ADM-24 — Shop statistics
+
+The admin panel has one page that answers how the shop is found and used, for a period the admin picks, by week. It shows:
+
+- **Arrivals by channel:** how many visits began from a search engine, a map or an advertisement, a social network, another website, or directly, and within each channel which source. A search engine is known by the address the visitor came from; a map listing or an advertisement only by a campaign tag on the link the shop placed there, since its address cannot be told from the search engine's. The page says how to tag such a link.
+- **What visitors search for:** the most frequent queries, and apart from them the most frequent queries that found nothing, which is what the catalog or its wording is missing.
+- **Product interest:** the products and categories whose pages were opened most often, beside how often each was ordered.
+- **The shop's own figures:** orders placed, registrations received and inquiries sent, from the shop's own records.
+
+Arrivals, searches and page openings are counted as totals per day, never per visitor ([NFR-LEGAL-15](#nfr-legal-15)), so the page states counts, not people. Staff browsing the shop are not counted, and neither is a visitor that runs no script, which keeps crawlers and link previews out. Search counts are kept for a period the deployment sets; the other totals are kept. Orders that reach the shop through an external system count as orders all the same. The page is an admin's alone.
+
 ---
 
 ### <a id="fr-auth"></a>Accounts, Roles & Pricing (FR-AUTH)
@@ -746,6 +772,12 @@ A session renews while it is used and ends after a stretch without use that the 
 
 A deployment names the kinds of customer it sells to: private persons, companies, or both. A kind it leaves out is offered nowhere. Registration ([FR-AUTH-01](#fr-auth-01)) asks no "registering as" question where only one kind remains, and a companies-only shop asks for the company from the start. The staff editor offers the same kinds, and an account stored as a kind the shop no longer sells to can be saved again only as one it does, with the form saying why. The customer exchange ([FR-ADM-11](#fr-adm-11), [FR-ADM-12](#fr-adm-12)) refuses a row that would make an account a kind the shop does not take, and leaves an account alone where the row says nothing about its kind. Every order is invoiced to a party of a kind the shop sells to ([FR-CART-09](#fr-cart-09)); as a company is invoiced by bank transfer and a private person settles in cash or by card ([FR-CART-04](#fr-cart-04)), the payment methods follow from the list. A sole trader with a registration number counts as a company. The rule holds wherever an account or an order is written, not only in the forms that offer the accepted kinds.
 
+#### <a id="fr-auth-14"></a>FR-AUTH-14 — A company document with a registration
+
+A company registering may attach one document about itself, such as a company profile with its address and details, for the shop to judge the registration by. It is optional. The form takes a PDF, or a JPEG or PNG picture, up to a size the platform sets, and refuses anything else with the reason; a PDF locked with a password is refused, since nobody at the shop could open it. What is kept and sent is rebuilt from what arrived, never the bytes as received ([NFR-SEC-11](#nfr-sec-11)).
+
+The staff mail announcing the registration carries the document as an attachment. The mail confirming receipt to the person registering does not, so the shop never sends a file a stranger chose to an address the stranger typed. Staff open it from the registration and, once it is approved, from the account. The holder sees it on their account page and can open, replace or remove it. It is removed with the registration when that is declined ([FR-AUTH-11](#fr-auth-11)) and with the account's personal data when that is deleted ([FR-AUTH-06](#fr-auth-06)). An external system that owns customers ([FR-ADM-10](#fr-adm-10)) neither receives nor sets it.
+
 ---
 
 ### <a id="fr-cart"></a>Cart & Checkout (FR-CART)
@@ -793,6 +825,10 @@ The cart persists in the browser between visits for as long as its stored form r
 #### <a id="fr-cart-11"></a>FR-CART-11 — Address suggestions at checkout
 
 Where a deployment configures a provider, addresses are suggested while the user types and fill the address fields as structured components; checkout then asks for the street alone and shows back what the suggestion filled, with the full fields always one click away. A deployment with no provider configured draws every field from the start and takes the address as ordinary typed input.
+
+#### <a id="fr-cart-12"></a>FR-CART-12 — A company document with an order
+
+An order invoiced to a company may carry one document about that company, where the company is not the ordering account's own: a guest's order, or a customer's order invoiced to another company. It is optional, and takes the same files, rebuilt the same way, as the one a registration carries ([FR-AUTH-14](#fr-auth-14)). The staff mail announcing the order carries it; the customer's confirmation does not. It belongs to the order rather than to one of its versions, so a change to the order keeps it, and it is readable by whoever may read the order ([FR-ORD-05](#fr-ord-05)). It is removed with the order's personal details ([NFR-LEGAL-14](#nfr-legal-14)). An external system reading the orders ([FR-ADM-08](#fr-adm-08)) is not sent it.
 
 ---
 
@@ -977,11 +1013,15 @@ It names kinds of recipient, not providers, and marks every point a deployment d
 
 #### <a id="nfr-legal-14"></a>NFR-LEGAL-14 — An order's personal details end
 
-An order keeps the personal details it was placed with — who to contact, who is invoiced, where it goes, and the notes written on it — only as long as the shop needs them. The platform is not where the shop keeps its books: invoices and accounts live in the shop's own systems. What the order here is still needed for, once it is finished, is answering a question or a claim about it. A deployment therefore sets a retention period. Once an order has been finished for that long, its personal details are removed the way deleting an account removes them ([FR-AUTH-06](#fr-auth-06)): in every version, together with the documents supplied for it ([FR-ORD-05](#fr-ord-05)). The order itself stays, with its reference, dates, lines and totals, so the shop's figures still add up. An order is finished once it is completed, declined or cancelled and no payment is awaited on it. Its period runs from the last thing that happened to it, so an order reopened and finished again starts over. Account holders' orders are included: an account that stays open does not keep its old orders' details for good.
+An order keeps the personal details it was placed with — who to contact, who is invoiced, where it goes, and the notes written on it — only as long as the shop needs them. The platform is not where the shop keeps its books: invoices and accounts live in the shop's own systems. What the order here is still needed for, once it is finished, is answering a question or a claim about it. A deployment therefore sets a retention period. Once an order has been finished for that long, its personal details are removed the way deleting an account removes them ([FR-AUTH-06](#fr-auth-06)): in every version, together with the documents supplied for it ([FR-ORD-05](#fr-ord-05)) and the company document sent with it ([FR-CART-12](#fr-cart-12)). The order itself stays, with its reference, dates, lines and totals, so the shop's figures still add up. An order is finished once it is completed, declined or cancelled and no payment is awaited on it. Its period runs from the last thing that happened to it, so an order reopened and finished again starts over. Account holders' orders are included: an account that stays open does not keep its old orders' details for good.
 
 A guest has no account to delete, so a guest's request to have their details removed reaches the shop by letter, email or phone. An admin can remove the personal details from a guest order on that request once the order is finished. While it is still running, the shop needs them to fulfil it. The removal cannot be undone, so it asks for confirmation. An account holder's orders are not cleared one by one: deleting the account clears them all ([FR-ADM-23](#fr-adm-23)).
 
 Each removal is recorded as a destruction ([NFR-LEGAL-12](#nfr-legal-12)), naming the account where there is one and otherwise the order. The order shows staff when its details were removed. From then on it is finished for good: neither staff nor an external system can move or change it again, since it would run with nobody to deliver to, and nobody is written to about it. A payment can still be recorded against it. An external system reading the orders ([FR-ADM-08](#fr-adm-08)) meets the order again with the details blank, as it does after an account is deleted.
+
+#### <a id="nfr-legal-15"></a>NFR-LEGAL-15 — Counting visits without tracking visitors
+
+The shop's statistics ([FR-ADM-24](#fr-adm-24)) are gathered without storing or reading anything on the visitor's device and without recording who the visitor is: no cookie, no browser storage, no address, no device fingerprint. What a page sends is where the visit came from, the campaign tag of the link it arrived by, and which page it is; the server adds it to a total for the day and keeps nothing else. Nothing about it needs a visitor's consent, so it asks for none and adds nothing to the cookie consent ([NFR-LEGAL-03](#nfr-legal-03)). The privacy policy says what is counted. A search's query is counted only as a total for that query, with nothing that ties it to the visitor who typed it.
 
 ---
 
@@ -1027,6 +1067,10 @@ Machine clients ([FR-ADM-07](#fr-adm-07), [FR-ADM-08](#fr-adm-08), [FR-ADM-11](#
 
 A credential that travels in a URL — the link-opened order summary, the set-a-password link — is not retained in access logs: the credential segment is removed before the log line is stored.
 
+#### <a id="nfr-sec-11"></a>NFR-SEC-11 — A file a visitor sends is rebuilt
+
+A file a visitor sends the shop ([FR-AUTH-14](#fr-auth-14), [FR-CART-12](#fr-cart-12)) reaches staff only as a copy the platform rebuilt. Its type is read from its content, never from its name. A picture is decoded and encoded again, which drops its metadata and whatever else it carried, and a picture too large to decode safely is refused. A PDF is rebuilt page by page into a new document without scripts, actions, embedded files, form fields or attachments, keeping its text selectable; a PDF that cannot be read that way is refused rather than passed on. The rebuild does not make a PDF's fonts and page content harmless to a faulty viewer, which only turning every page into a picture would. That trade-off is the platform's, made so that text stays selectable without a converter beside the shop. The file is kept out of the public file server and is served only to those who may read it.
+
 ---
 
 ### <a id="nfr-seo"></a>SEO & Accessibility (NFR-SEO)
@@ -1050,6 +1094,18 @@ Listing views that are not content in their own right — search results, and so
 #### <a id="nfr-seo-05"></a>NFR-SEO-05 — A form takes input only once it works
 
 A form rendered on the server shows before the page can act on it. Until it can, its fields take no input, so nothing typed in those first moments is silently lost, and nothing typed can leave in a submission the page did not handle. It looks no different meanwhile: the wait is short on most connections. The search box is the exception, as it works without JavaScript.
+
+#### <a id="nfr-seo-06"></a>NFR-SEO-06 — A shared link shows what it leads to
+
+A link to a page shared in a messenger or a social network shows the page's name, a short description and a picture, from the initial HTML ([NFR-SEO-01](#nfr-seo-01)). A product's picture is its first one, and its description the start of its text; a product without text is described from its category and its facts. A category shows its own picture where it has one, and every other page the shop's. A page kept out of the index ([NFR-SEO-04](#nfr-seo-04)) and a page behind a sign-in say nothing beyond the shop's name.
+
+#### <a id="nfr-seo-07"></a>NFR-SEO-07 — Pages described to search engines
+
+The pages describe themselves to search engines in structured data, which may then show them as richer results. A product page states the product, its pictures, its article number and its offer: the price and the availability a guest is shown ([FR-AUTH-05](#fr-auth-05), [FR-STOCK-03](#fr-stock-03)), and whether that price includes tax ([NFR-LEGAL-11](#nfr-legal-11)). Product and category pages state the path to them through the categories. The main page states the business, with its contact details and, where the deployment names them, its locations and their opening hours. Structured data never claims what the page does not show, and a product a guest cannot buy states no offer.
+
+#### <a id="nfr-seo-08"></a>NFR-SEO-08 — Search engines told of changes
+
+Where the deployment is indexable ([NFR-SEO-02](#nfr-seo-02)), the shop tells the search engines that take such notices which addresses changed, so a new, changed or removed product is crawled again without waiting for the sitemap to be read: through IndexNow, which a number of search engines share. A change made by hand and one an exchange brings ([FR-ADM-07](#fr-adm-07)) are told alike, gathered so that a large exchange sends a few notices, not one per product. A deployment that is not indexable tells nobody.
 
 ---
 
