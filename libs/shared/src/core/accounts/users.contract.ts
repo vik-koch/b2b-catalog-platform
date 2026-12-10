@@ -7,6 +7,7 @@ import {
   personNameField,
   storedEmailField,
 } from '../../platform/contact-config';
+import { VISITOR_FILE_MIME_TYPES } from '../../platform/media';
 import { userRoleSchema } from '../../platform/session.contract';
 import {
   ACCOUNT_DELETION_REASONS,
@@ -59,7 +60,7 @@ export const staffUserSchema = z
     companyDocument: z
       .object({
         fileName: z.string(),
-        contentType: z.string(),
+        contentType: z.enum(VISITOR_FILE_MIME_TYPES),
         byteSize: z.number().int().nonnegative(),
       })
       .strict()

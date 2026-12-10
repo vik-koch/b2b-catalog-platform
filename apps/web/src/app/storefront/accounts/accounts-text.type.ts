@@ -72,6 +72,9 @@ export const storefrontAccountsTextShape = {
           /** The person/company choice staff use to read the request. */
           customerType: z.string(),
           companyIdHint: z.string(),
+          /** The company's own document (FR-AUTH-14), and why to send one. */
+          companyDocument: z.string(),
+          companyDocumentHint: z.string(),
           submit: z.string(),
           /** Shown in place of the form once the request is in. */
           successHeading: z.string(),

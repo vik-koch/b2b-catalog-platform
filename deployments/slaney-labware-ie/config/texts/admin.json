@@ -860,6 +860,7 @@
       "detail": {
         "detailsHeading": "Details",
         "accountHeading": "Account",
+        "companyDocument": "Company document",
         "approved": "Approved",
         "approvedNever": "Not approved yet",
         "sourceIdEmpty": "None — no automated update can reach this account.",

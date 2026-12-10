@@ -8,7 +8,10 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { ConsentRecord } from '@b2b-catalog-platform/shared/admin/accounts';
+import {
+  ConsentRecord,
+  staffCompanyDocumentPath,
+} from '@b2b-catalog-platform/shared/admin/accounts';
 import { CustomerTier } from '@b2b-catalog-platform/shared/admin/catalog';
 import {
   formatPersonName,
@@ -21,6 +24,7 @@ import {
 } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { Card } from '@b2b-catalog-platform/ui/content/card';
+import { DocumentLink } from '@b2b-catalog-platform/ui/content/document-link';
 import { FACT_LIST } from '@b2b-catalog-platform/ui/content/fact-list';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { SectionTitle } from '@b2b-catalog-platform/ui/content/section-title';
@@ -29,6 +33,7 @@ import { StatusBadge } from '@b2b-catalog-platform/ui/content/status-badge';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { arrowLeftIcon } from '@b2b-catalog-platform/ui/icons/glyphs/arrow-left';
 import { circleCheckIcon } from '@b2b-catalog-platform/ui/icons/glyphs/circle-check';
+import { fileTextIcon } from '@b2b-catalog-platform/ui/icons/glyphs/file-text';
 import { pencilIcon } from '@b2b-catalog-platform/ui/icons/glyphs/pencil';
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
@@ -46,6 +51,7 @@ import { DEPLOYMENT_CONFIG } from '../../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { formatPhone } from '../../../platform/contact-fields';
 import { delayedLoading } from '../../../platform/delayed-loading';
+import { documentFileCaption } from '../../../platform/document-file';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
 import { usePageSeo } from '../../../platform/page-seo';
 import { ADMIN_CATALOG_TEXT } from '../../catalog/catalog-text';
@@ -82,6 +88,7 @@ import { StaffUsersService } from './users.service';
     StatusBadge,
     PageTitle,
     ErrorText,
+    DocumentLink,
   ],
   template: `
     <div class="max-w-3xl">
@@ -103,6 +110,20 @@ import { StaffUsersService } from './users.service';
                 @for (row of details(); track row.label) {
                   <dt uiFactTerm>{{ row.label }}</dt>
                   <dd uiFactValue>{{ row.value }}</dd>
+                }
+                @if (person.companyDocument; as document) {
+                  <dt uiFactTerm>{{ text.companyDocument }}</dt>
+                  <dd uiFactValue>
+                    <a
+                      uiDocumentLink
+                      class="-my-2.5"
+                      [href]="companyDocumentUrl(person.id)"
+                      [glyph]="fileTextIcon"
+                      [caption]="documentCaption(document)"
+                    >
+                      {{ document.fileName }}
+                    </a>
+                  </dd>
                 }
               </dl>
             </div>
@@ -494,6 +515,19 @@ export class UserDetailPage {
       { label: fields.companyName.label, value: person.companyName ?? '' },
     ].filter((row) => row.value !== '');
   });
+
+  protected readonly fileTextIcon = fileTextIcon;
+
+  /** What the company sent about itself (FR-AUTH-14), opened in a new tab. */
+  protected companyDocumentUrl(id: string): string {
+    return staffCompanyDocumentPath(id);
+  }
+
+  protected documentCaption(
+    document: NonNullable<StaffUser['companyDocument']>,
+  ): string {
+    return documentFileCaption(document, this.sharedText.fileSize);
+  }
 
   /** Drawn whole, unlike the details: an empty state here is worth saying. */
   protected readonly accountRows = computed(() => {

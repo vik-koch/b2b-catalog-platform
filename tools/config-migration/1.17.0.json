@@ -56,6 +56,48 @@
           "glyph": "mail"
         }
       }
+    },
+    "texts/storefront.json:visitorFile.choose": {
+      "new": "Choose a file"
+    },
+    "texts/storefront.json:visitorFile.formats": {
+      "new": "PDF, JPEG or PNG, up to {size} MB"
+    },
+    "texts/storefront.json:visitorFile.checking": {
+      "new": "Checking the file…"
+    },
+    "texts/storefront.json:visitorFile.remove": {
+      "new": "Remove the file"
+    },
+    "texts/storefront.json:visitorFile.refused.file-type-not-accepted": {
+      "new": "This file is not a PDF, JPEG or PNG. Save it as a PDF and choose it again."
+    },
+    "texts/storefront.json:visitorFile.refused.file-too-large": {
+      "new": "This file is larger than {size} MB. Choose a smaller one."
+    },
+    "texts/storefront.json:visitorFile.refused.picture-too-large": {
+      "new": "This picture is too large to open. Scan it at a lower resolution, or save it as a PDF."
+    },
+    "texts/storefront.json:visitorFile.refused.pdf-locked": {
+      "new": "This PDF is protected by a password. Choose a copy without one."
+    },
+    "texts/storefront.json:visitorFile.refused.file-unreadable": {
+      "new": "This file could not be read. Save it again, or scan it, and choose it once more."
+    },
+    "texts/storefront.json:visitorFile.refused.file-expired": {
+      "new": "The file you chose is no longer with us. Choose it again, then send the form."
+    },
+    "texts/storefront.json:visitorFile.refused.failed": {
+      "new": "The file could not be sent. Check your connection and choose it again."
+    },
+    "texts/storefront.json:accounts.auth.register.companyDocument": {
+      "new": "Company document"
+    },
+    "texts/storefront.json:accounts.auth.register.companyDocumentHint": {
+      "new": "A company profile or register extract with your address and details helps us decide on your request sooner."
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument": {
+      "new": "Company document"
     }
   },
   "drop": [],

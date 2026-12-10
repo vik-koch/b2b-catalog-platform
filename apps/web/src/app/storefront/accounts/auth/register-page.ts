@@ -6,6 +6,7 @@ import {
   CustomerType,
   PartySuggestion,
 } from '@b2b-catalog-platform/shared/core/accounts';
+import { StagedVisitorFile } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import {
@@ -35,6 +36,8 @@ import {
   untilInteractive,
 } from '../../../platform/field-rules';
 import { usePageSeo } from '../../../platform/page-seo';
+import { VisitorFileField } from '../../platform/visitor-file-field';
+import { StageFailure } from '../../platform/visitor-files.service';
 import { useConsent } from '../../site/consent';
 import { ConsentField } from '../../site/consent-field';
 import { STOREFRONT_ACCOUNTS_TEXT } from '../accounts-text';
@@ -78,6 +81,7 @@ interface Registration {
     PageTitle,
     ErrorText,
     PageIntro,
+    VisitorFileField,
   ],
   template: `
     <app-auth-card>
@@ -148,6 +152,15 @@ interface Registration {
               [hint]="text.register.companyIdHint"
               (picked)="picked.set($event)"
             />
+
+            <app-visitor-file-field
+              controlId="companyDocument"
+              [label]="text.register.companyDocument"
+              [hint]="text.register.companyDocumentHint"
+              [(file)]="document"
+              [(refusal)]="documentRefusal"
+              [(checking)]="documentChecking"
+            />
           }
 
           <ui-field
@@ -182,7 +195,11 @@ interface Registration {
             </p>
           }
 
-          <button uiButton type="submit" [disabled]="form().submitting()">
+          <button
+            uiButton
+            type="submit"
+            [disabled]="form().submitting() || documentChecking()"
+          >
             {{
               form().submitting() ? actionText.sending : text.register.submit
             }}
@@ -220,6 +237,11 @@ export class RegisterPage {
   /** Kept for its registered address, which becomes the account's first
    * saved one without being shown here. */
   protected readonly picked = signal<PartySuggestion | undefined>(undefined);
+
+  /** Kept across a switch to a person and back, like the typed company. */
+  protected readonly document = signal<StagedVisitorFile | null>(null);
+  protected readonly documentRefusal = signal<StageFailure | null>(null);
+  protected readonly documentChecking = signal(false);
 
   protected readonly status = signal<Status>('idle');
   protected readonly consent = useConsent('account');
@@ -293,6 +315,13 @@ export class RegisterPage {
       this.status.set('success');
       return;
     }
+    // Told beside the field, which asks for the file again.
+    if (result === 'file-expired') {
+      this.document.set(null);
+      this.documentRefusal.set(result);
+      this.status.set('idle');
+      return;
+    }
     // A consent refusal is explained beside the box, not as a failure.
     this.status.set(this.consent.refused(result) ? 'idle' : 'error');
   }
@@ -324,6 +353,8 @@ export class RegisterPage {
           ? value.companyRegistrationId.trim()
           : undefined,
       billingAddress: this.billingAddress(value.customerType),
+      companyDocument:
+        value.customerType === 'company' ? this.document()?.token : undefined,
       website: value.website || undefined,
       consentVersion: this.consent.version(),
     };

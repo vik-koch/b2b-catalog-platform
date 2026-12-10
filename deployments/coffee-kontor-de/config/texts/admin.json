@@ -860,6 +860,7 @@
       "detail": {
         "detailsHeading": "Angaben",
         "accountHeading": "Konto",
+        "companyDocument": "Firmendokument",
         "approved": "Freigegeben",
         "approvedNever": "Noch nicht freigegeben",
         "sourceIdEmpty": "Keiner – keine automatische Aktualisierung erreicht dieses Konto.",

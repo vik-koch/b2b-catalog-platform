@@ -56,6 +56,32 @@ export const storefrontTextShape = {
       cannotLoadBody: z.string(),
     })
     .strict(),
+  /** A file a visitor sends with a form (NFR-SEC-11): picked, checked by the
+   * shop at once, and sent with the form. Its label is the form's. */
+  visitorFile: z
+    .object({
+      choose: z.string(),
+      /** `{size}`: the cap in megabytes. */
+      formats: z.string(),
+      /** While the shop checks and rebuilds it. */
+      checking: z.string(),
+      remove: z.string(),
+      /** One per refusal the shop gives, and `failed` for no answer. */
+      refused: z
+        .object({
+          'file-type-not-accepted': z.string(),
+          /** `{size}`: the cap in megabytes. */
+          'file-too-large': z.string(),
+          'picture-too-large': z.string(),
+          'pdf-locked': z.string(),
+          'file-unreadable': z.string(),
+          /** Sent with the form after the shop stopped keeping it. */
+          'file-expired': z.string(),
+          failed: z.string(),
+        })
+        .strict(),
+    })
+    .strict(),
 };
 
 export type StorefrontText = DeepReadonly<
