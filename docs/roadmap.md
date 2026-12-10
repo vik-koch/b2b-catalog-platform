@@ -23,7 +23,8 @@ Milestones (one per iteration). Release notes: GitHub Releases per semver tag.
 | 14<br>`v1.12.0` | Order exchange with the source system | [FR-ADM-08](requirements.md#fr-adm-08) | [FR-ADM-09](requirements.md#fr-adm-09)/[10](requirements.md#fr-adm-10)/[17](requirements.md#fr-adm-17),<br>[FR-ORD-02](requirements.md#fr-ord-02)/[03](requirements.md#fr-ord-03)/[05](requirements.md#fr-ord-05),<br>[FR-NOTIF-09](requirements.md#fr-notif-09),<br>[NFR-LEGAL-07](requirements.md#nfr-legal-07) |
 | 15<br>`v1.13.0` | Storefront presentation: links elsewhere, documents held elsewhere, category marks, the main page, richer search, the conditions page, subtree counts, sets, variants; the admin grid's content filter; removing a product in steps | [FR-NAV-07](requirements.md#fr-nav-07),<br>[FR-CAT-07](requirements.md#fr-cat-07)/[09](requirements.md#fr-cat-09)/[10](requirements.md#fr-cat-10)/[11](requirements.md#fr-cat-11)/[12](requirements.md#fr-cat-12)/[13](requirements.md#fr-cat-13),<br>[FR-SEARCH-06](requirements.md#fr-search-06)/[07](requirements.md#fr-search-07)/[08](requirements.md#fr-search-08),<br>[FR-ADM-19](requirements.md#fr-adm-19)/[20](requirements.md#fr-adm-20)/[21](requirements.md#fr-adm-21)/[22](requirements.md#fr-adm-22),<br>[FR-ATTR-12](requirements.md#fr-attr-12)/[13](requirements.md#fr-attr-13),<br>[FR-DOC-05](requirements.md#fr-doc-05) | [FR-NAV-03](requirements.md#fr-nav-03),<br>[FR-CAT-01](requirements.md#fr-cat-01)/[02](requirements.md#fr-cat-02)/[03](requirements.md#fr-cat-03),<br>[FR-SEARCH-02](requirements.md#fr-search-02)/[04](requirements.md#fr-search-04),<br>[FR-ADM-01](requirements.md#fr-adm-01)/[02](requirements.md#fr-adm-02)/[04](requirements.md#fr-adm-04)/[05](requirements.md#fr-adm-05)/[06](requirements.md#fr-adm-06)/[10](requirements.md#fr-adm-10),<br>[FR-ATTR-02](requirements.md#fr-attr-02),<br>[FR-CART-08](requirements.md#fr-cart-08),<br>[FR-DOC-01](requirements.md#fr-doc-01)/[03](requirements.md#fr-doc-03) |
 | 16<br>`v1.14.0` | Compliance pass before going live | [NFR-LEGAL-09](requirements.md#nfr-legal-09)/[10](requirements.md#nfr-legal-10)/[11](requirements.md#nfr-legal-11)/[12](requirements.md#nfr-legal-12)/[13](requirements.md#nfr-legal-13)/[14](requirements.md#nfr-legal-14),<br>[FR-ADM-23](requirements.md#fr-adm-23),<br>[FR-AUTH-12](requirements.md#fr-auth-12) | [NFR-LEGAL-01](requirements.md#nfr-legal-01)/[02](requirements.md#nfr-legal-02)/[04](requirements.md#nfr-legal-04)/[08](requirements.md#nfr-legal-08),<br>[FR-NAV-03](requirements.md#fr-nav-03)/[06](requirements.md#fr-nav-06),<br>[FR-ADM-01](requirements.md#fr-adm-01)/[02](requirements.md#fr-adm-02)/[03](requirements.md#fr-adm-03)/[07](requirements.md#fr-adm-07)/[08](requirements.md#fr-adm-08),<br>[FR-CART-02](requirements.md#fr-cart-02),<br>[FR-UNIT-06](requirements.md#fr-unit-06),<br>[FR-AUTH-01](requirements.md#fr-auth-01)/[04](requirements.md#fr-auth-04)/[06](requirements.md#fr-auth-06)/[11](requirements.md#fr-auth-11),<br>[FR-ORD-02](requirements.md#fr-ord-02)/[05](requirements.md#fr-ord-05),<br>[FR-ACC-01](requirements.md#fr-acc-01),<br>[FR-NOTIF-06](requirements.md#fr-notif-06),<br>[NFR-SEC-01](requirements.md#nfr-sec-01),<br>[NFR-OPS-04](requirements.md#nfr-ops-04) |
-| 17<br>`v1.14.1`, `v1.15.0`,<br>`v1.15.1`, `v1.16.0`,<br>`v1.16.1`<br>_open_ | Maintainability and demo value: text structure, a UI library, two demo shops from one image, a simulated source system, capability docs, the code cut by audience and area | [FR-NAV-08](requirements.md#fr-nav-08),<br>[FR-AUTH-13](requirements.md#fr-auth-13),<br>[NFR-SEO-05](requirements.md#nfr-seo-05) | [FR-ADM-05](requirements.md#fr-adm-05)/[20](requirements.md#fr-adm-20),<br>[FR-AUTH-04](requirements.md#fr-auth-04),<br>[FR-CART-07](requirements.md#fr-cart-07),<br>[FR-DOC-03](requirements.md#fr-doc-03)/[04](requirements.md#fr-doc-04) |
+| 17<br>`v1.14.1`, `v1.15.0`,<br>`v1.15.1`, `v1.16.0`,<br>`v1.16.1` | Maintainability and demo value: text structure, a UI library, two demo shops from one image, a simulated source system, capability docs, the code cut by audience and area | [FR-NAV-08](requirements.md#fr-nav-08),<br>[FR-AUTH-13](requirements.md#fr-auth-13),<br>[NFR-SEO-05](requirements.md#nfr-seo-05) | [FR-ADM-05](requirements.md#fr-adm-05)/[20](requirements.md#fr-adm-20),<br>[FR-AUTH-04](requirements.md#fr-auth-04),<br>[FR-CART-07](requirements.md#fr-cart-07),<br>[FR-DOC-03](requirements.md#fr-doc-03)/[04](requirements.md#fr-doc-04) |
+| 18<br>`v1.17.0`<br>_open_ | What the live shop asked for next: documents kept for signed-in visitors, the featured row's share, more ways to reach the shop, a company's own document with a registration or an order, previews and structured data for messengers and search engines, the shop's statistics | [FR-DOC-06](requirements.md#fr-doc-06),<br>[FR-AUTH-14](requirements.md#fr-auth-14),<br>[FR-CART-12](requirements.md#fr-cart-12),<br>[FR-ADM-24](requirements.md#fr-adm-24),<br>[NFR-LEGAL-15](requirements.md#nfr-legal-15),<br>[NFR-SEC-11](requirements.md#nfr-sec-11),<br>[NFR-SEO-06](requirements.md#nfr-seo-06)/[07](requirements.md#nfr-seo-07)/[08](requirements.md#nfr-seo-08) | [FR-CAT-09](requirements.md#fr-cat-09),<br>[FR-NAV-05](requirements.md#fr-nav-05),<br>[NFR-LEGAL-14](requirements.md#nfr-legal-14) |
 | later<br>_unscheduled_ | Online card payment — held until the live shop has a merchant account | — | [FR-CART-04](requirements.md#fr-cart-04)/[06](requirements.md#fr-cart-06) |
 
 Notes:
@@ -1046,6 +1047,53 @@ Notes:
   an account that staff or a sync created that its registration was approved, and a catalog
   upload replaces one still waiting, as the customer import already did. It adds no scope, so
   it is a patch.
+- **Iteration 18 is what the live shop asked for next** (planned 2026-12-10). With the
+  refactor behind it, the roadmap returns to features, each small, and all of them new scope
+  with only additive schema changes, so they ship together as one minor. The order follows what
+  is exposed today: the shop's certificates are public until the first slice ships.
+- **A document can be kept for signed-in visitors** (planned 2026-12-10,
+  [FR-DOC-06](requirements.md#fr-doc-06)). A shop selling to the trade wants its certificates
+  seen, not handed to anyone who passes. A document's file and its link are each kept or open; a
+  guest still sees a kept file's title, which leads to signing in. Hiding the entry would not be
+  enough, because a file's address is public and permanent today: a kept file moves out of the
+  public file server and is served by the API to a signed-in visitor, so the address it had stops
+  working. That revisits the decision that documents are served as stored, by the file server.
+- **A deployment sets the featured row's share** (planned 2026-12-10,
+  [FR-CAT-09](requirements.md#fr-cat-09) amended). Featured products took every place they
+  could, so five marked products made the row the same five every time. A deployment now sets how
+  many places they take, all five by default, so an existing shop sees no change.
+- **The header names more ways to reach the shop** (planned 2026-12-10,
+  [FR-NAV-05](requirements.md#fr-nav-05) amended). A shop reached by messenger wants that next
+  to its phone number. The phone and the email become entries of one list beside any other
+  link: an address (`tel:`, `mailto:` or `https:`), its words and a mark. A mark is a glyph the
+  platform offers or a picture from the deployment's assets, painted in the site's colours as
+  the footer's links elsewhere are. The 1.17.0 map turns an existing phone and email into the
+  first two entries.
+- **A company can send a document about itself** (planned 2026-12-10,
+  [FR-AUTH-14](requirements.md#fr-auth-14), [FR-CART-12](requirements.md#fr-cart-12),
+  [NFR-SEC-11](requirements.md#nfr-sec-11)). Staff judge a registration, or an order for a
+  company they do not know, by more than a name and a number. A registration, and an order
+  invoiced to a company other than the account's own, may carry one PDF or picture. It is kept
+  privately, mailed to staff only, and removed with the personal data it belongs to. The platform
+  rebuilds every such file rather than trusting it: a picture is encoded again, and a PDF is
+  copied page by page without its scripts. Word files are left out, as converting them would need
+  an office suite beside the shop.
+- **Shared links and search results show more** (planned 2026-12-10,
+  [NFR-SEO-06](requirements.md#nfr-seo-06)/[07](requirements.md#nfr-seo-07)/[08](requirements.md#nfr-seo-08)).
+  A page carried a title and a description only, so a link pasted into a messenger showed a
+  bare address. Pages now give a preview, describe their product, offer, path and business as
+  structured data, and announce changed addresses through IndexNow where the deployment is
+  indexable. IndexNow reaches the search engines that share it, not Google, which reads the
+  sitemap as before.
+- **The shop's statistics are counted, not tracked** (planned 2026-12-10,
+  [FR-ADM-24](requirements.md#fr-adm-24), [NFR-LEGAL-15](requirements.md#nfr-legal-15)). The
+  owner wants to know where visitors come from and what they look for, which so far only the
+  search log and outside services knew. A page reports its arrival to the shop, which adds it to
+  a day's total: nothing is stored on the device and nobody is identified, so no consent is
+  needed and no third party is involved. One admin page brings together arrivals by channel,
+  searches with and without results, the most viewed products beside how often they are ordered,
+  and the shop's own counts of orders, registrations and inquiries. It is drawn in the
+  application's own charts, since one kind of chart needs no library.
 
 ## Explicitly out of scope for now
 
