@@ -101,6 +101,9 @@ export class CatalogSyncService {
     const nothingToDo = isNoChange(plan);
 
     await this.log.prune();
+    // An earlier upload, or a machine run staged before the catalog was taken
+    // back: either way, this file is what the admin means now.
+    await this.log.supersedeStaged('catalog', { uploads: true });
     const [row] = await this.db
       .insert(syncRuns)
       .values({

@@ -41,6 +41,8 @@ let categories: SearchCategory[] = [];
  * in-flight window is asserted, not hoped for. */
 let hold: ((items: Suggestion[]) => void) | null = null;
 let holdNext = false;
+/** Every query the field asked for, in order. */
+let requested: string[] = [];
 
 /** What the stubbed cart holds, and what it was asked to add. */
 const cartLines = signal<string[]>([]);
@@ -60,7 +62,8 @@ const cartStub = {
 /** A search service that answers from `suggestions`, so the field can be
  * driven without an HTTP layer under it. */
 const searchStub = {
-  getSearchSuggestions: async () => {
+  getSearchSuggestions: async (q: string) => {
+    requested.push(q);
     if (!holdNext) return { items: suggestions, categories };
     return new Promise<{ items: Suggestion[]; categories: SearchCategory[] }>(
       (resolve) => {
@@ -271,15 +274,16 @@ describe('SearchField suggestions (FR-SEARCH-05/06)', () => {
     suggestions = [];
     hold = null;
     holdNext = false;
+    requested = [];
     cartLines.set([]);
     cartAdditions = [];
     cartFull = false;
     categories = [];
   });
 
-  /** Types, then waits out the debounce and the stubbed request. Real timers:
-   * the debounce is a plain timeout and 250ms is cheaper than teaching the
-   * fake clock about Angular's scheduling. */
+  /** Types, then waits for the request and its answer. Real timers: the
+   * debounce is a plain timeout, cheaper to wait out than to teach the fake
+   * clock about Angular's scheduling. */
   async function typeQuery(
     fixture: { whenStable: () => Promise<unknown> },
     el: HTMLElement,
@@ -290,13 +294,19 @@ describe('SearchField suggestions (FR-SEARCH-05/06)', () => {
     await TestBed.inject(ApplicationRef).whenStable();
   }
 
-  /** Types and waits out the debounce only: a held request keeps the app
-   * unstable, so waiting for stability never ends. */
+  /** Types and waits until the field has asked for the query, not for its
+   * answer: a held request keeps the app unstable, so waiting for stability
+   * never ends. Waiting on the request, not on a sleep longer than the
+   * debounce: under load the timers fire late and the sleep can end first. */
   async function typePending(el: HTMLElement, query: string) {
+    const before = requested.length;
     const input = el.querySelector('input') as HTMLInputElement;
     input.value = query;
     input.dispatchEvent(new Event('input'));
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await vi.waitFor(
+      () => expect(requested.slice(before)).toContain(query.trim()),
+      { timeout: 5000 },
+    );
   }
 
   /** Each row's product cell, which goes to the product. */

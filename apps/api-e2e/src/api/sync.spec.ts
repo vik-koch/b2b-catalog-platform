@@ -307,6 +307,30 @@ describe('Catalog sync (FR-ADM-02)', () => {
       expect(again.data.code).toBe('run-already-applied');
     });
 
+    /** Two files staged side by side would leave the reviewer to guess which
+     * one the admin meant: the newer one is. */
+    it('retires a file still staged when another goes up', async () => {
+      const file = (n: number) =>
+        csvForm(
+          `sourceId,name,categorySourceId,categoryName,price\n${SOURCE_PREFIX}-staged-${n},E2E Staged ${n} ${R},${CATEGORY_SOURCE_ID},${CATEGORY_NAME},1000\n`,
+        );
+      const first = await preview(file(1));
+      const second = await preview(file(2));
+      expect(second.data.run.status).toBe('previewed');
+
+      const stale = await commit(first.data.run.id);
+      expect(stale.status).toBe(409);
+      expect(stale.data.code).toBe('run-superseded');
+      expect(
+        await productBySourceId(`${SOURCE_PREFIX}-staged-1`),
+      ).toBeUndefined();
+
+      expect((await commit(second.data.run.id)).status).toBe(200);
+      expect(
+        await productBySourceId(`${SOURCE_PREFIX}-staged-2`),
+      ).toBeDefined();
+    });
+
     /** An upload the catalog already agrees with is recorded and then over:
      * nothing to apply means nothing for an admin to decide. */
     it('records an upload that changes nothing as a run with nothing in it', async () => {
