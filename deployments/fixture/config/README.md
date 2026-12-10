@@ -357,6 +357,20 @@ the mails and the order summary, with `tax.listing` under a listing and
 `texts/storefront.json` words the conditions page. `{rate}` is the rate written as the deployment writes numbers;
 the `mixed` forms are the totals that name no rate.
 
+### The featured row
+
+The main page's row has five places. `catalog.featuredPlaces` (in `api.json`)
+says how many of them go to the products an admin marked as featured, from 0
+to 5; the others go to products drawn from the rest of the catalog. Optional,
+and absent means 5: the marked products take every place they can. Set it
+lower where a handful of marked products would otherwise make the row the same
+every time. Where either kind runs short, the other fills its places. The demo
+writes 5.
+
+```json
+"catalog": { "featuredPlaces": 3 }
+```
+
 ### Retention
 
 The platform keeps orders' personal details and two kinds of evidence about

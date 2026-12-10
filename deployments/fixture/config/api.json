@@ -23,5 +23,8 @@
       "maxClaims": 0,
       "maxIdClaims": 0
     }
+  },
+  "catalog": {
+    "featuredPlaces": 5
   }
 }

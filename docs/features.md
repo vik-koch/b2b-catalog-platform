@@ -22,7 +22,8 @@ What it deliberately does not do is in [scope-and-limitations.md](scope-and-limi
   [FR-CAT-02](requirements.md#fr-cat-02), [FR-CAT-07](requirements.md#fr-cat-07),
   [FR-ADM-19](requirements.md#fr-adm-19)
 - **Main page** — the category overview plus a featured row: the products an admin marks as
-  featured first, topped up at random, never anything out of stock.
+  featured take the places the deployment gives them, the rest are drawn at random, never
+  anything out of stock.
   [FR-CAT-01](requirements.md#fr-cat-01), [FR-CAT-09](requirements.md#fr-cat-09)
 - **Listings** — paginated, as cards or as rows; the visitor's choice is remembered.
   Products that are out of stock move to the end of every listing.
