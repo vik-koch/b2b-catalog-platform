@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 
@@ -41,6 +42,30 @@ async function lookUp(sql: string, params: string[]): Promise<string> {
   } finally {
     await client.end();
   }
+}
+
+/** A live link for the seeded customer, so the page shows its form. A fixed
+ * token, revived on every run; the page only reads it, never redeems it. */
+const AUDIT_PASSWORD_TOKEN = 'audit-set-password';
+
+async function passwordLink(): Promise<string> {
+  const client = localtestDbClient();
+  await client.connect();
+  try {
+    await client.query(
+      `INSERT INTO password_tokens ("userId", "tokenHash", "expiresAt")
+       SELECT id, $2, now() + interval '1 day' FROM users WHERE email = $1
+       ON CONFLICT ("tokenHash")
+       DO UPDATE SET "expiresAt" = EXCLUDED."expiresAt", "usedAt" = NULL`,
+      [
+        CUSTOMER_EMAIL,
+        createHash('sha256').update(AUDIT_PASSWORD_TOKEN).digest('hex'),
+      ],
+    );
+  } finally {
+    await client.end();
+  }
+  return `/set-password?token=${AUDIT_PASSWORD_TOKEN}`;
 }
 
 function signedInAs(role: Role, routes: AuditRoute[]): AuditRoute[] {
@@ -117,6 +142,14 @@ const STOREFRONT: AuditRoute[] = [
     arrange: (page) => submit(page, 'Request an account'),
   },
   { name: 'forgot-password', path: '/forgot-password' },
+  { name: 'set-password', path: passwordLink },
+  { name: 'set-password-expired', path: '/set-password?token=spent' },
+  { name: 'inquiry', path: '/inquiry' },
+  {
+    name: 'inquiry-errors',
+    path: '/inquiry',
+    arrange: (page) => submit(page, 'Send message'),
+  },
   {
     name: 'contact',
     path: '/contact',
