@@ -5,8 +5,8 @@ Customers browse at the prices agreed for them and send order requests that a ma
 The catalog, the customers and the orders are maintained in the admin panel or handed to the
 shop's ERP, one area at a time.
 
-> **Status:** built for a real client, whose shop is not live yet: the platform is ready and
-> the client is reviewing its catalog. What each release changed is in the
+> **Status:** built for a real client, whose shop is live and taking its first orders. What
+> each release changed is in the
 > [release notes](https://github.com/vik-koch/b2b-catalog-platform/releases), the order of
 > delivery in the [roadmap](docs/roadmap.md).
 

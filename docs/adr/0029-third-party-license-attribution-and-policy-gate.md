@@ -1,6 +1,6 @@
 # 0029 — Attribute bundled dependencies from the build's own notice file, and gate production licenses in CI
 
-**Status:** accepted · **Date:** 2026-08-01
+**Status:** accepted (amended 2026-12-09) · **Date:** 2026-08-01
 
 ## Context
 
@@ -80,7 +80,7 @@ reviewer sees rather than a line in an allowlist.
   reading of the licenses, not an omission — revisit it if any part of the API
   is ever distributed as a binary or an image handed to a third party.
 
-## Amendment — 2026-12-09: code copied in, not installed
+## Amendment — 2026-12-09 (v1.16.1): code copied in, not installed
 
 The build lists only what esbuild took from `node_modules`, so the Lucide glyphs
 copied into `libs/ui/src/icons/glyphs` shipped without their notice. Their

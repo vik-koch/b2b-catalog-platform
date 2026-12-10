@@ -302,6 +302,6 @@ compared in [exchange-areas.md](exchange-areas.md).
 
 ## Planned
 
-- **Online card payment** after an order is accepted. Unscheduled: it needs a merchant account
-  and a live order flow to design against. Until then, a card payment arranged with the
+- **Online card payment** after an order is accepted. Unscheduled: it needs a merchant account,
+  and the first real orders to design against. Until then, a card payment arranged with the
   manager is a recorded payment method. [FR-CART-06](requirements.md#fr-cart-06)

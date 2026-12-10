@@ -299,7 +299,7 @@ account's status in the one place the login form decides it too.
   to, so they reactivate to `invited` as they always did. That is correct
   rather than a migration gap, and the release notes say so.
 
-## Amendment — 2026-12-09: a re-sent invitation is worded for anyone
+## Amendment — 2026-12-09 (v1.16.1): a re-sent invitation is worded for anyone
 
 The wart the last amendment closed was only half of it. A re-sent invitation
 still picked its wording from `approvedAt`, and approval, staff creation and the
