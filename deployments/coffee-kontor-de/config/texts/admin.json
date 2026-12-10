@@ -860,7 +860,20 @@
       "detail": {
         "detailsHeading": "Angaben",
         "accountHeading": "Konto",
-        "companyDocument": "Firmendokument",
+        "companyDocument": {
+          "label": "Firmendokument",
+          "attach": "Datei anhängen",
+          "hint": "Der Kunde kann es nicht selbst ändern. Hängen Sie ein neueres an, das er Ihnen schickt. PDF, JPEG oder PNG, bis {size} MB.",
+          "open": "Datei öffnen",
+          "replace": "Datei ersetzen",
+          "remove": "Datei entfernen",
+          "removeConfirm": {
+            "heading": "Firmendokument entfernen",
+            "message": "„{name}“ von diesem Konto entfernen? Die Datei wird gelöscht.",
+            "confirm": "Entfernen"
+          },
+          "error": "Diese Datei kann nicht verwendet werden. Hängen Sie ein PDF, JPEG oder PNG unter {size} MB ohne Passwortschutz an."
+        },
         "approved": "Freigegeben",
         "approvedNever": "Noch nicht freigegeben",
         "sourceIdEmpty": "Keiner – keine automatische Aktualisierung erreicht dieses Konto.",

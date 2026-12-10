@@ -210,12 +210,15 @@ describe('UserDetailPage', () => {
     expect(body()).toContain('(040) 123-4567');
   });
 
-  it('opens the company’s own document, and says nothing of one it never sent', async () => {
+  it('keeps the company’s document on a company’s account only (FR-AUTH-14)', async () => {
+    const company = {
+      customerType: 'company' as const,
+      companyName: 'Kontor GmbH',
+      companyRegistrationId: 'DE123456789',
+    };
     const { el } = await render({
       account: user({
-        customerType: 'company',
-        companyName: 'Kontor GmbH',
-        companyRegistrationId: 'DE123456789',
+        ...company,
         companyDocument: {
           fileName: 'Firmenprofil.pdf',
           contentType: 'application/pdf',
@@ -223,16 +226,16 @@ describe('UserDetailPage', () => {
         },
       }),
     });
+    expect(el.textContent).toContain('Firmenprofil.pdf');
+    expect(
+      el.querySelector('a[href="/api/admin/users/u1/company-document"]'),
+    ).not.toBeNull();
 
-    expect(el.textContent).toContain(text.companyDocument);
-    const file = el.querySelector<HTMLAnchorElement>(
-      'a[href="/api/admin/users/u1/company-document"]',
-    );
-    expect(file?.textContent).toContain('Firmenprofil.pdf');
-    expect(file?.target).toBe('_blank');
+    const { el: none } = await render({ account: user(company) });
+    expect(none.textContent).toContain(text.companyDocument.attach);
 
-    const { el: without } = await render();
-    expect(without.textContent).not.toContain(text.companyDocument);
+    const { el: person } = await render();
+    expect(person.textContent).not.toContain(text.companyDocument.label);
   });
 
   it('shows the two facts the customer never sees of their own account', async () => {

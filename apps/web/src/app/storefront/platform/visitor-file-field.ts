@@ -20,7 +20,7 @@ import { SHARED_TEXT } from '../../platform/config/shared-text';
 import { STOREFRONT_TEXT } from '../../platform/config/storefront-text';
 import type { StorefrontText } from '../../platform/config/storefront-text.type';
 import { documentFileCaption } from '../../platform/document-file';
-import { VisitorFileRow } from './visitor-file-row';
+import { VisitorFileRow } from '../../platform/visitor-file-row';
 import { StageFailure, VisitorFilesService } from './visitor-files.service';
 
 const MAX_MB = Math.round(VISITOR_FILE_MAX_UPLOAD_BYTES / 1024 / 1024);

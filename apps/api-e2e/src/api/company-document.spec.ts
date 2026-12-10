@@ -320,3 +320,166 @@ describe('A company document on the account (FR-AUTH-14)', () => {
     await gone(before);
   });
 });
+
+/** FR-AUTH-14 for staff: a newer document arrives by mail, and staff put it
+ * in place of the old one, or take it off, on the customer's word. */
+describe('Staff keeping the company document (FR-AUTH-14)', () => {
+  const STAFF = `e2e-company-doc-staff-${SUFFIX}@example.com`;
+  const COMPANY = `e2e-company-doc-firm-${SUFFIX}@example.com`;
+  const PERSON = `e2e-company-doc-private-${SUFFIX}@example.com`;
+  let client: Client;
+  let staffCookie: string;
+  let customerCookie: string;
+  const ids: Record<string, string> = {};
+
+  const pdfForm = async (name = 'Neu.pdf') => {
+    const doc = await PDFDocument.create();
+    doc.addPage();
+    const data = new FormData();
+    data.append(
+      'file',
+      new Blob([new Uint8Array(await doc.save())], {
+        type: 'application/pdf',
+      }),
+      name,
+    );
+    return data;
+  };
+  const send = (
+    method: 'put' | 'delete',
+    email: string,
+    cookie = staffCookie,
+    data?: FormData,
+  ) =>
+    axios.request({
+      method,
+      url: `/admin/users/${ids[email]}/company-document`,
+      data,
+      headers: cookie ? { Cookie: cookie } : {},
+      validateStatus: () => true,
+    });
+  const fileOf = async (email: string) => {
+    const { rows } = await client.query(
+      `select f.id, f."fileKey", f."fileName" from users u
+         join visitor_files f on f.id = u."companyDocumentId"
+        where u.email = $1`,
+      [email],
+    );
+    return rows[0] as
+      { id: string; fileKey: string; fileName: string } | undefined;
+  };
+  const signIn = async (email: string) => {
+    const res = await axios.post('/auth/login', { email, password: PASSWORD });
+    const session = (res.headers['set-cookie'] as string[] | undefined)?.find(
+      (c) => c.startsWith('session='),
+    );
+    if (!session) throw new Error(`could not sign in as ${email}`);
+    return session.split(';')[0];
+  };
+
+  beforeAll(async () => {
+    client = new Client({ connectionString: requireEnv('DATABASE_URL') });
+    await client.connect();
+    await client.query('delete from users where email = any($1)', [
+      [STAFF, COMPANY, PERSON],
+    ]);
+    const passwordHash = await hash(PASSWORD);
+    for (const [email, role, type] of [
+      [STAFF, 'manager', null],
+      [COMPANY, 'user', 'company'],
+      [PERSON, 'user', 'person'],
+    ] as const) {
+      const { rows } = await client.query(
+        `insert into users (email, "passwordHash", role, status, "passwordSetAt",
+                            "customerType", "companyName", "companyRegistrationId")
+         values ($1, $2, $3, 'active', now(), $4, $5, $6)
+         returning id`,
+        [
+          email,
+          passwordHash,
+          role,
+          type,
+          type === 'company' ? 'Kontor GmbH' : null,
+          type === 'company' ? 'DE123456789' : null,
+        ],
+      );
+      ids[email] = rows[0].id;
+    }
+    staffCookie = await signIn(STAFF);
+    customerCookie = await signIn(COMPANY);
+  });
+
+  afterAll(async () => {
+    await client.query('delete from users where id = any($1)', [
+      Object.values(ids),
+    ]);
+    await client.end();
+  });
+
+  it('attaches a file to an account that had none', async () => {
+    const res = await send('put', COMPANY, staffCookie, await pdfForm());
+
+    expect(res.status).toBe(200);
+    expect(res.data).toMatchObject({
+      fileName: 'Neu.pdf',
+      contentType: 'application/pdf',
+    });
+    expect((await fileOf(COMPANY))?.fileName).toBe('Neu.pdf');
+  });
+
+  it('replaces it, deleting the file it replaced', async () => {
+    const before = await fileOf(COMPANY);
+    if (!before) throw new Error('no document to replace');
+
+    const res = await send(
+      'put',
+      COMPANY,
+      staffCookie,
+      await pdfForm('Neuer.pdf'),
+    );
+
+    expect(res.status).toBe(200);
+    expect((await fileOf(COMPANY))?.fileName).toBe('Neuer.pdf');
+    const { rows } = await client.query(
+      'select 1 from visitor_files where id = $1',
+      [before.id],
+    );
+    expect(rows).toHaveLength(0);
+    await expect(
+      access(mediaPath('private', before.fileKey)),
+    ).rejects.toThrow();
+  });
+
+  it('refuses a file the rebuild refuses, with its code', async () => {
+    const data = new FormData();
+    data.append('file', new Blob(['just text']), 'x.pdf');
+    const res = await send('put', COMPANY, staffCookie, data);
+    expect(res.status).toBe(415);
+    expect(res.data.code).toBe('file-type-not-accepted');
+  });
+
+  it('refuses one for a private person', async () => {
+    const res = await send('put', PERSON, staffCookie, await pdfForm());
+    expect(res.status).toBe(409);
+    expect(res.data.code).toBe('not-a-company');
+  });
+
+  it('keeps the routes from the customer themselves', async () => {
+    expect(
+      (await send('put', COMPANY, customerCookie, await pdfForm())).status,
+    ).toBe(403);
+    expect((await send('delete', COMPANY, customerCookie)).status).toBe(403);
+  });
+
+  it('removes it, and answers alike when there is none', async () => {
+    const before = await fileOf(COMPANY);
+    if (!before) throw new Error('no document to remove');
+
+    expect((await send('delete', COMPANY)).status).toBe(200);
+    expect(await fileOf(COMPANY)).toBeUndefined();
+    await expect(
+      access(mediaPath('private', before.fileKey)),
+    ).rejects.toThrow();
+    expect((await send('delete', COMPANY)).status).toBe(200);
+  });
+});

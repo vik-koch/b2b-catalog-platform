@@ -47,6 +47,8 @@ type AuditAction =
   | 'user.deleted'
   | 'user.signInStepExempted'
   | 'user.signInStepRequired'
+  | 'user.companyDocumentReplaced'
+  | 'user.companyDocumentRemoved'
   // The holder's own change, apart from staff's `user.updated`.
   | 'account.updated'
   | 'account.phone-confirmed'

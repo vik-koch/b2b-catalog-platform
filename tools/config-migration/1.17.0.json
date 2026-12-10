@@ -96,9 +96,6 @@
     "texts/storefront.json:accounts.auth.register.companyDocumentHint": {
       "new": "A company profile or register extract with your address and details helps us decide on your request sooner."
     },
-    "texts/admin.json:accounts.users.detail.companyDocument": {
-      "new": "Company document"
-    },
     "texts/storefront.json:accounts.account.companyDocument.heading": {
       "new": "Company document"
     },
@@ -107,6 +104,36 @@
     },
     "texts/storefront.json:accounts.account.companyDocument.open": {
       "new": "Open the file"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.label": {
+      "new": "Company document"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.attach": {
+      "new": "Attach a file"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.hint": {
+      "new": "The customer cannot change it. Attach a newer one they send you. PDF, JPEG or PNG, up to {size} MB."
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.open": {
+      "new": "Open the file"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.replace": {
+      "new": "Replace the file"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.remove": {
+      "new": "Remove the file"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.removeConfirm.heading": {
+      "new": "Remove company document"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.removeConfirm.message": {
+      "new": "Remove “{name}” from this account? The file is deleted."
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.removeConfirm.confirm": {
+      "new": "Remove"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.error": {
+      "new": "That file could not be used. Attach a PDF, JPEG or PNG under {size} MB that is not protected by a password."
     }
   },
   "drop": [],

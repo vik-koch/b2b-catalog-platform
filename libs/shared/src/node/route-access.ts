@@ -143,6 +143,8 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'POST /api/admin/users': 'admin+manager',
   'GET /api/admin/users/:id': 'admin+manager',
   'GET /api/admin/users/:id/company-document': 'admin+manager',
+  'PUT /api/admin/users/:id/company-document': 'admin+manager',
+  'DELETE /api/admin/users/:id/company-document': 'admin+manager',
   'PATCH /api/admin/users/:id': 'admin+manager',
   'DELETE /api/admin/users/:id': 'admin+manager',
   'PATCH /api/admin/users/:id/active': 'admin+manager',

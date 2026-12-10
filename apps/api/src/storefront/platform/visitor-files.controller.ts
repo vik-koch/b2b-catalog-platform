@@ -14,8 +14,11 @@ import {
 
 import { PublicFormThrottle } from '../../platform/throttling/throttle-presets';
 import { VisitorFileRefused } from '../../platform/visitor-files/visitor-file';
+import {
+  refusal,
+  SizeRefusalCode,
+} from '../../platform/visitor-files/visitor-file-refusal';
 import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
-import { refusal, SizeRefusalCode } from './visitor-file-refusal';
 
 /**
  * Where a visitor's file is staged before the form that carries it is sent

@@ -8,14 +8,13 @@ import { Database } from '../../platform/db/database';
 import { DRIZZLE } from '../../platform/db/database.module';
 import { visitorFiles } from '../../platform/db/schema';
 import { MailAttachment } from '../../platform/mail/mailer';
-import { VisitorFileRefused } from '../../platform/visitor-files/visitor-file';
 import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { users } from './accounts-schema';
 
 /**
  * An account's company document (FR-AUTH-14) after the registration: what the
- * holder and staff open, and the holder replaces or removes. The account row
- * names the file; `VisitorFiles` keeps it.
+ * holder and staff open, and staff replace or remove. The account row names
+ * the file; `VisitorFiles` keeps it.
  */
 @Injectable()
 export class CompanyDocuments {
@@ -44,11 +43,17 @@ export class CompanyDocuments {
   }
 
   /**
-   * Claims a staged file for a company's account and removes the one it
-   * replaces, after the commit: a failed write keeps the old file.
+   * Staff attaching a file that reached the shop otherwise (FR-AUTH-14):
+   * rebuilt like any a visitor sends, then put in place of the one before,
+   * which goes after the commit so a failed write keeps it. Throws
+   * `VisitorFileRefused` for a file the rebuild refuses.
    */
-  async replace(userId: string, token: string): Promise<CompanyDocument> {
-    const { claimed, previous } = await this.db.transaction(async (tx) => {
+  async replace(
+    userId: string,
+    file: { bytes: Buffer; name: string },
+  ): Promise<CompanyDocument> {
+    const staged = await this.files.stage(file.bytes, file.name);
+    const previous = await this.db.transaction(async (tx) => {
       const [account] = await tx
         .select({
           customerType: users.customerType,
@@ -63,24 +68,15 @@ export class CompanyDocuments {
           message: "Only a company's account carries a company document",
         });
       }
-      let file;
-      try {
-        file = await this.files.claim(token, tx);
-      } catch (error) {
-        if (!(error instanceof VisitorFileRefused)) throw error;
-        throw new ConflictException({
-          code: error.reason,
-          message: 'The file is no longer staged; send it again',
-        });
-      }
+      const claimed = await this.files.claim(staged.token, tx);
       await tx
         .update(users)
-        .set({ companyDocumentId: file.id, updatedAt: new Date() })
+        .set({ companyDocumentId: claimed.id, updatedAt: new Date() })
         .where(eq(users.id, userId));
-      return { claimed: file, previous: account.documentId };
+      return account.documentId;
     });
     if (previous) await this.files.remove([previous]);
-    const { id: _id, ...document } = claimed;
+    const { token: _token, ...document } = staged;
     return document;
   }
 

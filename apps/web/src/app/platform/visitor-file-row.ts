@@ -4,7 +4,7 @@ import { fileTextIcon } from '@b2b-catalog-platform/ui/icons/glyphs/file-text';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 
 /**
- * A file a visitor sent, as one row: what it is called, what it is, and the
+ * A company's file, as one row: what it is called, what it is, and the
  * actions the caller projects. The height of an empty drop zone, so picking a
  * file moves nothing.
  *

@@ -9,7 +9,7 @@ import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { documentFileCaption } from '../../../platform/document-file';
-import { VisitorFileRow } from '../../platform/visitor-file-row';
+import { VisitorFileRow } from '../../../platform/visitor-file-row';
 import { STOREFRONT_ACCOUNTS_TEXT } from '../accounts-text';
 
 /**
