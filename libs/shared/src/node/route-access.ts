@@ -45,6 +45,9 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'POST /api/inquiry': pub('contact form'),
   'GET /api/addresses/suggestions': pub('checkout and registration forms'),
   'GET /api/companies/suggestions': pub('checkout and registration forms'),
+  'POST /api/visitor-files': pub(
+    'a registration has no session; staged until a form claims it',
+  ),
 
   // Cart and orders
   'POST /api/cart/preview': pub('guests price a cart too'),

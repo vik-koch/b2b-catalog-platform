@@ -76,12 +76,26 @@ export const VISITOR_FILE_MAX_PIXELS = 50_000_000;
 
 /** Why a visitor's file was refused, each worded for the visitor. A PDF with
  * an owner password alone opens freely but is still encrypted, so it is
- * refused as locked too: its pages cannot be copied. */
+ * refused as locked too: its pages cannot be copied. `file-expired` comes
+ * later, from the form that claims a file staged too long ago or never. */
 export const VISITOR_FILE_REFUSALS = [
   'file-type-not-accepted',
   'file-too-large',
   'picture-too-large',
   'pdf-locked',
   'file-unreadable',
+  'file-expired',
 ] as const;
 export type VisitorFileRefusal = (typeof VISITOR_FILE_REFUSALS)[number];
+
+/** Multipart, outside the contracts like every upload. */
+export const VISITOR_FILE_PATH = '/api/visitor-files';
+
+/** A rebuilt file waiting for the form that claims it by `token`. */
+export interface StagedVisitorFile {
+  readonly token: string;
+  /** The sent name, with the extension of what was rebuilt. */
+  readonly fileName: string;
+  readonly contentType: VisitorFileMime;
+  readonly byteSize: number;
+}

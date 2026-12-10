@@ -2,6 +2,7 @@ import { getTableName } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 
 import { Database } from '../../platform/db/database';
+import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { OrderDocumentFiles } from '../ordering/order-document-files';
 import { RetentionSweep } from './retention-sweep';
 
@@ -29,6 +30,7 @@ describe('RetentionSweep.sweep', () => {
       db,
       { consentRecordDays: 30, destructionRecordDays: 365, orderDays: 1095 },
       {} as OrderDocumentFiles,
+      {} as VisitorFiles,
     ).sweep(now);
     return { asked, result };
   };
@@ -166,6 +168,7 @@ describe('RetentionSweep.sweepOrders', () => {
       db,
       { consentRecordDays: 30, destructionRecordDays: 365, orderDays: 1095 },
       documents,
+      {} as VisitorFiles,
     ).sweepOrders(now);
     return { cleared, steps, inserted, picked, removed };
   };
