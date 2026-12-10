@@ -36,6 +36,8 @@ function document(overrides: Partial<DocumentDetail> = {}): DocumentDetail {
     title: 'Certificate of analysis',
     file: storedFile,
     link: null,
+    fileKept: false,
+    linkKept: false,
     issuedAt: '2026-01-15',
     expiresAt: '2027-01-15',
     productCount: 0,
@@ -207,9 +209,86 @@ describe('DocumentEditorPage', () => {
       title: 'Certificate of analysis',
       file: storedFile,
       link: null,
+      fileKept: false,
+      linkKept: false,
       issuedAt: '2026-01-15',
       expiresAt: '2027-01-15',
       productSlugs: [],
+    });
+  });
+
+  describe('kept for signed-in visitors (FR-DOC-06)', () => {
+    const link = 'https://example.org/register/0001';
+    const box = (el: HTMLElement, label: string) =>
+      [...el.querySelectorAll('label')]
+        .find((l) => l.textContent?.includes(label))
+        ?.querySelector<HTMLInputElement>('input[type="checkbox"]');
+
+    it('offers each box only beside a part the document has', async () => {
+      const { el, choose, typeLink } = await render();
+
+      expect(box(el, text.fileKept)).toBeUndefined();
+      expect(box(el, text.linkKept)).toBeUndefined();
+
+      await choose(pdf());
+      await typeLink(link);
+
+      expect(box(el, text.fileKept)).toBeTruthy();
+      expect(box(el, text.linkKept)).toBeTruthy();
+    });
+
+    it('saves which parts are kept', async () => {
+      const { service, el, type, choose, typeLink, settle, save } =
+        await render();
+
+      await type(text.title, 'Organic certification');
+      await choose(pdf());
+      await typeLink(link);
+      box(el, text.fileKept)?.click();
+      await settle();
+      await save();
+
+      expect(service.create).toHaveBeenCalledWith(
+        expect.objectContaining({ fileKept: true, linkKept: false }),
+      );
+    });
+
+    // A stale tick must not survive its part: the API would drop it anyway.
+    it('drops the file’s tick with the file', async () => {
+      const { service, el, save, settle } = await render({
+        id: 'doc-1',
+        existing: document({ link, fileKept: true }),
+      });
+
+      el.querySelector<HTMLButtonElement>(
+        `button[aria-label="${text.removeFile}"]`,
+      )?.click();
+      await settle();
+      await save();
+
+      expect(service.update).toHaveBeenCalledWith(
+        'doc-1',
+        expect.objectContaining({ file: null, fileKept: false }),
+      );
+    });
+
+    // Until a save moves it, a file is where it was stored: a kept one only
+    // the API serves, a new upload at its public address.
+    it('opens a stored kept file through the API, a new upload where it landed', async () => {
+      const replacement = { ...storedFile, url: '/documents/bbbbbbbbbbbb.pdf' };
+      const { el, choose } = await render({
+        id: 'doc-1',
+        existing: document({ fileKept: true }),
+        upload: replacement,
+      });
+      const open = () =>
+        el.querySelector(`a[aria-label="${text.open}"]`)?.getAttribute('href');
+
+      expect(open()).toBe('/api/documents/aaaaaaaaaaaa.pdf');
+
+      await choose(pdf());
+
+      expect(open()).toBe('/documents/bbbbbbbbbbbb.pdf');
     });
   });
 

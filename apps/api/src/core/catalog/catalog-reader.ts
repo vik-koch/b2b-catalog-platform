@@ -10,7 +10,10 @@ import {
   publicDocumentSchema,
   TaxConfig,
 } from '@b2b-catalog-platform/shared/core/catalog';
-import { shopToday } from '@b2b-catalog-platform/shared/platform';
+import {
+  keptDocumentUrl,
+  shopToday,
+} from '@b2b-catalog-platform/shared/platform';
 
 import { SHOP_TIME_ZONE } from '../../platform/config/deployment-config';
 import { Database } from '../../platform/db/database';
@@ -116,11 +119,13 @@ export class CatalogReader {
       );
   }
 
-  /** One product's page, under whatever visibility the caller asks for. */
+  /** One product's page, under whatever visibility the caller asks for.
+   * `signedIn` opens the documents kept for signed-in visitors (FR-DOC-06). */
   async readProduct(
     slug: string,
     tierId: string | null,
     visibility: SQL | undefined,
+    signedIn: boolean,
   ) {
     const [product] = await this.db
       .select({
@@ -160,7 +165,7 @@ export class CatalogReader {
       new Set(definitions.map((definition) => definition.slug)),
     );
 
-    const documentRows = await this.documentsFor(product.id);
+    const documentRows = await this.documentsFor(product.id, signedIn);
 
     // Only an admin's read reaches a product with no price; it reads as zero.
     const priced = { ...product, priceMinor: product.priceMinor ?? 0 };
@@ -239,9 +244,13 @@ export class CatalogReader {
   /**
    * The documents a product page lists (FR-DOC-03), expired ones dropped here
    * so nothing downstream disagrees about what is current. Soonest expiry
-   * first, undated ones last.
+   * first, undated ones last. A guest gets only the open parts, and nothing of
+   * a document with none: what is kept leaves no trace (FR-DOC-06).
    */
-  private async documentsFor(productId: string): Promise<PublicDocument[]> {
+  private async documentsFor(
+    productId: string,
+    signedIn: boolean,
+  ): Promise<PublicDocument[]> {
     const today = shopToday(this.timeZone);
     const rows = await this.db
       .select({
@@ -250,6 +259,8 @@ export class CatalogReader {
         contentType: documents.contentType,
         byteSize: documents.byteSize,
         link: documents.link,
+        fileKept: documents.fileKept,
+        linkKept: documents.linkKept,
       })
       .from(documentProducts)
       .innerJoin(documents, eq(documents.id, documentProducts.documentId))
@@ -263,12 +274,25 @@ export class CatalogReader {
 
     // The column is a varchar; the contract's own parse is what decides the
     // type is one it accepts, exactly as the upload's sniff did on the way in.
-    return rows.map(({ title, url, contentType, byteSize, link }) =>
-      publicDocumentSchema.parse({
-        title,
-        file: url === null ? null : { url, contentType, byteSize },
-        link,
-      }),
-    );
+    return rows.flatMap((row) => {
+      const file =
+        row.url === null || (row.fileKept && !signedIn) ? null : row.url;
+      const link = row.linkKept && !signedIn ? null : row.link;
+      if (file === null && link === null) return [];
+      return [
+        publicDocumentSchema.parse({
+          title: row.title,
+          file:
+            file === null
+              ? null
+              : {
+                  url: row.fileKept ? keptDocumentUrl(file) : file,
+                  contentType: row.contentType,
+                  byteSize: row.byteSize,
+                },
+          link,
+        }),
+      ];
+    });
   }
 }

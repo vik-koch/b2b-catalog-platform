@@ -31,6 +31,8 @@ const inList = (document: LinkedDocument): ProductDocument => ({
     byteSize: 2048,
   },
   link: null,
+  fileKept: false,
+  linkKept: false,
   issuedAt: null,
   productCount: 1,
   unpublishedProductCount: 0,

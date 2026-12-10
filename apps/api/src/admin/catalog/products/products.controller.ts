@@ -62,10 +62,12 @@ export class ProductsController {
     return implement(adminProductsContract.getProductPage)
       .use(refusals)
       .handler(async ({ input: { params }, errors }) => {
+        // Staff are signed in: the preview shows kept documents open.
         const read = await this.reader.readProduct(
           params.slug,
           null,
           undefined,
+          true,
         );
         if (!read) {
           throw errors['product-not-found']({ message: 'Product not found' });

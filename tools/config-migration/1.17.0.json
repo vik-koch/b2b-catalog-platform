@@ -1,0 +1,25 @@
+{
+  "from": "v1.16.1",
+  "keys": {
+    "texts/admin.json:catalog.documents.list.kept": {
+      "new": "Only for signed-in visitors"
+    },
+    "texts/admin.json:catalog.documents.editor.fileKept": {
+      "new": "Only signed-in visitors can open the file"
+    },
+    "texts/admin.json:catalog.documents.editor.fileKeptHint": {
+      "new": "Guests do not see the file, nor any sign that there is one. Its public address stops working once you save."
+    },
+    "texts/admin.json:catalog.documents.editor.linkKept": {
+      "new": "Only signed-in visitors see the link"
+    },
+    "texts/admin.json:catalog.documents.editor.linkKeptHint": {
+      "new": "Guests do not see the link. A document with nothing left open is not shown to guests at all."
+    },
+    "texts/admin.json:catalog.documents.editor.errors.document-file-not-found": {
+      "new": "This document’s file is no longer stored. Upload it again, then save."
+    }
+  },
+  "drop": [],
+  "moves": {}
+}

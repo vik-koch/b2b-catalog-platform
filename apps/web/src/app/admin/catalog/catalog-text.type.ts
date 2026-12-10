@@ -648,6 +648,9 @@ export const adminCatalogTextShape = {
           /** What a document's link is called in that column (FR-DOC-05),
            * beside the file's format. */
           link: z.string(),
+          /** The mark beside a part kept for signed-in visitors (FR-DOC-06):
+           * its tooltip and what a screen reader hears. */
+          kept: z.string(),
           issuedColumn: z.string(),
           expiresColumn: z.string(),
           statusColumn: z.string(),
@@ -697,6 +700,10 @@ export const adminCatalogTextShape = {
           removeFile: z.string(),
           fileHint: z.string(),
           uploadError: z.string(),
+          /** Keeping each part for signed-in visitors (FR-DOC-06), each box
+           * shown only where its part is there. */
+          fileKept: z.string(),
+          fileKeptHint: z.string(),
           /** The external link (FR-DOC-05), such as a register entry. Optional
            * beside the file; one of the two is required. */
           link: z.string(),
@@ -704,6 +711,8 @@ export const adminCatalogTextShape = {
           linkHint: z.string(),
           openLink: z.string(),
           linkInvalid: z.string(),
+          linkKept: z.string(),
+          linkKeptHint: z.string(),
           issuedAt: z.string(),
           expiresAt: z.string(),
           datesHint: z.string(),
@@ -737,6 +746,7 @@ export const adminCatalogTextShape = {
             .object({
               'document-not-found': z.string(),
               'document-product-not-found': z.string(),
+              'document-file-not-found': z.string(),
             })
             .strict(),
         })

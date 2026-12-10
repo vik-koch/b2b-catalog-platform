@@ -369,8 +369,8 @@ export class CatalogService {
     tierId: string | null = null,
   ): Promise<ProductDetail | null> {
     return (
-      (await this.reader.readProduct(slug, tierId, publiclyVisible))?.product ??
-      null
+      (await this.reader.readProduct(slug, tierId, publiclyVisible, true))
+        ?.product ?? null
     );
   }
 }

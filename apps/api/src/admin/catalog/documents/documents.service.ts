@@ -14,8 +14,10 @@ import {
   documents,
   products,
 } from '../../../core/catalog/catalog-schema';
+import { DocumentShelves } from '../../../core/catalog/document-shelves';
 import { Database } from '../../../platform/db/database';
 import { DRIZZLE } from '../../../platform/db/database.module';
+import { DocumentFileMissing } from '../../../platform/media/media-store';
 import {
   linkedProductColumns,
   toLinkedProduct,
@@ -33,6 +35,12 @@ const productNotFound = () =>
   new NotFoundException({
     code: 'document-product-not-found',
     message: 'Product not found',
+  });
+
+const fileNotFound = () =>
+  new NotFoundException({
+    code: 'document-file-not-found',
+    message: 'Document file not found',
   });
 
 type DocumentRow = typeof documents.$inferSelect;
@@ -58,6 +66,8 @@ function toDocument(
             byteSize: row.byteSize as number,
           },
     link: row.link,
+    fileKept: row.fileKept,
+    linkKept: row.linkKept,
     issuedAt: row.issuedAt,
     expiresAt: row.expiresAt,
     productCount,
@@ -73,7 +83,10 @@ function toDocument(
  */
 @Injectable()
 export class DocumentsService {
-  constructor(@Inject(DRIZZLE) private readonly db: Database) {}
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    private readonly shelves: DocumentShelves,
+  ) {}
 
   /** Every document, soonest expiry first, undated last. A few dozen rows, so
    * unpaged. */
@@ -108,6 +121,7 @@ export class DocumentsService {
     actorId: string,
   ): Promise<DocumentDetail> {
     const productIds = await this.resolveProducts(input.productSlugs);
+    await this.shelveFile(input);
     const id = await this.db.transaction(async (tx) => {
       const [row] = await tx
         .insert(documents)
@@ -116,6 +130,7 @@ export class DocumentsService {
       await this.replaceLinks(tx, row.id, productIds);
       return row.id;
     });
+    await this.tidyFile(input);
     return this.getDocument(id);
   }
 
@@ -126,6 +141,7 @@ export class DocumentsService {
     actorId: string,
   ): Promise<DocumentDetail> {
     const productIds = await this.resolveProducts(input.productSlugs);
+    await this.shelveFile(input);
     await this.db.transaction(async (tx) => {
       const [row] = await tx
         .update(documents)
@@ -139,6 +155,7 @@ export class DocumentsService {
       if (!row) throw notFound();
       await this.replaceLinks(tx, id, productIds);
     });
+    await this.tidyFile(input);
     return this.getDocument(id);
   }
 
@@ -151,6 +168,21 @@ export class DocumentsService {
       .returning();
     if (!row) throw notFound();
     return toDocument(row, 0, 0);
+  }
+
+  /** Before the row says where the file is: a row never names bytes its
+   * directory lacks. An upload lands open, so a kept save copies it across. */
+  private async shelveFile(input: DocumentInput): Promise<void> {
+    if (!input.file) return;
+    try {
+      await this.shelves.place(input.file.url, input.fileKept);
+    } catch (error) {
+      throw error instanceof DocumentFileMissing ? fileNotFound() : error;
+    }
+  }
+
+  private async tidyFile(input: DocumentInput): Promise<void> {
+    if (input.file) await this.shelves.tidy(input.file.url, input.fileKept);
   }
 
   /** The products showing one document, in name order. */
