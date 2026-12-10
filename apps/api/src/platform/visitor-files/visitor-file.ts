@@ -76,14 +76,11 @@ async function rebuildPicture(bytes: Buffer): Promise<RebuiltFile> {
   )?.[0];
   if (!format) throw new VisitorFileRefused('file-type-not-accepted');
 
-  let meta: sharp.Metadata;
-  try {
-    // The header only: nothing is decoded before the size is known.
-    meta = await sharp(bytes).metadata();
-  } catch {
-    throw new VisitorFileRefused('file-unreadable');
-  }
-  if (meta.format !== format) {
+  // The header only: nothing is decoded before the size is known.
+  const meta = await sharp(bytes)
+    .metadata()
+    .catch(() => null);
+  if (meta?.format !== format) {
     throw new VisitorFileRefused('file-unreadable');
   }
   if ((meta.width ?? 0) * (meta.height ?? 0) > VISITOR_FILE_MAX_PIXELS) {

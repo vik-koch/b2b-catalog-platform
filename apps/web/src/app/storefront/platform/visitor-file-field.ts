@@ -10,7 +10,6 @@ import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { Hint } from '@b2b-catalog-platform/ui/fields/hint';
-import { fileTextIcon } from '@b2b-catalog-platform/ui/icons/glyphs/file-text';
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
 import { uploadIcon } from '@b2b-catalog-platform/ui/icons/glyphs/upload';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
@@ -19,10 +18,26 @@ import { FileTarget } from '@b2b-catalog-platform/ui/inputs/file-target';
 
 import { SHARED_TEXT } from '../../platform/config/shared-text';
 import { STOREFRONT_TEXT } from '../../platform/config/storefront-text';
+import type { StorefrontText } from '../../platform/config/storefront-text.type';
 import { documentFileCaption } from '../../platform/document-file';
+import { VisitorFileRow } from './visitor-file-row';
 import { StageFailure, VisitorFilesService } from './visitor-files.service';
 
 const MAX_MB = Math.round(VISITOR_FILE_MAX_UPLOAD_BYTES / 1024 / 1024);
+
+/** What the shop takes, in the deployment's words: "PDF, JPEG or PNG, up to
+ * 10 MB". */
+function acceptedFilesText(text: StorefrontText['visitorFile']): string {
+  return fillText(text.formats, { size: MAX_MB });
+}
+
+/** Why a file was not taken, in the deployment's words. */
+function stageFailureText(
+  text: StorefrontText['visitorFile'],
+  reason: StageFailure,
+): string {
+  return fillText(text.refused[reason], { size: MAX_MB });
+}
 
 /**
  * One optional file a visitor sends with a form (NFR-SEC-11). Sent the moment
@@ -42,6 +57,7 @@ const MAX_MB = Math.round(VISITOR_FILE_MAX_UPLOAD_BYTES / 1024 / 1024);
     Icon,
     DropZone,
     FileTarget,
+    VisitorFileRow,
   ],
   template: `
     <div>
@@ -59,17 +75,10 @@ const MAX_MB = Math.round(VISITOR_FILE_MAX_UPLOAD_BYTES / 1024 / 1024);
         (change)="onPicked($event)"
       />
       @if (file(); as staged) {
-        <div class="flex items-center gap-3 rounded-md border border-edge p-3">
-          <ui-icon
-            [glyph]="fileTextIcon"
-            class="size-5 shrink-0 text-ink-subtle"
-          />
-          <span class="min-w-0 flex-1">
-            <span class="block truncate text-sm">{{ staged.fileName }}</span>
-            <span class="block text-xs text-ink-subtle">{{
-              caption(staged)
-            }}</span>
-          </span>
+        <app-visitor-file-row
+          [fileName]="staged.fileName"
+          [caption]="caption(staged)"
+        >
           <button
             uiIconButton
             type="button"
@@ -79,7 +88,7 @@ const MAX_MB = Math.round(VISITOR_FILE_MAX_UPLOAD_BYTES / 1024 / 1024);
           >
             <ui-icon [glyph]="trash2Icon" />
           </button>
-        </div>
+        </app-visitor-file-row>
       } @else {
         <!-- The height of a staged file's row, so picking one moves nothing. -->
         <button
@@ -122,9 +131,8 @@ export class VisitorFileField {
   readonly checking = model(false);
 
   protected readonly accept = VISITOR_FILE_MIME_TYPES.join(',');
-  protected readonly formats = fillText(this.text.formats, { size: MAX_MB });
+  protected readonly formats = acceptedFilesText(this.text);
   protected readonly hintId = computed(() => `${this.controlId()}-hint`);
-  protected readonly fileTextIcon = fileTextIcon;
   protected readonly trash2Icon = trash2Icon;
   protected readonly uploadIcon = uploadIcon;
 
@@ -154,6 +162,6 @@ export class VisitorFileField {
   }
 
   protected refusalText(reason: StageFailure): string {
-    return fillText(this.text.refused[reason], { size: MAX_MB });
+    return stageFailureText(this.text, reason);
   }
 }

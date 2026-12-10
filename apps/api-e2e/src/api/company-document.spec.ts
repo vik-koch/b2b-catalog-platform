@@ -177,3 +177,146 @@ describe('A company document with a registration (FR-AUTH-14)', () => {
     await expect(access(mediaPath('private', fileKey))).rejects.toThrow();
   });
 });
+
+/** FR-AUTH-14 after approval: the holder opens it, changes it only through
+ * the shop, and it goes with the account. */
+describe('A company document on the account (FR-AUTH-14)', () => {
+  const HOLDER = `e2e-company-doc-holder-${SUFFIX}@example.com`;
+  const PERSON = `e2e-company-doc-person-${SUFFIX}@example.com`;
+  let client: Client;
+  let holderCookie: string;
+  let personCookie: string;
+  /** By id: deleting the account rewrites its address. */
+  const ids: string[] = [];
+
+  const signIn = async (email: string) => {
+    const res = await axios.post('/auth/login', { email, password: PASSWORD });
+    const session = (res.headers['set-cookie'] as string[] | undefined)?.find(
+      (c) => c.startsWith('session='),
+    );
+    if (!session) throw new Error(`could not sign in as ${email}`);
+    return session.split(';')[0];
+  };
+  const as = (cookie: string) => ({
+    headers: { Cookie: cookie },
+    validateStatus: () => true,
+  });
+  const fileOf = async (email: string) => {
+    const { rows } = await client.query(
+      `select f.id, f."fileKey" from users u
+         join visitor_files f on f.id = u."companyDocumentId"
+        where u.email = $1`,
+      [email],
+    );
+    return rows[0] as { id: string; fileKey: string } | undefined;
+  };
+  const gone = async (file: { id: string; fileKey: string }) => {
+    const { rows } = await client.query(
+      'select 1 from visitor_files where id = $1',
+      [file.id],
+    );
+    expect(rows).toHaveLength(0);
+    await expect(access(mediaPath('private', file.fileKey))).rejects.toThrow();
+  };
+
+  beforeAll(async () => {
+    client = new Client({ connectionString: requireEnv('DATABASE_URL') });
+    await client.connect();
+    await client.query('delete from users where email = any($1)', [
+      [HOLDER, PERSON],
+    ]);
+    const passwordHash = await hash(PASSWORD);
+    for (const [email, type] of [
+      [HOLDER, 'company'],
+      [PERSON, 'person'],
+    ]) {
+      const { rows } = await client.query(
+        `insert into users (email, "passwordHash", role, status, "passwordSetAt",
+                            "firstName", "lastName", phone, "customerType",
+                            "companyName", "companyRegistrationId")
+         values ($1, $2, 'user', 'active', now(), 'Jane', 'Doe', '+494012345678',
+                 $3, $4, $5)
+         returning id`,
+        [
+          email,
+          passwordHash,
+          type,
+          type === 'company' ? 'Kontor GmbH' : null,
+          type === 'company' ? 'DE123456789' : null,
+        ],
+      );
+      ids.push(rows[0].id);
+    }
+    holderCookie = await signIn(HOLDER);
+    personCookie = await signIn(PERSON);
+  });
+
+  afterAll(async () => {
+    await client.query('delete from users where id = any($1)', [ids]);
+    await client.end();
+  });
+
+  /** As a registration leaves it: a staged file, claimed for the account. */
+  const attach = async (email: string) => {
+    const token = await stage();
+    await client.query(
+      `with claimed as (
+         update visitor_files set "claimedAt" = now()
+          where "tokenHash" = encode(sha256($1::bytea), 'hex')
+          returning id)
+       update users set "companyDocumentId" = (select id from claimed)
+        where email = $2`,
+      [token, email],
+    );
+  };
+
+  it('shows it on the profile and opens it for the holder', async () => {
+    await attach(HOLDER);
+
+    const profile = await axios.get('/account/profile', as(holderCookie));
+    expect(profile.data.companyDocument).toMatchObject({
+      fileName: 'Firmenprofil.pdf',
+      contentType: 'application/pdf',
+    });
+
+    const file = await axios.get('/account/company-document', {
+      ...as(holderCookie),
+      responseType: 'arraybuffer',
+    });
+    expect(file.status).toBe(200);
+    expect(file.headers['cache-control']).toBe('private, no-store');
+    expect(Buffer.from(file.data).subarray(0, 5).toString()).toBe('%PDF-');
+  });
+
+  it('answers 404 to an account without one', async () => {
+    expect(
+      (await axios.get('/account/company-document', as(personCookie))).status,
+    ).toBe(404);
+  });
+
+  it('offers the holder no way to change it', async () => {
+    for (const method of ['put', 'delete'] as const) {
+      const res = await axios.request({
+        method,
+        url: '/account/company-document',
+        data: { token: 'x' },
+        ...as(holderCookie),
+      });
+      expect(res.status).toBe(404);
+    }
+  });
+
+  it('goes with the account when the holder deletes it', async () => {
+    const before = await fileOf(HOLDER);
+    if (!before) throw new Error('no document before deletion');
+
+    const res = await axios.post(
+      '/account/delete',
+      { password: PASSWORD },
+      as(holderCookie),
+    );
+
+    expect(res.status).toBe(200);
+    await gone(before);
+  });
+});

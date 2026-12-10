@@ -98,6 +98,15 @@
     },
     "texts/admin.json:accounts.users.detail.companyDocument": {
       "new": "Company document"
+    },
+    "texts/storefront.json:accounts.account.companyDocument.heading": {
+      "new": "Company document"
+    },
+    "texts/storefront.json:accounts.account.companyDocument.hint": {
+      "new": "The document your company sent us about itself. To send a newer one, get in touch and we will replace it."
+    },
+    "texts/storefront.json:accounts.account.companyDocument.open": {
+      "new": "Open the file"
     }
   },
   "drop": [],

@@ -287,6 +287,11 @@
       "memberSince": "Customer since",
       "changeHint": "To change your email address, or the details your account was set up with, get in touch and we will update them for you.",
       "error": "We could not load your details right now. Please try again later.",
+      "companyDocument": {
+        "heading": "Company document",
+        "hint": "The document your company sent us about itself. To send a newer one, get in touch and we will replace it.",
+        "open": "Open the file"
+      },
       "edit": {
         "action": "Edit details",
         "heading": "Edit my details",

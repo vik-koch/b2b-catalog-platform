@@ -35,6 +35,7 @@ const customer: AccountProfile = {
   createdAt: '2026-02-01T10:00:00.000Z',
   openOrders: 0,
   phoneLocked: false,
+  companyDocument: null,
 };
 
 const savedAddress: Address = {
@@ -132,6 +133,24 @@ describe('AccountPage', () => {
       defaultSharedAccountsText.partyKind.company,
     );
     expect(el.textContent).toContain(customer.companyRegistrationId);
+  });
+
+  it('shows the company’s document only where one was sent (FR-AUTH-14)', async () => {
+    const heading = accountText.companyDocument.heading;
+    const { el } = await render({
+      ...customer,
+      companyDocument: {
+        fileName: 'Firmenprofil.pdf',
+        contentType: 'application/pdf',
+        byteSize: 2048,
+      },
+    });
+    expect(el.textContent).toContain(heading);
+    expect(el.textContent).toContain('Firmenprofil.pdf');
+
+    TestBed.resetTestingModule();
+    const { el: none } = await render(customer);
+    expect(none.textContent).not.toContain(heading);
   });
 
   it('dates the account by the shop’s day, not the viewer’s', async () => {

@@ -287,6 +287,11 @@
       "memberSince": "Kunde seit",
       "changeHint": "Um Ihre E-Mail-Adresse oder die Angaben zu ändern, mit denen Ihr Konto eingerichtet wurde, melden Sie sich bei uns – wir aktualisieren sie für Sie.",
       "error": "Ihre Angaben konnten gerade nicht geladen werden. Bitte versuchen Sie es später noch einmal.",
+      "companyDocument": {
+        "heading": "Firmendokument",
+        "hint": "Das Dokument, das Ihre Firma uns über sich geschickt hat. Für ein neueres melden Sie sich bei uns, wir ersetzen es dann.",
+        "open": "Datei öffnen"
+      },
       "edit": {
         "action": "Angaben bearbeiten",
         "heading": "Meine Angaben bearbeiten",

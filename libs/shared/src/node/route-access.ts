@@ -65,6 +65,7 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'GET /api/account/profile': 'signed-in',
   'PATCH /api/account/profile': 'signed-in',
   'POST /api/account/delete': 'signed-in',
+  'GET /api/account/company-document': 'signed-in',
   'GET /api/account/addresses': 'signed-in',
   'POST /api/account/addresses': 'signed-in',
   'PUT /api/account/addresses/:id': 'signed-in',

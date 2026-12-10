@@ -7,6 +7,7 @@ import { SHARED_TEXT } from '../../platform/config/shared-text';
 import { env } from '../../platform/env';
 import { MailDispatcher } from '../../platform/mail/mail-dispatcher';
 import { MAIL_TEXT, MailText } from '../../platform/mail/mail-text';
+import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { AccountErasure } from './account-erasure';
 import { ACCOUNT_ORDERS, AccountOrders } from './account-orders';
 import { LastAdminError } from './last-admin-error';
@@ -46,6 +47,7 @@ export class AccountDeletion {
     @Inject(ACCOUNT_ORDERS) private readonly orders: AccountOrders,
     @Inject(MAIL_TEXT) private readonly text: MailText,
     @Inject(SHARED_TEXT) private readonly common: SharedText,
+    private readonly visitorFiles: VisitorFiles,
   ) {}
 
   async delete(userId: string, password: string): Promise<DeleteAccountResult> {
@@ -122,6 +124,10 @@ export class AccountDeletion {
       reason: deletion.reason,
       by: deletion.by ?? { id: user.id },
     });
+    // Read before the write, which cleared the key (FR-AUTH-14).
+    if (user.companyDocumentId) {
+      await this.visitorFiles.remove([user.companyDocumentId]);
+    }
     // A link still out would be a way back into the tombstone.
     await this.tokens.revokeOutstanding(user.id);
 

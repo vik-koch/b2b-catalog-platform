@@ -12,6 +12,7 @@ const ACCOUNT_DELETION_CATEGORIES: readonly DestructionCategory[] = [
   'addresses',
   'order-details',
   'order-documents',
+  'company-document',
 ];
 
 /** What declining a registration destroys (FR-AUTH-11): it never ordered. */

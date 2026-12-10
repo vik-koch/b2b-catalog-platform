@@ -39,7 +39,7 @@ describe('RegistrationService', () => {
   const send =
     vi.fn<
       (
-        mail: { rows?: { label: string; value: string }[] },
+        mail: { rows?: readonly { label: string; value: string }[] },
         to: { to: string; attachments?: readonly MailAttachment[] },
       ) => Promise<void>
     >();

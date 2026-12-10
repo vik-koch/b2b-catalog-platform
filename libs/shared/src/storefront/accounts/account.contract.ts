@@ -1,7 +1,10 @@
 import { oc } from '@orpc/contract';
 import * as z from 'zod';
 
-import { customerTypeSchema } from '../../core/accounts/users.contract';
+import {
+  companyDocumentSchema,
+  customerTypeSchema,
+} from '../../core/accounts/users.contract';
 import { acknowledgementSchema } from '../../platform/acknowledgement.contract';
 import { commonAuthErrors, phoneFormatErrors } from '../../platform/api-error';
 import {
@@ -29,6 +32,9 @@ export const accountProfileSchema = z.object({
   /** The number is staff's to change because sign-in codes go to it
    * (FR-AUTH-12); otherwise the holder corrects it like any field. */
   phoneLocked: z.boolean(),
+  /** The company's own document (FR-AUTH-14), read from
+   * `ACCOUNT_COMPANY_DOCUMENT_PATH`. */
+  companyDocument: companyDocumentSchema.nullable(),
 });
 export type AccountProfile = z.infer<typeof accountProfileSchema>;
 

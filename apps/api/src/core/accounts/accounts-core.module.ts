@@ -25,6 +25,7 @@ import {
   loadAcceptedCustomerTypes,
   loadSignInStep,
 } from './accounts-config';
+import { CompanyDocuments } from './company-documents';
 import { PasswordPolicy } from './password-policy';
 import { PasswordResetService } from './password-reset.service';
 import { PasswordTokenService } from './password-token.service';
@@ -115,6 +116,7 @@ function signInStepSecret(): string {
     UsersService,
     AccountErasure,
     AccountDeletion,
+    CompanyDocuments,
   ],
   exports: [
     SessionModule,
@@ -131,6 +133,7 @@ function signInStepSecret(): string {
     StaffUsersService,
     AccountInvitations,
     AccountDeletion,
+    CompanyDocuments,
   ],
 })
 export class AccountsCoreModule {}

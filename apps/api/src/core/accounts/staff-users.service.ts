@@ -49,7 +49,6 @@ import {
 } from '../../platform/db/pg-errors';
 import { visitorFiles } from '../../platform/db/schema';
 import { qualified } from '../../platform/db/sql-columns';
-import { MailAttachment } from '../../platform/mail/mailer';
 import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { withdrawAccountConsents } from '../site/consent-withdrawals';
 import { AccountErasure } from './account-erasure';
@@ -534,16 +533,6 @@ export class StaffUsersService {
           })
         : notFound();
     }
-  }
-
-  /** The company's document (FR-AUTH-14), or null where it sent none. */
-  async companyDocument(id: string): Promise<MailAttachment | null> {
-    const [row] = await this.db
-      .select({ documentId: users.companyDocumentId })
-      .from(users)
-      .where(eq(users.id, id));
-    if (!row) throw notFound();
-    return row.documentId ? this.visitorFiles.read(row.documentId) : null;
   }
 
   async findById(id: string): Promise<StaffUser | undefined> {

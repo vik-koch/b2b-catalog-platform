@@ -111,6 +111,7 @@ describe('destruction records', () => {
           'addresses',
           'order-details',
           'order-documents',
+          'company-document',
         ],
         reason: 'request',
         destroyedBy: id,

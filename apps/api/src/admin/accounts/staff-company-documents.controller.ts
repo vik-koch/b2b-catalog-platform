@@ -8,7 +8,10 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { StaffUsersService } from '../../core/accounts/staff-users.service';
+import {
+  CompanyDocuments,
+  serveCompanyDocument,
+} from '../../core/accounts/company-documents';
 import { Auth } from '../../platform/auth/auth.decorator';
 
 /**
@@ -17,7 +20,7 @@ import { Auth } from '../../platform/auth/auth.decorator';
  */
 @Controller('admin/users')
 export class StaffCompanyDocumentsController {
-  constructor(private readonly users: StaffUsersService) {}
+  constructor(private readonly documents: CompanyDocuments) {}
 
   @Auth('admin', 'manager')
   @Get(':id/company-document')
@@ -25,23 +28,14 @@ export class StaffCompanyDocumentsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Res() response: Response,
   ): Promise<void> {
-    const document = await this.users.companyDocument(id);
+    // An unknown account and one without a document answer alike.
+    const document = await this.documents.read(id);
     if (!document) {
       throw new NotFoundException({
         code: 'document-not-found',
         message: 'This account has no company document',
       });
     }
-    response
-      .status(200)
-      .setHeader('Content-Type', document.contentType)
-      .setHeader(
-        'Content-Disposition',
-        `inline; filename*=UTF-8''${encodeURIComponent(document.fileName)}`,
-      )
-      // A file about one company is never cached by anybody else.
-      .setHeader('Cache-Control', 'private, no-store')
-      .setHeader('X-Content-Type-Options', 'nosniff')
-      .send(document.bytes);
+    serveCompanyDocument(response, document);
   }
 }

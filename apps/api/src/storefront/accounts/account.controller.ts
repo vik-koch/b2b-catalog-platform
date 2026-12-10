@@ -13,6 +13,7 @@ import {
   ACCOUNT_ORDERS,
   AccountOrders,
 } from '../../core/accounts/account-orders';
+import { CompanyDocuments } from '../../core/accounts/company-documents';
 import { SignInStep } from '../../core/accounts/sign-in-step/sign-in-step';
 import { storedPhone } from '../../core/accounts/stored-phone';
 import { UserRow, UsersService } from '../../core/accounts/users.service';
@@ -28,9 +29,11 @@ function toAccountProfile(
   user: UserRow,
   openOrders: number,
   phoneLocked: boolean,
+  companyDocument: AccountProfile['companyDocument'],
 ): AccountProfile {
   return {
     openOrders,
+    companyDocument,
     email: user.email,
     role: user.role,
     firstName: user.firstName,
@@ -55,6 +58,7 @@ export class AccountController {
     private readonly audit: AuditLogger,
     @Inject(PHONE_RULE) private readonly phoneRule: PhoneRule,
     private readonly step: SignInStep,
+    private readonly documents: CompanyDocuments,
   ) {}
 
   private async profileOf(user: UserRow): Promise<AccountProfile> {
@@ -62,6 +66,7 @@ export class AccountController {
       user,
       await this.orders.countOpen(user.id),
       this.step.asks(user),
+      await this.documents.describe(user.id),
     );
   }
 

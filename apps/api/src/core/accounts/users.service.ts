@@ -216,6 +216,8 @@ export class UsersService {
         customerType: null,
         companyName: null,
         companyRegistrationId: null,
+        // Its file goes after the commit (AccountDeletion).
+        companyDocumentId: null,
         // It says what this customer was charged.
         tierId: null,
         passwordHash: unusableHash,

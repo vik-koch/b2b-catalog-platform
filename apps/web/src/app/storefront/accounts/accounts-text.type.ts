@@ -242,6 +242,16 @@ export const storefrontAccountsTextShape = {
        * account on. */
       changeHint: z.string(),
       error: z.string(),
+      /** The company's own document (FR-AUTH-14), where one was sent. Read
+       * only: `hint` says a newer one goes through the shop. */
+      companyDocument: z
+        .object({
+          heading: z.string(),
+          hint: z.string(),
+          /** The row's icon button, named for a screen reader and a hover. */
+          open: z.string(),
+        })
+        .strict(),
       /** Correcting your own name and phone number. */
       edit: z
         .object({
