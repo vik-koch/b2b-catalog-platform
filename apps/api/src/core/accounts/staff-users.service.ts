@@ -47,7 +47,10 @@ import {
   isUniqueViolation,
   uniqueViolationConstraint,
 } from '../../platform/db/pg-errors';
+import { visitorFiles } from '../../platform/db/schema';
 import { qualified } from '../../platform/db/sql-columns';
+import { MailAttachment } from '../../platform/mail/mailer';
+import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { withdrawAccountConsents } from '../site/consent-withdrawals';
 import { AccountErasure } from './account-erasure';
 import { ACCEPTED_CUSTOMER_TYPES } from './accounts-config';
@@ -100,13 +103,22 @@ const staffUserColumns = {
   signInStepExemptBy: sql<
     string | null
   >`(select ${qualified(users.email, 'exemptor')} from ${users} "exemptor" where ${qualified(users.id, 'exemptor')} = ${qualified(users.signInStepExemptBy)})`,
+  companyDocument: sql<
+    StaffUser['companyDocument']
+  >`(select json_build_object('fileName', ${qualified(visitorFiles.fileName)}, 'contentType', ${qualified(visitorFiles.contentType)}, 'byteSize', ${qualified(visitorFiles.byteSize)}) from ${visitorFiles} where ${qualified(visitorFiles.id)} = ${qualified(users.companyDocumentId)})`,
 };
 
 type StaffUserRow = {
   [
-    K in Exclude<keyof typeof staffUserColumns, 'signInStepExemptBy'>
+    K in Exclude<
+      keyof typeof staffUserColumns,
+      'signInStepExemptBy' | 'companyDocument'
+    >
   ]: (typeof users.$inferSelect)[K];
-} & { signInStepExemptBy: string | null };
+} & {
+  signInStepExemptBy: string | null;
+  companyDocument: StaffUser['companyDocument'];
+};
 
 export interface ListUsersFilters {
   /** `customer` = the `user` role; `staff` = admin and manager. */
@@ -138,6 +150,7 @@ export class StaffUsersService {
     @Inject(PHONE_RULE) private readonly phoneRule: PhoneRule,
     @Inject(ACCEPTED_CUSTOMER_TYPES)
     private readonly customerTypes: readonly CustomerType[],
+    private readonly visitorFiles: VisitorFiles,
   ) {}
 
   async list(filters: ListUsersFilters): Promise<StaffUser[]> {
@@ -493,7 +506,7 @@ export class StaffUsersService {
       const rows = await tx
         .delete(users)
         .where(and(eq(users.id, id), eq(users.status, 'pending')))
-        .returning({ id: users.id });
+        .returning({ id: users.id, documentId: users.companyDocumentId });
       // The consent record outlives the row, for the retention period.
       if (rows.length) {
         await withdrawAccountConsents(tx, id, 'registration-declined');
@@ -507,6 +520,11 @@ export class StaffUsersService {
       return rows;
     });
 
+    // After the commit: a file cannot be rolled back with the row.
+    await this.visitorFiles.remove(
+      deleted.flatMap((row) => row.documentId ?? []),
+    );
+
     if (!deleted.length) {
       throw (await this.exists(id))
         ? new ConflictException({
@@ -516,6 +534,16 @@ export class StaffUsersService {
           })
         : notFound();
     }
+  }
+
+  /** The company's document (FR-AUTH-14), or null where it sent none. */
+  async companyDocument(id: string): Promise<MailAttachment | null> {
+    const [row] = await this.db
+      .select({ documentId: users.companyDocumentId })
+      .from(users)
+      .where(eq(users.id, id));
+    if (!row) throw notFound();
+    return row.documentId ? this.visitorFiles.read(row.documentId) : null;
   }
 
   async findById(id: string): Promise<StaffUser | undefined> {

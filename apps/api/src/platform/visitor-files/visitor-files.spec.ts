@@ -69,7 +69,7 @@ describe('VisitorFiles', () => {
       ['id-1', 'a.pdf', 'application/pdf', 10],
     ]);
 
-    const claimed = await files.claim(files['db'], 'token', now);
+    const claimed = await files.claim('token', undefined, now);
 
     expect(claimed).toEqual({
       id: 'id-1',
@@ -87,7 +87,7 @@ describe('VisitorFiles', () => {
 
   it('refuses a token it cannot claim as expired', async () => {
     const { files } = harness([]);
-    await expect(files.claim(files['db'], 'token', now)).rejects.toEqual(
+    await expect(files.claim('token', undefined, now)).rejects.toEqual(
       new VisitorFileRefused('file-expired'),
     );
   });

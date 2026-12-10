@@ -49,6 +49,7 @@ function user(overrides: Partial<StaffUser> = {}): StaffUser {
     phoneConfirmedAt: null,
     signInStepExemptAt: null,
     signInStepExemptBy: null,
+    companyDocument: null,
     ...overrides,
   };
 }

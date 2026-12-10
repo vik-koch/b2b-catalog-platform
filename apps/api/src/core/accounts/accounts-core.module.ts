@@ -16,6 +16,7 @@ import { env } from '../../platform/env';
 import { MAIL_TEXT, MailText } from '../../platform/mail/mail-text';
 import { MailModule } from '../../platform/mail/mail.module';
 import { MailService } from '../../platform/mail/mail.service';
+import { VisitorFilesModule } from '../../platform/visitor-files/visitor-files.module';
 import { AccountDeletion } from './account-deletion';
 import { AccountErasure } from './account-erasure';
 import { AccountInvitations } from './account-invitations';
@@ -86,7 +87,7 @@ function signInStepSecret(): string {
  * included. Re-exports the session, so an accounts module needs only this. */
 @Module({
   // The erasure steps come from the app root (ACCOUNT_ERASURE_STEPS).
-  imports: [SessionModule, MailModule],
+  imports: [SessionModule, MailModule, VisitorFilesModule],
   providers: [
     { provide: PHONE_INPUT, useFactory: loadPhoneInput },
     { provide: PHONE_RULE, useFactory: loadPhoneRule },

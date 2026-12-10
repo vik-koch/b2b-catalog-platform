@@ -28,6 +28,7 @@ export interface PendingRegistration {
   readonly customerType: CustomerType;
   readonly companyName: string | null;
   readonly companyRegistrationId: string | null;
+  readonly companyDocumentId: string | null;
 }
 
 @Injectable()

@@ -23,3 +23,11 @@ export const commonAuthErrors = {
 export const phoneFormatErrors = {
   'phone-format': { status: 400 },
 } as const;
+
+/**
+ * A staged file the form named is no longer there to claim: staged too long
+ * ago, or claimed already. The visitor picks it again (NFR-SEC-11).
+ */
+export const visitorFileClaimErrors = {
+  'file-expired': { status: 409 },
+} as const;

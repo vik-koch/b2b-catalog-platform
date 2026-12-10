@@ -3,6 +3,7 @@ import {
   StaffUser,
 } from '@b2b-catalog-platform/shared/core/accounts';
 
+import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { AccountErasure } from './account-erasure';
 import { StaffUsersService } from './staff-users.service';
 import { UsersService } from './users.service';
@@ -22,6 +23,7 @@ describe('StaffUsersService — accepted customer types (FR-AUTH-13)', () => {
       null,
       (value: string) => value,
       types,
+      {} as VisitorFiles,
     );
 
   const customer = {
@@ -82,6 +84,7 @@ describe('StaffUsersService — accepted customer types (FR-AUTH-13)', () => {
       null,
       (value: string) => value,
       ['company'],
+      {} as VisitorFiles,
     );
 
     await expect(
@@ -143,6 +146,7 @@ describe('StaffUsersService.create', () => {
       null,
       (value: string) => value,
       ['person', 'company'],
+      {} as VisitorFiles,
     );
     return { service, inserted };
   };
@@ -192,6 +196,7 @@ describe('StaffUsersService.create', () => {
       null,
       (value: string) => value,
       ['person', 'company'],
+      {} as VisitorFiles,
     );
   };
 

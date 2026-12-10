@@ -78,6 +78,7 @@
       "heading": "Neuer Kontoantrag",
       "body": "Jemand hat ein Kundenkonto beantragt. Prüfen Sie den Antrag, und wenn er echt ist, nehmen Sie ihn an und weisen Sie dem Kunden eine Kundengruppe zu.",
       "customerTypeLabel": "Beantragt als",
+      "documentLabel": "Firmendokument (im Anhang)",
       "action": "Kontenliste öffnen"
     },
     "accountClosed": {

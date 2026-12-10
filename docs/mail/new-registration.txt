@@ -8,6 +8,7 @@ Phone: +49 40 1234567
 Registering as: Company
 Company name: Kontor GmbH
 Company ID: DE123456789
+Company document (attached): Firmenprofil.pdf
 
 Open the account list: https://shop.example.com/admin/users
 

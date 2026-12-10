@@ -19,6 +19,9 @@
     "texts/admin.json:catalog.documents.editor.errors.document-file-not-found": {
       "new": "This document’s file is no longer stored. Upload it again, then save."
     },
+    "texts/mail.json:accounts.newRegistration.documentLabel": {
+      "new": "Company document (attached)"
+    },
     "api.json:catalog.featuredPlaces": {
       "new": 5
     },

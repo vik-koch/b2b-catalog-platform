@@ -20,6 +20,8 @@ export interface RegistrationSummary {
   readonly customerType: CustomerType;
   readonly companyName?: string;
   readonly companyRegistrationId?: string;
+  /** The attached file's name (FR-AUTH-14). */
+  readonly companyDocument?: string;
 }
 
 /** Sent to the shop when someone registers (FR-NOTIF-04), linking to the
@@ -68,6 +70,9 @@ export function newRegistrationMail(
               value: registration.companyRegistrationId ?? '',
             },
           ]
+        : []),
+      ...(registration.companyDocument
+        ? [{ label: t.documentLabel, value: registration.companyDocument }]
         : []),
     ],
     action: { label: t.action, path: '/admin/users' },

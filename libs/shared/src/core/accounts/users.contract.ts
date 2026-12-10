@@ -54,6 +54,16 @@ export const staffUserSchema = z
      * kept when that admin's account is later deleted. */
     signInStepExemptAt: z.iso.datetime().nullable(),
     signInStepExemptBy: z.string().nullable(),
+    /** What the company sent about itself (FR-AUTH-14); the bytes are read
+     * from `companyDocumentPath`. */
+    companyDocument: z
+      .object({
+        fileName: z.string(),
+        contentType: z.string(),
+        byteSize: z.number().int().nonnegative(),
+      })
+      .strict()
+      .nullable(),
   })
   .strict();
 export type StaffUser = z.infer<typeof staffUserSchema>;

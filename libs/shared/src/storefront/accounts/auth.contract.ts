@@ -15,7 +15,11 @@ import { signInStepSchema } from '../../core/accounts/sign-in-step.contract';
 import { customerTypeSchema } from '../../core/accounts/users.contract';
 import { consentVersionField } from '../../core/site/page.contract';
 import { consentErrors } from '../../core/site/pages';
-import { commonAuthErrors, phoneFormatErrors } from '../../platform/api-error';
+import {
+  commonAuthErrors,
+  phoneFormatErrors,
+  visitorFileClaimErrors,
+} from '../../platform/api-error';
 import {
   companyNameSchema,
   companyRegistrationIdSchema,
@@ -23,7 +27,10 @@ import {
   personNameField,
   storedEmailField,
 } from '../../platform/contact-config';
-import { honeypotField } from '../../platform/form-fields.contract';
+import {
+  honeypotField,
+  visitorFileTokenField,
+} from '../../platform/form-fields.contract';
 import { authUserSchema } from '../../platform/session.contract';
 
 /** A session, or the step that stands before one. */
@@ -118,6 +125,8 @@ export const registerSchema = z
         entityType: partyEntityTypeSchema,
       })
       .optional(),
+    /** A company's document about itself (FR-AUTH-14), staged beforehand. */
+    companyDocument: visitorFileTokenField.optional(),
     website: honeypotField,
     consentVersion: consentVersionField,
   })
@@ -141,7 +150,11 @@ export const registerSchema = z
         'A company name is required for a company, and only for a company.',
       path: ['companyName'],
     },
-  );
+  )
+  .refine((data) => data.customerType === 'company' || !data.companyDocument, {
+    message: 'A company document belongs to a company.',
+    path: ['companyDocument'],
+  });
 export type RegisterRequest = z.infer<typeof registerSchema>;
 
 /**
@@ -220,6 +233,8 @@ export const authContract = {
       'customer-type-not-accepted': { status: 400 },
       ...phoneFormatErrors,
       ...consentErrors,
+      // Told before the address is looked up, so it says nothing about it.
+      ...visitorFileClaimErrors,
     })
     .input(z.object({ body: registerSchema }))
     // Always the same answer, whether the address was new, already registered,

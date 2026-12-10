@@ -23,6 +23,9 @@ import {
   demoPhoneInput,
   demoSharedText,
 } from '../../platform/mail/mail-text.fixture';
+import { MailAttachment } from '../../platform/mail/mailer';
+import { VisitorFileRefused } from '../../platform/visitor-files/visitor-file';
+import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { RegistrationService } from './registration.service';
 
 /** No caller can tell whether an address has an account: each test varies
@@ -33,7 +36,14 @@ describe('RegistrationService', () => {
   const seed = vi.fn();
   const consents = { check: vi.fn(), record: vi.fn() };
   const unusableHash = vi.fn();
-  const send = vi.fn<(mail: unknown, to: { to: string }) => Promise<void>>();
+  const send =
+    vi.fn<
+      (
+        mail: { rows?: { label: string; value: string }[] },
+        to: { to: string; attachments?: readonly MailAttachment[] },
+      ) => Promise<void>
+    >();
+  const files = { claim: vi.fn(), read: vi.fn(), remove: vi.fn() };
   let mail: MailDispatcher;
   let service: RegistrationService;
   /** Held by reference, so a test can narrow the shop before it registers. */
@@ -65,6 +75,18 @@ describe('RegistrationService', () => {
     send.mockReset().mockResolvedValue(undefined);
     unusableHash.mockReset().mockResolvedValue('$argon2id$generated');
     customerTypes.splice(0, customerTypes.length, 'person', 'company');
+    files.claim.mockReset().mockResolvedValue({
+      id: 'file-id',
+      fileName: 'Profil.pdf',
+      contentType: 'application/pdf',
+      byteSize: 3,
+    });
+    files.read.mockReset().mockResolvedValue({
+      fileName: 'Profil.pdf',
+      contentType: 'application/pdf',
+      bytes: Buffer.from('pdf'),
+    });
+    files.remove.mockReset().mockResolvedValue(1);
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -82,6 +104,7 @@ describe('RegistrationService', () => {
           useValue: (value: string) => normalizePhone(value, demoPhoneInput),
         },
         { provide: ConsentService, useValue: consents },
+        { provide: VisitorFiles, useValue: files },
         {
           provide: PasswordService,
           useValue: { unusableHash },
@@ -110,6 +133,7 @@ describe('RegistrationService', () => {
       customerType: 'person',
       companyName: null,
       companyRegistrationId: null,
+      companyDocumentId: null,
     });
     expect(recipients()).toEqual([
       'jane@example.com',
@@ -357,6 +381,66 @@ describe('RegistrationService', () => {
       await service.register({ ...person, consentVersion: 1 });
 
       expect(consents.record).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('with a company document (FR-AUTH-14)', () => {
+    const withDocument = { ...company, companyDocument: 'token' };
+    const mailTo = (address: string | undefined) => {
+      const call = send.mock.calls.find(
+        ([, envelope]) => envelope.to === address,
+      );
+      if (!call) throw new Error(`no mail to ${address}`);
+      return call;
+    };
+
+    it('keeps it on the account and attaches it to the staff mail only', async () => {
+      await service.register(withDocument);
+      await settle();
+
+      expect(files.claim).toHaveBeenCalledWith('token');
+      expect(createPending).toHaveBeenCalledWith(
+        expect.objectContaining({ companyDocumentId: 'file-id' }),
+      );
+      const [staffMail, staffEnvelope] = mailTo(process.env['MAIL_STAFF_TO']);
+      expect(staffEnvelope.attachments).toEqual([
+        expect.objectContaining({ fileName: 'Profil.pdf' }),
+      ]);
+      expect(staffMail.rows).toContainEqual(
+        expect.objectContaining({ value: 'Profil.pdf' }),
+      );
+      expect(mailTo('jane@example.com')[1].attachments ?? []).toEqual([]);
+    });
+
+    it('refuses a file no longer staged, before the address is looked up', async () => {
+      files.claim.mockRejectedValue(new VisitorFileRefused('file-expired'));
+
+      await expect(service.register(withDocument)).rejects.toMatchObject({
+        response: { code: 'file-expired' },
+      });
+      expect(findByEmail).not.toHaveBeenCalled();
+    });
+
+    it('removes it for an address that already has an account', async () => {
+      findByEmail.mockResolvedValue({ id: 'existing' });
+
+      await service.register(withDocument);
+      await settle();
+
+      expect(files.remove).toHaveBeenCalledWith(['file-id']);
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('removes it when the account cannot be written', async () => {
+      createPending.mockRejectedValue(new Error('db down'));
+
+      await expect(service.register(withDocument)).rejects.toThrow('db down');
+      expect(files.remove).toHaveBeenCalledWith(['file-id']);
+    });
+
+    it('claims nothing where none was sent', async () => {
+      await service.register(company);
+      expect(files.claim).not.toHaveBeenCalled();
     });
   });
 });

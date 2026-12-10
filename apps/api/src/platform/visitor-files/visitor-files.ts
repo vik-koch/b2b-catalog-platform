@@ -68,13 +68,14 @@ export class VisitorFiles {
   }
 
   /**
-   * Takes a staged file for the caller's row, in the caller's transaction, so
-   * a failed registration or order leaves it staged. A token unknown, already
-   * claimed or past its time is one refusal: the visitor picks the file again.
+   * Takes a staged file for the caller's row, in the caller's transaction
+   * where it has one, so a failed order leaves it staged. A token unknown,
+   * already claimed or past its time is one refusal: the visitor picks the
+   * file again. A claimed file is the caller's to remove: the sweep leaves it.
    */
   async claim(
-    tx: Writer,
     token: string,
+    tx: Writer = this.db,
     now = new Date(),
   ): Promise<VisitorFileInfo> {
     const [row] = await tx

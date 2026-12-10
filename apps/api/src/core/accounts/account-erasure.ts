@@ -18,6 +18,7 @@ const ACCOUNT_DELETION_CATEGORIES: readonly DestructionCategory[] = [
 const REGISTRATION_CATEGORIES: readonly DestructionCategory[] = [
   'account-details',
   'addresses',
+  'company-document',
 ];
 
 /** An account on its way out, as the steps that erase it are told. */
