@@ -32,8 +32,9 @@ import { ConsentService } from './consent.service';
         >
           <p class="text-sm text-ink-subtle">
             {{ message }}
-            <a uiLink routerLink="/privacy">{{ text.policyLink }}</a
-            >{{ text.policyLinkAfter }}
+            <a uiLink routerLink="/privacy">{{ text.policyLink }}</a>{{
+              text.policyLinkAfter
+            }}
           </p>
           <div class="flex shrink-0 gap-3">
             <button uiButton variant="secondary" (click)="consent.reject()">

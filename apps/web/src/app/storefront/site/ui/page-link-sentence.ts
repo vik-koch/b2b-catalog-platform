@@ -20,8 +20,7 @@ export interface PageLinkSentenceText {
     {{ text().text }}
     <a uiLink [routerLink]="path()" target="_blank" rel="noopener">{{
       text().link
-    }}</a
-    >{{ text().after }}
+    }}</a>{{ text().after }}
   `,
 })
 export class PageLinkSentence {
