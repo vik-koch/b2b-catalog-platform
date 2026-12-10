@@ -10,7 +10,7 @@ does instead.
 <!-- prettier-ignore -->
 | Not supported | Instead |
 | --- | --- |
-| **Online card payment** | An order is a request a manager answers, and payment is recorded rather than charged: cash, bank transfer, or a card payment arranged with the shop. Online card payment waits until the shop is live and has a merchant account ([FR-CART-06](requirements.md#fr-cart-06)). |
+| **Online card payment** | An order is a request a manager answers, and payment is recorded rather than charged: cash, bank transfer, or a card payment arranged with the shop. Online card payment waits for a merchant account ([FR-CART-06](requirements.md#fr-cart-06)). |
 | **Tax calculation** | The shop states whether its prices include tax, exclude it or carry none, with a rate per product. The invoice states the tax, and a figure only the platform computed could disagree with it ([ADR 0065](adr/0065-state-the-tax-basis-never-the-tax.md)). |
 | **Shipping costs and courier integration** | Delivery zones state their rules and free-delivery thresholds, and checkout says which applies. A manager confirms every order and arranges delivery with the customer. |
 | **Per-customer prices, discounts and promotions** | A customer is on a tier, and each tier has its own price list. A one-off deal is agreed with the customer and written into that order by a manager, who can change any line or re-price the whole order. |
