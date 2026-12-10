@@ -11,13 +11,18 @@ import { MEDIA_REFERENCES } from './app.media-references';
  */
 function fakeDb(rows: unknown[][]) {
   const asked: string[] = [];
+  const values: unknown[][] = [];
   const client = {
-    query: async (query: { text: string }) => {
+    query: async (
+      query: { text: string; values?: unknown[] },
+      params?: unknown[],
+    ) => {
       asked.push(query.text);
+      values.push(query.values ?? params ?? []);
       return { rows, rowCount: rows.length, fields: [] };
     },
   };
-  return { db: drizzle({ client: client as never }), asked };
+  return { db: drizzle({ client: client as never }), asked, values };
 }
 
 describe('MEDIA_REFERENCES.media', () => {
@@ -54,8 +59,8 @@ describe('MEDIA_REFERENCES.media', () => {
 });
 
 describe('MEDIA_REFERENCES.documents', () => {
-  it('collects every stored file the documents table points at', async () => {
-    const { db, asked } = fakeDb([
+  it('collects every file the open documents point at', async () => {
+    const { db, asked, values } = fakeDb([
       ['/documents/aaaa.pdf'],
       ['/documents/bbbb.png'],
     ]);
@@ -65,9 +70,27 @@ describe('MEDIA_REFERENCES.documents', () => {
       MEDIA_REFERENCES.documents,
     );
     expect([...referenced].sort()).toEqual(['aaaa.pdf', 'bbbb.png']);
-    // A link-only document has no file to keep.
+    // A link-only document has no file to keep. A kept one counts too: its
+    // public copy may be the only one until it is moved (FR-DOC-06).
     expect(asked).toEqual([
       'select "fileUrl" from "documents" where "documents"."fileUrl" is not null',
     ]);
+    expect(values).toEqual([[]]);
+  });
+});
+
+describe('MEDIA_REFERENCES.keptDocuments', () => {
+  it('asks for the kept documents alone', async () => {
+    const { db, asked, values } = fakeDb([['/documents/cccc.pdf']]);
+
+    const referenced = await collectReferencedFilenames(
+      db,
+      MEDIA_REFERENCES.keptDocuments,
+    );
+    expect([...referenced]).toEqual(['cccc.pdf']);
+    expect(asked).toEqual([
+      'select "fileUrl" from "documents" where ("documents"."fileUrl" is not null and "documents"."fileKept" = $1)',
+    ]);
+    expect(values).toEqual([[true]]);
   });
 });

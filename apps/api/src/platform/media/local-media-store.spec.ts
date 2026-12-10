@@ -86,4 +86,76 @@ describe('LocalMediaStore', () => {
       await expect(store.deletePrivate('nested/file.pdf')).rejects.toThrow();
     });
   });
+
+  /** A kept document (FR-DOC-06) keeps its hashed name and moves between the
+   * public directory and one under private/, which nginx never serves. */
+  describe('document shelves', () => {
+    const name = (url: string) => url.replace('/documents/', '');
+
+    it('copies an open file to the kept directory, leaving the open one', async () => {
+      const { url } = await store.putDocument({
+        bytes: bytes('a certificate'),
+        ext: 'pdf',
+      });
+
+      await store.shelveDocument(name(url), 'kept');
+
+      expect(await readdir(join(root, 'private', 'documents'))).toEqual([
+        name(url),
+      ]);
+      expect(await readdir(join(root, 'documents'))).toEqual([name(url)]);
+      expect(await store.readKeptDocument(name(url))).toEqual(
+        bytes('a certificate'),
+      );
+    });
+
+    it('copies a kept file back to the open directory', async () => {
+      const { url } = await store.putDocument({
+        bytes: bytes('reopened'),
+        ext: 'pdf',
+      });
+      await store.shelveDocument(name(url), 'kept');
+      await store.unshelveDocument(name(url), 'open');
+
+      await store.shelveDocument(name(url), 'open');
+
+      expect(await readdir(join(root, 'documents'))).toEqual([name(url)]);
+    });
+
+    it('leaves a file already on the shelf untouched', async () => {
+      const { url } = await store.putDocument({
+        bytes: bytes('twice'),
+        ext: 'pdf',
+      });
+      await store.shelveDocument(name(url), 'kept');
+      const path = join(root, 'private', 'documents', name(url));
+      const mtimeBefore = (await stat(path)).mtimeMs;
+
+      await store.shelveDocument(name(url), 'kept');
+
+      expect((await stat(path)).mtimeMs).toBe(mtimeBefore);
+    });
+
+    it('rejects a file neither directory holds', async () => {
+      await expect(
+        store.shelveDocument('0123456789ab.pdf', 'kept'),
+      ).rejects.toThrow();
+    });
+
+    it('does not mind removing a file twice', async () => {
+      await expect(
+        store.unshelveDocument('0123456789ab.pdf', 'open'),
+      ).resolves.toBeUndefined();
+    });
+
+    /** The name reaches the store from a request path. */
+    it('refuses a name that is not a stored one', async () => {
+      await expect(
+        store.readKeptDocument('../../deployment.json'),
+      ).rejects.toThrow();
+      await expect(
+        store.shelveDocument('nested/0123456789ab.pdf', 'kept'),
+      ).rejects.toThrow();
+    });
+  });
 });

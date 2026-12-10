@@ -1,6 +1,7 @@
 import {
   categoryMarkMedia,
   documentFileReferences,
+  keptDocumentFileReferences,
   productImageMedia,
 } from '../core/catalog/catalog-media-references';
 import { orderLineThumbnailMedia } from '../core/ordering/ordering-media-references';
@@ -20,4 +21,5 @@ export const MEDIA_REFERENCES: MediaReferences = {
     categoryMarkMedia,
   ],
   documents: [documentFileReferences],
+  keptDocuments: [keptDocumentFileReferences],
 };

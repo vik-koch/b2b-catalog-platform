@@ -1,4 +1,4 @@
-import { isNotNull } from 'drizzle-orm';
+import { and, eq, isNotNull } from 'drizzle-orm';
 
 import {
   documentFilenames,
@@ -33,13 +33,27 @@ export const categoryMarkMedia: MediaReferenceSource = {
 };
 
 /** A link-only document has no file to keep. */
-export const documentFileReferences: MediaReferenceSource = {
-  name: 'document files',
+const documentFiles = (keptOnly: boolean): MediaReferenceSource => ({
+  name: keptOnly ? 'kept document files' : 'document files',
   async collect(db) {
     const rows = await db
       .select({ fileUrl: documents.fileUrl })
       .from(documents)
-      .where(isNotNull(documents.fileUrl));
+      .where(
+        and(
+          isNotNull(documents.fileUrl),
+          keptOnly ? eq(documents.fileKept, true) : undefined,
+        ),
+      );
     return rows.flatMap((row) => documentFilenames(row.fileUrl ?? ''));
   },
-};
+});
+
+/**
+ * Every document's file, kept ones too: a flag set in the database moves no
+ * bytes, so the public copy may still be the only one. A save or the boot
+ * pass takes it away once the kept copy exists (DocumentShelves).
+ */
+export const documentFileReferences = documentFiles(false);
+
+export const keptDocumentFileReferences = documentFiles(true);
