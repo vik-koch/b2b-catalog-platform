@@ -246,6 +246,8 @@ function storedColumns(input: DocumentInput) {
     contentType: input.file?.contentType ?? null,
     byteSize: input.file?.byteSize ?? null,
     link: input.link,
+    fileKept: true,
+    linkKept: true,
     issuedAt: input.issuedAt,
     expiresAt: input.expiresAt,
   };

@@ -442,6 +442,13 @@
       "when": 1794254283886,
       "tag": "0062_setting_changes_seq",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796910019593,
+      "tag": "0063_document_kept_parts",
+      "breakpoints": true
     }
   ]
 }
