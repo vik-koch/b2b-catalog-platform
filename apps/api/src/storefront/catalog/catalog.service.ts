@@ -8,7 +8,10 @@ import {
   ProductDetail,
   ProductListItem,
 } from '@b2b-catalog-platform/shared/core/catalog';
-import { Pagination } from '@b2b-catalog-platform/shared/platform';
+import {
+  DOCUMENT_URL_PREFIX,
+  Pagination,
+} from '@b2b-catalog-platform/shared/platform';
 import {
   CATALOG_PAGE_SIZE,
   CatalogSort,
@@ -24,6 +27,7 @@ import {
   attributeDefinitions,
   catalogAttributes,
   categories,
+  documents,
   productPairings,
   products,
 } from '../../core/catalog/catalog-schema';
@@ -364,13 +368,40 @@ export class CatalogService {
     return shuffled(rows).map(toListItem);
   }
 
+  /** A kept document's file by its stored name (FR-DOC-06). Only a name a
+   * kept row holds: the directory may still hold a file a document has since
+   * opened, replaced or dropped. */
+  async keptDocumentFile(
+    file: string,
+  ): Promise<{ fileName: string; contentType: string } | null> {
+    const [row] = await this.db
+      .select({
+        fileName: documents.fileName,
+        contentType: documents.contentType,
+      })
+      .from(documents)
+      .where(
+        and(
+          eq(documents.fileUrl, `${DOCUMENT_URL_PREFIX}/${file}`),
+          eq(documents.fileKept, true),
+        ),
+      )
+      .limit(1);
+    // The file columns are null together, and a kept row has a file.
+    return row ? (row as { fileName: string; contentType: string }) : null;
+  }
+
   async getProduct(
     slug: string,
     tierId: string | null = null,
+    signedIn = false,
   ): Promise<ProductDetail | null> {
-    return (
-      (await this.reader.readProduct(slug, tierId, publiclyVisible, true))
-        ?.product ?? null
+    const read = await this.reader.readProduct(
+      slug,
+      tierId,
+      publiclyVisible,
+      signedIn,
     );
+    return read?.product ?? null;
   }
 }

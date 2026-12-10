@@ -6,17 +6,19 @@ import {
   ALTERNATE_LAYOUT,
   loadAlternateLayout,
 } from '../../platform/config/deployment-config';
+import { MediaModule } from '../../platform/media/media.module';
 import { CatalogSearchService } from './catalog-search.service';
 import { CatalogController } from './catalog.controller';
 import { CatalogService } from './catalog.service';
+import { KeptDocumentsController } from './kept-documents.controller';
 import { SearchController } from './search.controller';
 import { SearchLogger } from './search.logger';
 
 /** The storefront's catalog read API (FR-CAT, FR-SEARCH). DatabaseModule is
  * global, so DRIZZLE needs no import. */
 @Module({
-  imports: [SessionModule, CatalogCoreModule],
-  controllers: [CatalogController, SearchController],
+  imports: [SessionModule, CatalogCoreModule, MediaModule],
+  controllers: [CatalogController, SearchController, KeptDocumentsController],
   providers: [
     CatalogService,
     CatalogSearchService,
