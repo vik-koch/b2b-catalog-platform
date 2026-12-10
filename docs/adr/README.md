@@ -64,7 +64,7 @@ The index below is generated from each record's heading and status line
 | 0045 | [Derive availability from a stock piece count, and sort by it everywhere](0045-availability-as-a-derived-state-of-a-piece-count.md) | 2026-09-03 | accepted |
 | 0046 | [Work awaiting attention is a query, not a table](0046-work-awaiting-attention-is-a-query-not-a-table.md) | 2026-09-03 | accepted |
 | 0047 | [Pair products mutually, and check the cart rather than the add](0047-pair-products-mutually-and-check-the-cart.md) | 2026-09-04 | accepted |
-| 0048 | [Store product documents unmodified, beside the media store](0048-store-product-documents-unmodified.md) | 2026-09-05 | accepted |
+| 0048 | [Store product documents unmodified, beside the media store](0048-store-product-documents-unmodified.md) | 2026-09-05 | accepted, amended |
 | 0049 | [Documents expire; they are not superseded](0049-documents-expire-not-superseded.md) | 2026-09-05 | accepted |
 | 0050 | [Track an order's lifecycle and its payment as two facts](0050-order-lifecycle-and-payment-as-separate-facts.md) | 2026-09-06 | accepted |
 | 0051 | [An order is a thread of versions](0051-an-order-is-a-thread-of-versions.md) | 2026-09-08 | accepted |
@@ -91,5 +91,6 @@ The index below is generated from each record's heading and status line
 | 0072 | [Keep the web app's views apart from what loads and changes data](0072-keep-views-apart-from-what-loads-data.md) | 2026-10-28 | accepted |
 | 0073 | [Cut every layer by area and audience, with a core per area](0073-cut-the-code-by-area-and-audience.md) | 2026-10-29 | accepted, amended |
 | 0074 | [Anchor who changed a row on an identity in platform](0074-anchor-actor-references-on-a-platform-identity.md) | 2026-11-06 | accepted |
+| 0075 | [Serve a document kept for signed-in visitors through the API](0075-serve-a-kept-document-through-the-api.md) | 2026-12-10 | accepted |
 
 <!-- /generated:adr-index -->

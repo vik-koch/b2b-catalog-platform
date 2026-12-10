@@ -471,9 +471,9 @@ A document can carry a link to where it is held outside the shop, such as its en
 
 #### <a id="fr-doc-06"></a>FR-DOC-06 — Kept for signed-in visitors
 
-A document's file and its link can each be kept for signed-in visitors, so a shop can show what it holds without handing its paperwork to anyone who passes. A guest sees what is left. A document whose file is kept is still listed with its title, marked as opening after signing in, which is where the title then leads, and with its link where that is open. A document whose link is kept shows a guest only its file. A document with nothing left for a guest is not listed to one. Every signed-in account counts as signed in, staff included.
+A document's file and its link can each be kept for signed-in visitors, so a shop can show what it holds to its customers without handing its paperwork to anyone who passes. A guest sees only the open parts, and nothing says that anything was left out: a document whose file is kept shows a guest only its link, one whose link is kept only its file, and a document with no open part is not listed to a guest at all. Every signed-in account counts as signed in, staff included.
 
-A kept file is served only to a signed-in visitor, from an address that answers nobody else and that search engines are told not to index. Keeping a file retires the address it had, so a copy of the old link stops opening it; opening it to guests again gives it a public address. An admin sets both parts on the document's form, and for several documents at once from the admin list, which shows what each document keeps. Neither changes the document's dates, expiry state or product links.
+A kept file is served only to a signed-in visitor, from an address that answers nobody else and that search engines are told not to index. Keeping a file retires the address it had, so a copy of the old link stops opening it; opening it to guests again gives it a public address. An admin sets both parts on the document's form, and the admin list shows what each document keeps. Neither changes the document's dates, expiry state or product links.
 
 ---
 
