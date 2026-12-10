@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Client } from 'pg';
 
+import { PRODUCT_RICH_TEXT_TAGS } from '@b2b-catalog-platform/shared/admin/catalog';
 import {
   DEFAULT_LOW_STOCK_THRESHOLD_PIECES,
   parseAttributeNumber,
@@ -8,7 +9,7 @@ import {
   productAvailability,
   splitAttributeKey,
 } from '@b2b-catalog-platform/shared/core/catalog';
-import { sanitizeRichText } from '@b2b-catalog-platform/shared/node';
+import { sanitizeToTags } from '@b2b-catalog-platform/shared/node';
 
 import { ProductSeed, SeedBundle } from './bundle';
 import { CatalogPhotos, PictureMode } from './catalog-photos';
@@ -129,7 +130,8 @@ export async function seedCatalog(
         product.slug,
         product.name,
         categoryId,
-        sanitizeRichText(product.descriptionHtml),
+        // The editor's vocabulary: a seed stores nothing the editor could not write.
+        sanitizeToTags(product.descriptionHtml, PRODUCT_RICH_TEXT_TAGS),
         JSON.stringify(images),
         packaging.piecesPerPack ?? null,
         packaging.packsPerBox ?? null,
