@@ -40,10 +40,18 @@
   "search": {
     "alternateLayout": "de"
   },
-  "contact": {
-    "phone": "+49 40 1234567",
-    "email": "hallo@coffee-kontor.example"
-  },
+  "contact": [
+    {
+      "href": "tel:+49401234567",
+      "label": "+49 40 1234567",
+      "glyph": "phone"
+    },
+    {
+      "href": "mailto:hallo@coffee-kontor.example",
+      "label": "hallo@coffee-kontor.example",
+      "glyph": "mail"
+    }
+  ],
   "phoneInput": {
     "countryCode": "+49",
     "mask": "(###) ###-####"

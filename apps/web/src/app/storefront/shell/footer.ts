@@ -1,7 +1,6 @@
 import { Component, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-import { type ElsewhereLink } from '@b2b-catalog-platform/shared/core/site';
 import {
   fillText,
   shopTimeZone,
@@ -16,7 +15,8 @@ import { STOREFRONT_TEXT } from '../../platform/config/storefront-text';
 import { PAGE_LINK } from '../platform/nav-action';
 import { ConsentService } from '../site/cookie-consent/consent.service';
 import { STOREFRONT_SITE_TEXT } from '../site/site-text';
-import { mailHref, telHref } from './contact-info';
+import { markRatio, markUrl } from './asset-mark';
+import { opensApart } from './contact-mark';
 import { ScrollToTop } from './scroll-to-top';
 
 @Component({
@@ -62,27 +62,22 @@ import { ScrollToTop } from './scroll-to-top';
                     <span aria-hidden="true">&nbsp;· </span>
                     <span class="whitespace-nowrap">{{ number }}</span>
                   }
-                  @if (contact?.phone || contact?.email) {
+                  @if (contact.length) {
                     <span class="block">
-                      @if (contact.phone; as phone) {
+                      @for (link of contact; track link.href) {
+                        @if (!$first) {
+                          <span aria-hidden="true">&nbsp;· </span>
+                        }
                         <a
-                          [href]="telHref(phone)"
+                          [href]="link.href"
+                          [attr.target]="opensApart(link) ? '_blank' : null"
+                          [attr.rel]="
+                            opensApart(link) ? 'noopener noreferrer' : null
+                          "
                           class="whitespace-nowrap transition-colors
                                  hover:text-accent
                                  active:text-primary-press"
-                          >{{ phone }}</a
-                        >
-                      }
-                      @if (contact.phone && contact.email) {
-                        <span aria-hidden="true">&nbsp;· </span>
-                      }
-                      @if (contact.email; as email) {
-                        <a
-                          [href]="mailHref(email)"
-                          class="whitespace-nowrap transition-colors
-                                 hover:text-accent
-                                 active:text-primary-press"
-                          >{{ email }}</a
+                          >{{ link.label }}</a
                         >
                       }
                     </span>
@@ -160,8 +155,8 @@ import { ScrollToTop } from './scroll-to-top';
                     <span
                       aria-hidden="true"
                       class="elsewhere-mark block h-6"
-                      [style.aspect-ratio]="iconRatio(link)"
-                      [style.--elsewhere-icon]="iconUrl(link.icon)"
+                      [style.aspect-ratio]="markRatio(link)"
+                      [style.--mark-icon]="markUrl(link.icon)"
                     ></span>
                   </a>
                 }
@@ -191,19 +186,12 @@ export class Footer {
   protected readonly elsewhere = this.siteConfig.elsewhere ?? [];
   /** NFR-LEGAL-02: its own contact, or the header's. */
   protected readonly seller = this.config.seller;
-  protected readonly contact = this.seller?.contact ?? this.config.contact;
-  protected readonly telHref = telHref;
-  protected readonly mailHref = mailHref;
+  protected readonly contact =
+    this.seller?.contact ?? this.config.contact ?? [];
+  protected readonly opensApart = opensApart;
+  protected readonly markRatio = markRatio;
+  protected readonly markUrl = markUrl;
   protected readonly pageLink = PAGE_LINK;
-
-  /** A mask's CSS url, quoted so a space in the name stays one token. */
-  protected iconUrl(icon: string): string {
-    return `url("/${icon}")`;
-  }
-
-  protected iconRatio(link: ElsewhereLink): string {
-    return link.width && link.height ? `${link.width} / ${link.height}` : '1';
-  }
 
   /** The range ends this year, so nothing needs updating in January. */
   protected readonly copyright = this.buildCopyright();

@@ -8,9 +8,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { mailIcon } from '@b2b-catalog-platform/ui/icons/glyphs/mail';
 import { menuIcon } from '@b2b-catalog-platform/ui/icons/glyphs/menu';
-import { phoneIcon } from '@b2b-catalog-platform/ui/icons/glyphs/phone';
 import { searchIcon } from '@b2b-catalog-platform/ui/icons/glyphs/search';
 import { xIcon } from '@b2b-catalog-platform/ui/icons/glyphs/x';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
@@ -28,7 +26,7 @@ import { MobileSearch } from '../platform/mobile-search';
 import { navActionClasses, TAB_CURRENT } from '../platform/nav-action';
 import { AccountLink } from './account-link';
 import { CatalogLink } from './catalog-link';
-import { mailHref, telHref } from './contact-info';
+import { ContactMark, opensApart } from './contact-mark';
 import { withExitAnimation } from './leave-animation';
 
 /**
@@ -39,7 +37,7 @@ import { withExitAnimation } from './leave-animation';
  */
 @Component({
   selector: 'app-bottom-nav',
-  imports: [RouterLink, AccountLink, CartLink, CatalogLink, Icon],
+  imports: [RouterLink, AccountLink, CartLink, CatalogLink, ContactMark, Icon],
   host: { class: 'sm:hidden' },
   // The browser's grey flash would land on the press tint; inherited.
   styles: `
@@ -91,16 +89,16 @@ import { withExitAnimation } from './leave-animation';
               {{ orders.heading }}
             </a>
           }
-          @if (contact?.phone; as phone) {
-            <a [href]="telHref(phone)" [class]="menuRow" (click)="close()">
-              <ui-icon [glyph]="phoneIcon" class="size-4" />
-              {{ phone }}
-            </a>
-          }
-          @if (contact?.email; as email) {
-            <a [href]="mailHref(email)" [class]="menuRow" (click)="close()">
-              <ui-icon [glyph]="mailIcon" class="size-4" />
-              {{ email }}
+          @for (link of contact; track link.href) {
+            <a
+              [href]="link.href"
+              [attr.target]="opensApart(link) ? '_blank' : null"
+              [attr.rel]="opensApart(link) ? 'noopener noreferrer' : null"
+              [class]="menuRow"
+              (click)="close()"
+            >
+              <app-contact-mark [link]="link" />
+              {{ link.label }}
             </a>
           }
         </nav>
@@ -161,9 +159,7 @@ import { withExitAnimation } from './leave-animation';
   `,
 })
 export class BottomNav {
-  protected readonly mailIcon = mailIcon;
   protected readonly menuIcon = menuIcon;
-  protected readonly phoneIcon = phoneIcon;
   protected readonly searchIcon = searchIcon;
   protected readonly xIcon = xIcon;
   private readonly config = inject(DEPLOYMENT_CONFIG);
@@ -193,7 +189,8 @@ export class BottomNav {
   protected readonly orders = inject(STOREFRONT_ORDERING_TEXT).orders;
   protected readonly search = inject(STOREFRONT_CATALOG_TEXT).search;
   protected readonly a11y = this.text.a11y;
-  protected readonly contact = this.config.contact;
+  protected readonly contact = this.config.contact ?? [];
+  protected readonly opensApart = opensApart;
   protected readonly tab = navActionClasses('tab');
   protected readonly moreClasses = computed(() =>
     this.tabButton(this.menuOpen()),
@@ -251,7 +248,4 @@ export class BottomNav {
   protected close(): void {
     this.menuOpen.set(false);
   }
-
-  protected readonly telHref = telHref;
-  protected readonly mailHref = mailHref;
 }

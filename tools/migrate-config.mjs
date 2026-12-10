@@ -13,7 +13,11 @@
  * that did not exist before; `copy` takes a value without moving it, where the
  * old key stays as it is. `template` writes the value found into a new form,
  * where `{value}` stands for it, as when a setting's meaning widens; `new` then
- * covers the deployment that had none. `moves` carries a whole block, with whatever is left
+ * covers the deployment that had none. `entries` turns a block into a list:
+ * each of its fields the deployment set becomes one entry, in the rule's
+ * order, written from that field's template, where `{value}` stands for the
+ * field and `{dial}` for its digits and plus sign alone, as a `tel:` link wants.
+ * `moves` carries a whole block, with whatever is left
  * once those keys have gone, to a new place, another file too, or a single
  * value or list.
  * `files` names the files the deployment had at the release the map starts
@@ -143,6 +147,29 @@ const merge = (files, key, block) => {
   }
 };
 
+/** A block's fields as list entries, by `entries` rule's templates. */
+function entriesOf(templates, block) {
+  const fill = (template, value) => {
+    if (typeof template !== 'string') return template;
+    // split/join, not replace: a `$` in the old value is not a pattern.
+    return template
+      .split('{value}')
+      .join(value)
+      .split('{dial}')
+      .join(value.replace(/[^\d+]/g, ''));
+  };
+  return Object.entries(templates)
+    .filter(([field]) => block[field] !== undefined)
+    .map(([field, template]) =>
+      Object.fromEntries(
+        Object.entries(template).map(([key, part]) => [
+          key,
+          fill(part, block[field]),
+        ]),
+      ),
+    );
+}
+
 /** The deployment's files in the release's structure, and what to tell its
  * operator about them. */
 function migrate(original) {
@@ -163,6 +190,10 @@ function migrate(original) {
       .filter(({ value }) => value !== undefined);
     if (found.length > 0) {
       values[target] = found[0].value;
+      if (rule.entries !== undefined) {
+        values[target] = entriesOf(rule.entries, found[0].value);
+        report.rewritten.push({ target, ...found[0], to: values[target] });
+      }
       if (rule.template !== undefined) {
         // split/join, not replace: a `$` in the old value is not a pattern.
         values[target] = rule.template.split('{value}').join(found[0].value);

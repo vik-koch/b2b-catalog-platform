@@ -21,6 +21,38 @@
     },
     "api.json:catalog.featuredPlaces": {
       "new": 5
+    },
+    "deployment.json:contact": {
+      "from": ["deployment.json:contact"],
+      "optional": true,
+      "entries": {
+        "phone": {
+          "href": "tel:{dial}",
+          "label": "{value}",
+          "glyph": "phone"
+        },
+        "email": {
+          "href": "mailto:{value}",
+          "label": "{value}",
+          "glyph": "mail"
+        }
+      }
+    },
+    "deployment.json:seller.contact": {
+      "from": ["deployment.json:seller.contact"],
+      "optional": true,
+      "entries": {
+        "phone": {
+          "href": "tel:{dial}",
+          "label": "{value}",
+          "glyph": "phone"
+        },
+        "email": {
+          "href": "mailto:{value}",
+          "label": "{value}",
+          "glyph": "mail"
+        }
+      }
     }
   },
   "drop": [],

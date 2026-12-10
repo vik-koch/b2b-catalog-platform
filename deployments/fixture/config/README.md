@@ -191,6 +191,35 @@ and need not fit anywhere, so word it to be heard. A tooltip is not one of
 these — it shows on hover — so its key has no suffix. CI
 (`tools/check-aria-text.mjs`) fails if an `…Aria` text is ever put on screen.
 
+### Ways to reach the shop
+
+`contact` in `deployment.json` lists the ways to reach the shop that the
+header shows, in the phone's menu too. Each entry is an address, the words
+shown with it and a mark:
+
+```json
+"contact": [
+  { "href": "tel:+49401234567", "label": "+49 40 1234567", "glyph": "phone" },
+  { "href": "mailto:hallo@coffee-kontor.example", "label": "hallo@coffee-kontor.example", "glyph": "mail" },
+  { "href": "https://chat.example/coffee-kontor", "label": "Chat", "icon": "chat.svg" }
+]
+```
+
+- `href` starts a call (`tel:` and the number's digits, a leading `+` allowed),
+  a mail (`mailto:`) or opens a page (`https://`, in a new tab). Nothing else is
+  accepted.
+- `label` is the text shown, written as the shop writes it: spaces in a number
+  are fine here, as the `href` carries the digits.
+- The mark is either a `glyph` the platform offers — `phone`, `mail`,
+  `message-circle`, `send` or `link` — or an `icon`, a file in `assets/` drawn
+  as a mask in the text's colour, like the [links elsewhere](#assets-logo-favicon-fonts).
+  A non-square icon states its `width` and `height`. Either way the mark is as
+  tall as the text, so an added service cannot change the header's height.
+
+The header keeps the entries on one line and drops the last ones where it
+runs out of room, so put the one that matters most first. Leave `contact` out,
+or write `[]`, for a header without any.
+
 ### The seller line
 
 A jurisdiction that wants the seller identifiable on every page, not only on
@@ -205,16 +234,18 @@ the imprint, gets a line in the footer from `seller` in `deployment.json`:
 
 Each `registration` entry is written whole, label included, because which
 numbers a seller quotes and what they are called is the jurisdiction's. The line
-continues with the phone and email from `contact`, the same ones the header
-shows. Where the footer should show something else — an email the header leaves
-out, say — give the line a `contact` of its own; it then replaces the header's
-entirely, so `"contact": {}` shows neither:
+continues with the labels from `contact`, the same ones the header shows,
+without their marks. Where the footer should show something else — an email
+the header leaves out, say — give the line a `contact` of its own, in the same
+shape; it then replaces the header's entirely, so `"contact": []` shows none:
 
 ```json
 "seller": {
   "name": "Coffee Kontor GmbH",
   "registration": ["HRB 000000 Hamburg"],
-  "contact": { "email": "hallo@coffee-kontor.example" }
+  "contact": [
+    { "href": "mailto:hallo@coffee-kontor.example", "label": "hallo@coffee-kontor.example", "glyph": "mail" }
+  ]
 }
 ```
 
@@ -487,7 +518,7 @@ config/
     logo.svg
     favicon.svg
     favicon.png
-    marktplatz.svg     # optional: one per "elsewhere" entry
+    marktplatz.svg     # optional: one per "elsewhere" or "contact" icon
     fonts/             # optional: @font-face css + woff2 files
 ```
 

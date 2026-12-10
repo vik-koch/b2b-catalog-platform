@@ -56,10 +56,18 @@
     "sortControlsEnabled": true
   },
   "search": {},
-  "contact": {
-    "phone": "+353 53 923 4000",
-    "email": "demo@vikkoch.com"
-  },
+  "contact": [
+    {
+      "href": "tel:+353539234000",
+      "label": "+353 53 923 4000",
+      "glyph": "phone"
+    },
+    {
+      "href": "mailto:demo@vikkoch.com",
+      "label": "demo@vikkoch.com",
+      "glyph": "mail"
+    }
+  ],
   "notice": {
     "text": "Slaney Labware is a demonstration shop.",
     "link": {

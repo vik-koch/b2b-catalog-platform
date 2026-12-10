@@ -41,7 +41,7 @@ export default [
     // Plain classes styles.css defines outside Tailwind.
     '^text-stable$',
     '^logo-mark$',
-    '^elsewhere-mark$',
+    '^(elsewhere|contact)-mark$',
     '^listing-held$',
     '^cart-(count|total)$',
   ]),

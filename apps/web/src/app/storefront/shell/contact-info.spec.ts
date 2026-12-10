@@ -23,27 +23,67 @@ function hrefs(el: HTMLElement): (string | null)[] {
   );
 }
 
+const phone = {
+  href: 'tel:+49401234567',
+  label: '+49 40 1234567',
+  glyph: 'phone',
+} as const;
+const mail = {
+  href: 'mailto:a@b.example',
+  label: 'a@b.example',
+  glyph: 'mail',
+} as const;
+const chat = {
+  href: 'https://chat.example/shop',
+  label: 'Chat',
+  icon: 'chat.svg',
+  width: 20,
+  height: 16,
+} as const;
+
 describe('ContactInfo', () => {
-  it('renders phone and email as tel:/mailto: links when both are set', async () => {
-    const el = await render({ phone: '+49 40 1234567', email: 'a@b.example' });
+  it('draws every way to reach the shop in the order configured', async () => {
+    const el = await render([chat, phone, mail]);
 
-    expect(hrefs(el)).toContain('tel:+49401234567'); // dial chars only
-    expect(hrefs(el)).toContain('mailto:a@b.example');
-    expect(el.textContent).toContain('+49 40 1234567'); // display keeps spacing
+    expect(hrefs(el)).toEqual([
+      'https://chat.example/shop',
+      'tel:+49401234567',
+      'mailto:a@b.example',
+    ]);
+    // The label is the shown text, spacing and all.
+    expect(el.textContent).toContain('+49 40 1234567');
   });
 
-  it('shows only the phone when email is not configured', async () => {
-    const el = await render({ phone: '+49 40 1234567' });
-    expect(hrefs(el)).toEqual(['tel:+49401234567']);
+  it('marks an entry with its glyph, or paints its picture as a mask', async () => {
+    const el = await render([phone, chat]);
+    const [call, page] = Array.from(el.querySelectorAll('a'));
+
+    expect(call.querySelector('ui-icon')).not.toBeNull();
+    expect(call.querySelector('.contact-mark')).toBeNull();
+    const mask = page.querySelector<HTMLElement>('.contact-mark');
+    expect(page.querySelector('ui-icon')).toBeNull();
+    expect(mask?.style.getPropertyValue('--mark-icon')).toBe(
+      'url("/chat.svg")',
+    );
+    // Reserved before the file arrives, so the pill does not move.
+    expect(mask?.style.aspectRatio).toBe('20 / 16');
   });
 
-  it('shows only the email when phone is not configured', async () => {
-    const el = await render({ email: 'a@b.example' });
-    expect(hrefs(el)).toEqual(['mailto:a@b.example']);
+  // A call or a mail hands over to another app; a page would replace the shop.
+  it('opens only a page beside the shop', async () => {
+    const el = await render([phone, chat]);
+    const [call, page] = Array.from(el.querySelectorAll('a'));
+
+    expect(call.getAttribute('target')).toBeNull();
+    expect(page.getAttribute('target')).toBe('_blank');
+    expect(page.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
   it('renders nothing when no contact is configured', async () => {
-    const el = await render(undefined);
-    expect(hrefs(el)).toEqual([]);
+    expect(hrefs(await render(undefined))).toEqual([]);
+  });
+
+  it('renders nothing for an empty list', async () => {
+    expect(hrefs(await render([]))).toEqual([]);
   });
 });
