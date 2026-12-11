@@ -29,6 +29,7 @@ import {
   StatusBadge,
   StatusTone,
 } from '@b2b-catalog-platform/ui/content/status-badge';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { DataGrid } from '@b2b-catalog-platform/ui/grid/data-grid';
 import { GridCardTemplate } from '@b2b-catalog-platform/ui/grid/grid-card-template';
@@ -50,7 +51,6 @@ import { AlternateLayout } from '../../../platform/alternate-layout';
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { DEPLOYMENT_CONFIG } from '../../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import {
   documentFileLabel,
   documentFileSize,

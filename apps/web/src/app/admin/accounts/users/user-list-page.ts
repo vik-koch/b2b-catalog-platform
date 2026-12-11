@@ -24,6 +24,7 @@ import {
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { StatusBadge } from '@b2b-catalog-platform/ui/content/status-badge';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { DataGrid } from '@b2b-catalog-platform/ui/grid/data-grid';
 import { GridCardTemplate } from '@b2b-catalog-platform/ui/grid/grid-card-template';
@@ -43,7 +44,6 @@ import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { DEPLOYMENT_CONFIG } from '../../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { formatPhone } from '../../../platform/contact-fields';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
 import { usePageSeo } from '../../../platform/page-seo';
 import { stableValue } from '../../../platform/stable-value';

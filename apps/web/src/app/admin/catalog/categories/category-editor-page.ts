@@ -18,6 +18,7 @@ import {
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import {
   FIELD_ATTEMPT,
@@ -30,7 +31,6 @@ import { Input } from '@b2b-catalog-platform/ui/inputs/input';
 
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { injectEditorReturn } from '../../../platform/edit-mode/editor-return';
 import { filled } from '../../../platform/field-rules';
 import { usePageSeo } from '../../../platform/page-seo';

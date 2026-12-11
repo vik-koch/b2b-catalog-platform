@@ -11,13 +11,13 @@ import { EmptyState } from '@b2b-catalog-platform/ui/content/empty-state';
 import { PageIntro } from '@b2b-catalog-platform/ui/content/page-intro';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { shoppingBasketIcon } from '@b2b-catalog-platform/ui/icons/glyphs/shopping-basket';
 import { xIcon } from '@b2b-catalog-platform/ui/icons/glyphs/x';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { Pagination } from '@b2b-catalog-platform/ui/lists/pagination';
 
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { pageNumber } from '../../../platform/page-number';
 import { usePageSeo } from '../../../platform/page-seo';
 import { stableValue } from '../../../platform/stable-value';

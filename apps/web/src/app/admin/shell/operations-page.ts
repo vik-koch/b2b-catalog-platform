@@ -22,6 +22,7 @@ import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { StatusBadge } from '@b2b-catalog-platform/ui/content/status-badge';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { DisclosureFrame } from '@b2b-catalog-platform/ui/disclosure/disclosure-frame';
 import { DisclosureToggle } from '@b2b-catalog-platform/ui/disclosure/disclosure-toggle';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
@@ -31,7 +32,6 @@ import { ConfirmService } from '@b2b-catalog-platform/ui/overlay/confirm.service
 import { ADMIN_TEXT } from '../../platform/config/admin-text';
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../platform/config/shared-text';
-import { delayedLoading } from '../../platform/delayed-loading';
 import { usePageSeo } from '../../platform/page-seo';
 import { ADMIN_EXCHANGE_TEXT } from '../exchange/exchange-text';
 import { OwnershipSwitchService } from '../exchange/ownership-switch.service';

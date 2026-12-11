@@ -25,6 +25,7 @@ import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { WarningNote } from '@b2b-catalog-platform/ui/content/warning-note';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FORM_FIELDS } from '@b2b-catalog-platform/ui/fields/form-fields';
 import { Hint } from '@b2b-catalog-platform/ui/fields/hint';
@@ -42,7 +43,6 @@ import { ConfirmService } from '@b2b-catalog-platform/ui/overlay/confirm.service
 
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { filled } from '../../../platform/field-rules';
 import { usePageSeo } from '../../../platform/page-seo';
 import { useRowAnchor } from '../../platform/row-anchor';

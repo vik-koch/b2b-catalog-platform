@@ -18,6 +18,7 @@ import { Notice } from '@b2b-catalog-platform/ui/content/notice';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { StatusBadge } from '@b2b-catalog-platform/ui/content/status-badge';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FORM_FIELDS } from '@b2b-catalog-platform/ui/fields/form-fields';
 import { submitAttempt } from '@b2b-catalog-platform/ui/fields/submit-attempt';
@@ -35,7 +36,6 @@ import { ConfirmService } from '@b2b-catalog-platform/ui/overlay/confirm.service
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { DEPLOYMENT_CONFIG } from '../../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { filled } from '../../../platform/field-rules';
 import { usePageSeo } from '../../../platform/page-seo';
 import { adminMomentFormat } from '../../platform/dates/admin-date';

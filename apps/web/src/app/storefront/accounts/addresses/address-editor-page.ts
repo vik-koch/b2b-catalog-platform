@@ -13,6 +13,7 @@ import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { PageIntro } from '@b2b-catalog-platform/ui/content/page-intro';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FORM_FIELDS } from '@b2b-catalog-platform/ui/fields/form-fields';
 
@@ -24,7 +25,6 @@ import {
   SaveAddressResult,
 } from '../../../core/accounts/addresses/addresses.service';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { usePageSeo } from '../../../platform/page-seo';
 import { STOREFRONT_ACCOUNTS_TEXT } from '../accounts-text';
 

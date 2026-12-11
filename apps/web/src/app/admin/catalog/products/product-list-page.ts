@@ -30,6 +30,7 @@ import {
   StatusBadge,
   StatusTone,
 } from '@b2b-catalog-platform/ui/content/status-badge';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { DataGrid } from '@b2b-catalog-platform/ui/grid/data-grid';
 import { GridCardTemplate } from '@b2b-catalog-platform/ui/grid/grid-card-template';
 import {
@@ -57,7 +58,6 @@ import { PricePipe } from '../../../core/catalog/pricing/price.pipe';
 import { AVAILABILITY_TONES } from '../../../core/catalog/ui/product-availability-badge';
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
 import { pageNumber } from '../../../platform/page-number';
 import { usePageSeo } from '../../../platform/page-seo';

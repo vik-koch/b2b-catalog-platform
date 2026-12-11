@@ -7,9 +7,10 @@ import {
   signal,
 } from '@angular/core';
 
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+
 import { adminText } from '../config/admin-text';
 import { AdminText } from '../config/admin-text.type';
-import { delayedLoading } from '../delayed-loading';
 import { EditModeService } from './edit-mode.service';
 
 interface EditAwareContent<T> {

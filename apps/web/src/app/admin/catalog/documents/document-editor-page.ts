@@ -10,7 +10,6 @@ import {
 } from '@b2b-catalog-platform/shared/admin/catalog';
 import {
   ACCEPTED_DOCUMENT_MIME_TYPES,
-  fillText,
   keptDocumentUrl,
 } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
@@ -19,6 +18,7 @@ import { Checkbox } from '@b2b-catalog-platform/ui/choices/checkbox';
 import { TickLabel } from '@b2b-catalog-platform/ui/choices/tick-label';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import {
   FIELD_ATTEMPT,
@@ -29,21 +29,15 @@ import { FORM_FIELDS } from '@b2b-catalog-platform/ui/fields/form-fields';
 import { Hint } from '@b2b-catalog-platform/ui/fields/hint';
 import { submitAttempt } from '@b2b-catalog-platform/ui/fields/submit-attempt';
 import { externalLinkIcon } from '@b2b-catalog-platform/ui/icons/glyphs/external-link';
-import { fileTextIcon } from '@b2b-catalog-platform/ui/icons/glyphs/file-text';
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
 import { uploadIcon } from '@b2b-catalog-platform/ui/icons/glyphs/upload';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { DateInput } from '@b2b-catalog-platform/ui/inputs/date-input';
-import { DropZone } from '@b2b-catalog-platform/ui/inputs/drop-zone';
-import {
-  FileTarget,
-  pasteKeys,
-} from '@b2b-catalog-platform/ui/inputs/file-target';
+import { FileSlot } from '@b2b-catalog-platform/ui/inputs/file-slot';
 import { Input } from '@b2b-catalog-platform/ui/inputs/input';
 
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { documentFileCaption } from '../../../platform/document-file';
 import { injectEditorReturn } from '../../../platform/edit-mode/editor-return';
 import { filled } from '../../../platform/field-rules';
@@ -82,13 +76,12 @@ interface DocumentDraft {
     DateInput,
     DocumentProductsPicker,
     FieldLabel,
-    FileTarget,
+    FileSlot,
     Input,
     Skeleton,
     PageTitle,
     ErrorText,
     Hint,
-    DropZone,
     Checkbox,
     TickLabel,
   ],
@@ -128,90 +121,54 @@ interface DocumentDraft {
         </ui-field>
 
         <div class="block">
-          <span uiFieldLabel>{{ text.file }}</span>
+          <span uiFieldLabel [id]="fileLabelId">{{ text.file }}</span>
 
-          <input
-            #fileInput
-            type="file"
-            class="hidden"
+          <ui-file-slot
+            #slot
+            replaceable
             [accept]="accept"
-            (change)="onFile($event)"
-          />
-
-          @if (file(); as stored) {
-            <div
-              class="flex flex-wrap items-center gap-3 rounded-md border
-                     border-edge p-3"
-            >
-              <span class="flex min-w-0 flex-1 basis-48 items-center gap-3">
-                <ui-icon
-                  [glyph]="fileTextIcon"
-                  class="size-5 shrink-0 text-ink-subtle"
-                />
-                <span class="min-w-0">
-                  <span class="block truncate text-sm">{{ stored.name }}</span>
-                  <span class="block text-xs text-ink-subtle">{{
-                    meta(stored)
-                  }}</span>
-                </span>
-              </span>
-              <span class="ml-auto flex shrink-0 items-center gap-2">
-                <a
-                  uiIconButton
-                  [href]="opens(stored)"
-                  target="_blank"
-                  rel="noopener"
-                  [attr.aria-label]="text.open"
-                  [title]="text.open"
-                >
-                  <ui-icon [glyph]="externalLinkIcon" />
-                </a>
-                <button
-                  uiButton
-                  variant="secondary"
-                  type="button"
-                  class="shrink-0 gap-2"
-                  [uiFileTarget]="accept"
-                  [disabled]="uploading()"
-                  (click)="fileInput.click()"
-                  (filesReceived)="upload($event[0])"
-                >
-                  <ui-icon [glyph]="uploadIcon" class="size-4" />
-                  {{ uploading() ? adminText.upload.progress : text.replace }}
-                </button>
-                <!-- The bytes go when the sweep finds nothing pointing at
-                     them. -->
-                <button
-                  uiIconButton
-                  type="button"
-                  [attr.aria-label]="text.removeFile"
-                  [title]="text.removeFile"
-                  (click)="file.set(null)"
-                >
-                  <ui-icon [glyph]="trash2Icon" />
-                </button>
-              </span>
-            </div>
-          } @else {
+            [fileName]="file()?.name ?? null"
+            [caption]="caption()"
+            [chooseLabel]="adminText.upload.choose"
+            [busyLabel]="adminText.upload.progress"
+            [busy]="uploading()"
+            [labelledBy]="fileLabelId"
+            (picked)="upload($event)"
+          >
+            @if (file(); as stored) {
+              <a
+                uiIconButton
+                [href]="opens(stored)"
+                target="_blank"
+                rel="noopener"
+                [attr.aria-label]="text.open"
+                [title]="text.open"
+              >
+                <ui-icon [glyph]="externalLinkIcon" />
+              </a>
+            }
             <button
+              uiIconButton
               type="button"
-              class="w-full p-4"
-              [uiFileTarget]="accept"
-              uiDropZone
               [disabled]="uploading()"
-              (click)="fileInput.click()"
-              (filesReceived)="upload($event[0])"
+              [attr.aria-label]="adminText.upload.replace"
+              [title]="adminText.upload.replace"
+              (click)="slot.open()"
             >
-              <ui-icon [glyph]="uploadIcon" class="size-6 mb-2" />
-              <span class="font-medium">{{
-                uploading() ? adminText.upload.progress : text.dropHint
-              }}</span>
-              <span class="text-sm">{{ text.choose }}</span>
-              <span class="hidden text-xs pointer-fine:block">{{
-                pasteHint
-              }}</span>
+              <ui-icon [glyph]="uploadIcon" />
             </button>
-          }
+            <!-- The bytes go when the sweep finds nothing pointing at them. -->
+            <button
+              uiIconButton
+              type="button"
+              [disabled]="uploading()"
+              [attr.aria-label]="text.removeFile"
+              [title]="text.removeFile"
+              (click)="file.set(null)"
+            >
+              <ui-icon [glyph]="trash2Icon" />
+            </button>
+          </ui-file-slot>
           <span uiHint class="mt-1">{{ text.fileHint }}</span>
           @if (file()) {
             <label uiTickLabel class="mt-3">
@@ -334,7 +291,6 @@ interface DocumentDraft {
 })
 export class DocumentEditorPage implements UnsavedChangesAware, FieldAttempt {
   protected readonly externalLinkIcon = externalLinkIcon;
-  protected readonly fileTextIcon = fileTextIcon;
   protected readonly trash2Icon = trash2Icon;
   protected readonly uploadIcon = uploadIcon;
   private readonly service = inject(DocumentsService);
@@ -344,6 +300,7 @@ export class DocumentEditorPage implements UnsavedChangesAware, FieldAttempt {
   protected readonly adminText = inject(ADMIN_TEXT);
   protected readonly actionText = inject(SHARED_TEXT).actions;
   protected readonly accept = ACCEPTED_DOCUMENT_MIME_TYPES.join(',');
+  protected readonly fileLabelId = 'document-file-label';
 
   private readonly idParam = this.route.snapshot.paramMap.get('id');
   protected readonly isNew = this.idParam === null;
@@ -412,9 +369,10 @@ export class DocumentEditorPage implements UnsavedChangesAware, FieldAttempt {
     return this.unsaved.any();
   }
 
-  protected meta(stored: StoredDocumentFile): string {
-    return documentFileCaption(stored, this.sizes);
-  }
+  protected readonly caption = computed(() => {
+    const stored = this.file();
+    return stored ? documentFileCaption(stored, this.sizes) : '';
+  });
 
   protected opens(stored: StoredDocumentFile): string {
     return stored.url === this.savedKeptUrl()
@@ -459,18 +417,6 @@ export class DocumentEditorPage implements UnsavedChangesAware, FieldAttempt {
       linkKept: this.linkKept() && draft.link.trim() !== '',
       products: this.products().map((p) => p.slug),
     });
-  }
-
-  protected readonly pasteHint = fillText(this.adminText.upload.pasteHint, {
-    keys: pasteKeys(),
-  });
-
-  protected async onFile(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const chosen = input.files?.[0];
-    input.value = ''; // allow re-selecting the same file
-    if (!chosen) return;
-    await this.upload(chosen);
   }
 
   /** On choice, not on save: a failed upload says so while the admin is still

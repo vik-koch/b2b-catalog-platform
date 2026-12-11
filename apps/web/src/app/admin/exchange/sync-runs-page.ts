@@ -17,6 +17,7 @@ import {
   StatusBadge,
   StatusTone,
 } from '@b2b-catalog-platform/ui/content/status-badge';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { DataGrid } from '@b2b-catalog-platform/ui/grid/data-grid';
 import { GridCardTemplate } from '@b2b-catalog-platform/ui/grid/grid-card-template';
 import { GridColumn } from '@b2b-catalog-platform/ui/grid/grid-column';
@@ -29,7 +30,6 @@ import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { RecordRow } from '@b2b-catalog-platform/ui/lists/record-row';
 
 import { AuthService } from '../../platform/auth/auth.service';
-import { delayedLoading } from '../../platform/delayed-loading';
 import { pageNumber } from '../../platform/page-number';
 import { usePageSeo } from '../../platform/page-seo';
 import { stableValue } from '../../platform/stable-value';

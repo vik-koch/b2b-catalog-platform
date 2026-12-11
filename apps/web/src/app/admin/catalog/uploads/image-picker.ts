@@ -1,19 +1,14 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 
 import { CatalogImage } from '@b2b-catalog-platform/shared/core/catalog';
-import {
-  ACCEPTED_IMAGE_MIME_TYPES,
-  fillText,
-} from '@b2b-catalog-platform/shared/platform';
+import { ACCEPTED_IMAGE_MIME_TYPES } from '@b2b-catalog-platform/shared/platform';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { imagePlusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/image-plus';
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { DropZone } from '@b2b-catalog-platform/ui/inputs/drop-zone';
-import {
-  FileTarget,
-  pasteKeys,
-} from '@b2b-catalog-platform/ui/inputs/file-target';
+import { FileTarget } from '@b2b-catalog-platform/ui/inputs/file-target';
 
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
@@ -67,13 +62,9 @@ import { CatalogUploadsService } from './catalog-uploads.service';
       >
         <ui-icon [glyph]="imagePlusIcon" class="size-6" />
         <span class="text-xs">{{
-          uploading() ? adminText.upload.progress : label()
+          showUploading() ? adminText.upload.progress : label()
         }}</span>
       </button>
-      <!-- A pointer's hint: a phone has no shortcut, and drops nothing. -->
-      <p class="mt-2 hidden text-xs text-ink-subtle pointer-fine:block">
-        {{ tileHint }}
-      </p>
     }
 
     @if (error()) {
@@ -88,9 +79,6 @@ export class ImagePicker {
   protected readonly adminText = inject(ADMIN_TEXT);
   protected readonly actionText = inject(SHARED_TEXT).actions;
   protected readonly accept = ACCEPTED_IMAGE_MIME_TYPES.join(',');
-  protected readonly tileHint = fillText(this.adminText.upload.tileHint, {
-    keys: pasteKeys(),
-  });
 
   readonly value = input.required<CatalogImage | null>();
   /** Caption on the empty tile, e.g. "Image". */
@@ -102,6 +90,8 @@ export class ImagePicker {
   readonly valueChange = output<CatalogImage | null>();
 
   protected readonly uploading = signal(false);
+  /** The tile stops taking files at once; its words wait out a quick upload. */
+  protected readonly showUploading = delayedLoading(this.uploading);
   protected readonly error = signal<string | null>(null);
 
   protected async onFile(event: Event): Promise<void> {

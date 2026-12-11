@@ -26,13 +26,13 @@ import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import { Checkbox } from '@b2b-catalog-platform/ui/choices/checkbox';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { RecordRow } from '@b2b-catalog-platform/ui/lists/record-row';
 import { ConfirmService } from '@b2b-catalog-platform/ui/overlay/confirm.service';
 
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { injectEditorReturn } from '../../../platform/edit-mode/editor-return';
 import { usePageSeo } from '../../../platform/page-seo';
 import { CancelButton } from '../../platform/ui/cancel-button';

@@ -36,6 +36,7 @@ import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { SummaryLayout } from '@b2b-catalog-platform/ui/content/summary-layout';
 import { WarningNote } from '@b2b-catalog-platform/ui/content/warning-note';
 import { debounced } from '@b2b-catalog-platform/ui/core/debounced';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { DisclosureFrame } from '@b2b-catalog-platform/ui/disclosure/disclosure-frame';
 import { DisclosureToggle } from '@b2b-catalog-platform/ui/disclosure/disclosure-toggle';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
@@ -70,7 +71,6 @@ import { ADMIN_TEXT } from '../../platform/config/admin-text';
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../platform/config/shared-text';
 import { canonicalPhone, typedPhone } from '../../platform/contact-fields';
-import { delayedLoading } from '../../platform/delayed-loading';
 import {
   completeMask,
   emailAddress,

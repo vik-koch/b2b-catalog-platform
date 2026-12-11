@@ -25,12 +25,12 @@ import {
   StatusBadge,
   StatusTone,
 } from '@b2b-catalog-platform/ui/content/status-badge';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ConfirmService } from '@b2b-catalog-platform/ui/overlay/confirm.service';
 
 import { AuthService } from '../../platform/auth/auth.service';
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../platform/config/shared-text';
-import { delayedLoading } from '../../platform/delayed-loading';
 import { usePageSeo } from '../../platform/page-seo';
 import { adminDayFormat } from '../platform/dates/admin-date';
 import { OwnershipService } from '../platform/ownership/ownership.service';

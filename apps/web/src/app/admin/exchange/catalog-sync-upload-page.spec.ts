@@ -176,10 +176,10 @@ describe('CatalogSyncUploadPage', () => {
     expect(el.textContent).toContain(text.summaryTitle);
   });
 
-  it('names the chosen file in the drop zone', async () => {
+  it('names the chosen file in its slot', async () => {
     const { fixture, el } = await render(preview(plan()));
 
-    expect(el.textContent).toContain(text.dropHint);
+    expect(el.textContent).toContain(defaultAdminText.upload.choose);
 
     const input = el.querySelector('input[type=file]') as HTMLInputElement;
     const file = new File(['sourceId\n'], 'export-2026-07.csv', {
@@ -190,7 +190,9 @@ describe('CatalogSyncUploadPage', () => {
     fixture.detectChanges();
 
     expect(el.textContent).toContain('export-2026-07.csv');
-    expect(el.textContent).toContain(text.changeFile);
+    expect(
+      el.querySelector(`[aria-label="${defaultAdminText.upload.replace}"]`),
+    ).not.toBeNull();
   });
 
   it('sends the price-update intent when that preset is chosen', async () => {

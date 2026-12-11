@@ -24,6 +24,7 @@ import {
 import { PageIntro } from '@b2b-catalog-platform/ui/content/page-intro';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FORM_FIELDS } from '@b2b-catalog-platform/ui/fields/form-fields';
 import { Input } from '@b2b-catalog-platform/ui/inputs/input';
@@ -38,7 +39,6 @@ import {
   formatPhone,
   typedPhone,
 } from '../../../platform/contact-fields';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { completeMask, emailAddress } from '../../../platform/field-rules';
 import { usePageSeo } from '../../../platform/page-seo';
 import { adminDayFormat } from '../../platform/dates/admin-date';

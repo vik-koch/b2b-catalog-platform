@@ -691,11 +691,6 @@ export const adminCatalogTextShape = {
            * thing in every engine, so the app draws its own. */
           datePlaceholder: z.string(),
           file: z.string(),
-          /** The empty drop target, and the control on a row that already has
-           * a file. */
-          dropHint: z.string(),
-          choose: z.string(),
-          replace: z.string(),
           open: z.string(),
           removeFile: z.string(),
           fileHint: z.string(),

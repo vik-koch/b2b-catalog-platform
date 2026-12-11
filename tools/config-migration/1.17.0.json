@@ -108,17 +108,11 @@
     "texts/admin.json:accounts.users.detail.companyDocument.label": {
       "new": "Company document"
     },
-    "texts/admin.json:accounts.users.detail.companyDocument.attach": {
-      "new": "Attach a file"
-    },
     "texts/admin.json:accounts.users.detail.companyDocument.hint": {
       "new": "The customer cannot change it. Attach a newer one they send you. PDF, JPEG or PNG, up to {size} MB."
     },
     "texts/admin.json:accounts.users.detail.companyDocument.open": {
       "new": "Open the file"
-    },
-    "texts/admin.json:accounts.users.detail.companyDocument.replace": {
-      "new": "Replace the file"
     },
     "texts/admin.json:accounts.users.detail.companyDocument.remove": {
       "new": "Remove the file"
@@ -152,8 +146,23 @@
     },
     "texts/admin.json:ordering.orders.detail.documents.companyDocument": {
       "new": "Company document"
+    },
+    "texts/admin.json:upload.choose": {
+      "new": "Choose a file"
+    },
+    "texts/admin.json:upload.replace": {
+      "new": "Replace the file"
     }
   },
-  "drop": [],
+  "drop": [
+    "texts/admin.json:upload.pasteHint",
+    "texts/admin.json:upload.tileHint",
+    "texts/admin.json:catalog.documents.editor.dropHint",
+    "texts/admin.json:catalog.documents.editor.choose",
+    "texts/admin.json:catalog.documents.editor.replace",
+    "texts/admin.json:exchange.sync.dropHint",
+    "texts/admin.json:exchange.sync.browse",
+    "texts/admin.json:exchange.sync.changeFile"
+  ],
   "moves": {}
 }

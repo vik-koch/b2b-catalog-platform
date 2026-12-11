@@ -74,9 +74,6 @@ export const adminExchangeTextShape = {
         .strict(),
       file: z.string(),
       fileHint: z.string(),
-      dropHint: z.string(),
-      browse: z.string(),
-      changeFile: z.string(),
       preview: z.string(),
       previewing: z.string(),
       /** Shown alone when the server said nothing usable about why. */

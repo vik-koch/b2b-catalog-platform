@@ -232,7 +232,7 @@ describe('UserDetailPage', () => {
     ).not.toBeNull();
 
     const { el: none } = await render({ account: user(company) });
-    expect(none.textContent).toContain(text.companyDocument.attach);
+    expect(none.textContent).toContain(defaultAdminText.upload.choose);
 
     const { el: person } = await render();
     expect(person.textContent).not.toContain(text.companyDocument.label);

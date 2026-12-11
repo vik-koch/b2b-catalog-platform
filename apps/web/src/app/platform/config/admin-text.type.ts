@@ -38,11 +38,9 @@ export const adminTextShape = {
     .object({
       progress: z.string(),
       error: z.string(),
-      /** Under a file target's own wording; `{keys}` is the shortcut as
-       * this keyboard writes it. */
-      pasteHint: z.string(),
-      /** Beside an image tile, too small to say it on: `{keys}` as above. */
-      tileHint: z.string(),
+      /** An empty file slot's words, and its filled row's action. */
+      choose: z.string(),
+      replace: z.string(),
     })
     .strict(),
   /**
