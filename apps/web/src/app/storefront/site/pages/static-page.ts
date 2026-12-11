@@ -19,7 +19,7 @@ import { STOREFRONT_TEXT } from '../../../platform/config/storefront-text';
 import { EditActions } from '../../../platform/edit-mode/edit-actions';
 import { editAwareContent } from '../../../platform/edit-mode/edit-aware-content';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
-import { usePageSeo } from '../../../platform/page-seo';
+import { textExcerpt, usePageSeo } from '../../../platform/page-seo';
 import { trustedRichText } from '../../../platform/trusted-rich-text';
 import { LoadErrorView } from '../../platform/load-error-view';
 import { RichTextLinks } from '../../platform/rich-text-links';
@@ -128,6 +128,9 @@ export class StaticPage {
   );
 
   constructor() {
-    usePageSeo({ name: () => this.title() || undefined });
+    usePageSeo({
+      name: () => this.title() || undefined,
+      description: () => textExcerpt(this.page()?.bodyHtml),
+    });
   }
 }

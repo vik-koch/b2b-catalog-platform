@@ -215,6 +215,8 @@ export const catalogContract = {
           /** The selected category, plus its ancestors for the breadcrumb. */
           category: categoryCrumbSchema
             .extend({
+              /** The link preview's picture (NFR-SEO-06). */
+              mark: categoryMarkSchema,
               ancestors: z.array(categoryCrumbSchema),
               /** Empty on a leaf. */
               subcategories: z.array(subcategoryLinkSchema),

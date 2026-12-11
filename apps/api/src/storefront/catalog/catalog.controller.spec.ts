@@ -26,6 +26,7 @@ describe('CatalogController', () => {
       slug: 'coffee',
       name: 'Coffee',
       shortName: null,
+      mark: null,
       ancestors: [],
       subcategories: [],
     },

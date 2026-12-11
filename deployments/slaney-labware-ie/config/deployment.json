@@ -12,6 +12,7 @@
       "width": 221,
       "height": 40
     },
+    "shareImage": "share.png",
     "theme": {
       "primary": "#1f5f9e",
       "primaryPress": "#17497a",

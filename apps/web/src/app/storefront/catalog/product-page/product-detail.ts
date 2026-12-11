@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, resource } from '@angular/core';
 
 import {
+  formatAttributeValue,
   HiddenReasons,
   ProductDetail as ProductDetailModel,
 } from '@b2b-catalog-platform/shared/core/catalog';
@@ -21,7 +22,7 @@ import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { EditActions } from '../../../platform/edit-mode/edit-actions';
 import { editAwareContent } from '../../../platform/edit-mode/edit-aware-content';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
-import { usePageSeo } from '../../../platform/page-seo';
+import { textExcerpt, usePageSeo } from '../../../platform/page-seo';
 import { LoadErrorView } from '../../platform/load-error-view';
 import { NotFoundView } from '../../platform/not-found-view';
 import { STOREFRONT_CATALOG_TEXT } from '../catalog-text';
@@ -232,7 +233,8 @@ export class ProductDetail {
     // so the tag is the second line.
     usePageSeo({
       name: () => this.loaded()?.name,
-      description: () => plainTextExcerpt(this.loaded()?.descriptionHtml),
+      description: () => productDescription(this.loaded()),
+      image: () => this.loaded()?.images[0]?.full,
       noindex: () => this.product.hasValue() && !!this.product.value()?.hidden,
     });
   }
@@ -244,13 +246,15 @@ interface LoadedProduct {
   hidden: HiddenReasons | null;
 }
 
-/** A meta description from rich text. */
-function plainTextExcerpt(html: string | undefined): string | undefined {
-  if (!html) return undefined;
-  const text = html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (!text) return undefined;
-  return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
+/** Its text, or where it sits and what it is when it has none. */
+function productDescription(
+  item: ProductDetailModel | undefined,
+): string | undefined {
+  if (!item) return undefined;
+  const text = textExcerpt(item.descriptionHtml);
+  if (text) return text;
+  const facts = item.attributes.map(
+    (a) => `${a.key}: ${formatAttributeValue(a.value, a.unit)}`,
+  );
+  return textExcerpt([item.category.name, ...facts].join(' · '));
 }

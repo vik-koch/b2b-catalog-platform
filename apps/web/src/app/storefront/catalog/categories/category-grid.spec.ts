@@ -36,6 +36,7 @@ function response(overrides: Partial<Products> = {}): Products {
       slug: 'coffee-beans',
       name: 'Coffee Beans',
       shortName: null,
+      mark: null,
       ancestors: [],
       subcategories: [],
     },
@@ -128,6 +129,7 @@ describe('CategoryGrid', () => {
           slug: 'espresso',
           name: 'Espresso Roasts',
           shortName: null,
+          mark: null,
           ancestors: [
             { slug: 'coffee-beans', name: 'Coffee Beans', shortName: null },
           ],
@@ -150,6 +152,7 @@ describe('CategoryGrid', () => {
           slug: 'espresso',
           name: 'Espresso Roasts',
           shortName: 'Espresso',
+          mark: null,
           ancestors: [
             { slug: 'coffee-beans', name: 'Coffee Beans', shortName: 'Beans' },
           ],
@@ -208,6 +211,7 @@ describe('CategoryGrid', () => {
           slug: 'coffee-beans',
           name: 'Coffee Beans',
           shortName: null,
+          mark: null,
           ancestors: [],
           subcategories,
         },
@@ -427,6 +431,7 @@ describe('CategoryGrid', () => {
             slug: 'espresso',
             name: 'Espresso Roasts',
             shortName: null,
+            mark: null,
             ancestors: [
               {
                 slug: 'coffee-beans',
