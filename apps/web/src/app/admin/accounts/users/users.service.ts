@@ -1,13 +1,17 @@
-import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { safe, type ClientPromiseResult } from '@orpc/client';
+import { lastValueFrom } from 'rxjs';
 
 import {
   ConsentRecord,
   ListUsersQuery,
+  staffCompanyDocumentPath,
   UserErrorCode,
 } from '@b2b-catalog-platform/shared/admin/accounts';
 import {
   AccountDeletionReason,
+  CompanyDocument,
   CreateUserRequest,
   StaffUser,
   UpdateUserRequest,
@@ -37,6 +41,26 @@ export type UserDoneResult =
 export class StaffUsersService {
   private readonly client = createOrpcClient(usersContract);
   private readonly work = inject(WorkRefresh);
+  private readonly http = inject(HttpClient);
+  private readonly document = inject(DOCUMENT);
+
+  /** In place of any it had (FR-AUTH-14): multipart, outside the contract,
+   * like every upload. Any refusal throws; the panel words them as one. */
+  replaceCompanyDocument(id: string, file: File): Promise<CompanyDocument> {
+    const form = new FormData();
+    form.append('file', file);
+    return lastValueFrom(
+      this.http.put<CompanyDocument>(this.companyDocumentUrl(id), form),
+    );
+  }
+
+  removeCompanyDocument(id: string): Promise<void> {
+    return lastValueFrom(this.http.delete<void>(this.companyDocumentUrl(id)));
+  }
+
+  private companyDocumentUrl(id: string): string {
+    return `${this.document.location.origin}${staffCompanyDocumentPath(id)}`;
+  }
 
   private async settle<T, TError extends Error>(
     call: ClientPromiseResult<T, TError>,

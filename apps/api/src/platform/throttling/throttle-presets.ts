@@ -10,7 +10,8 @@ const perMinute = (limit: number) =>
     Throttle({ default: { limit, ttl: seconds(60) } }),
   );
 
-/** The public forms: inquiry (FR-NAV-06) and registration (FR-AUTH-01). */
+/** The public forms: inquiry (FR-NAV-06), registration (FR-AUTH-01), and the
+ * file either form may carry (NFR-SEC-11). */
 export const PublicFormThrottle = () => perMinute(env.PUBLIC_FORM_RATE_LIMIT);
 
 /** Product search, the one public route that runs a typed expression against

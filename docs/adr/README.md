@@ -92,5 +92,6 @@ The index below is generated from each record's heading and status line
 | 0073 | [Cut every layer by area and audience, with a core per area](0073-cut-the-code-by-area-and-audience.md) | 2026-10-29 | accepted, amended |
 | 0074 | [Anchor who changed a row on an identity in platform](0074-anchor-actor-references-on-a-platform-identity.md) | 2026-11-06 | accepted |
 | 0075 | [Serve a document kept for signed-in visitors through the API](0075-serve-a-kept-document-through-the-api.md) | 2026-12-10 | accepted |
+| 0076 | [Rebuild a file a visitor sends, never pass it on](0076-rebuild-a-file-a-visitor-sends.md) | 2026-12-10 | accepted |
 
 <!-- /generated:adr-index -->

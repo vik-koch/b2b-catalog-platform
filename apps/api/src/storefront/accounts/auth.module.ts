@@ -9,6 +9,7 @@ import {
   loadCompanyIdRule,
 } from '../../platform/config/deployment-config';
 import { MailModule } from '../../platform/mail/mail.module';
+import { VisitorFilesModule } from '../../platform/visitor-files/visitor-files.module';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { PasswordSetupService } from './password-setup.service';
@@ -22,6 +23,7 @@ import { RegistrationService } from './registration.service';
     AddressBookModule,
     MaintenanceStateModule,
     ConsentModule,
+    VisitorFilesModule,
   ],
   controllers: [AuthController],
   providers: [

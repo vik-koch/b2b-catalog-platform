@@ -23,6 +23,7 @@ import { AuthModule } from '../storefront/accounts/auth.module';
 import { PartiesModule } from '../storefront/accounts/parties.module';
 import { CatalogModule } from '../storefront/catalog/catalog.module';
 import { OrderingModule } from '../storefront/ordering/ordering.module';
+import { StorefrontPlatformModule } from '../storefront/platform/storefront-platform.module';
 import { InquiryModule } from '../storefront/site/inquiry.module';
 import { SiteModule } from '../storefront/site/site.module';
 import { AccountErasureModule } from './account-erasure.module';
@@ -56,6 +57,7 @@ import { TextsModule } from './texts.module';
     AdminOrderingModule,
     AddressesModule,
     PartiesModule,
+    StorefrontPlatformModule,
     WorkModule,
   ],
   // Global, because the refusals it restates come from the guards, which run

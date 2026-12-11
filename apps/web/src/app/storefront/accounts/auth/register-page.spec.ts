@@ -18,6 +18,7 @@ import { defaultSharedText } from '../../../platform/config/shared-text.fixture'
 import { STOREFRONT_TEXT } from '../../../platform/config/storefront-text';
 import { defaultStorefrontText } from '../../../platform/config/storefront-text.fixture';
 import { provideDigitMaskFormat } from '../../../platform/contact-fields';
+import { VisitorFilesService } from '../../platform/visitor-files.service';
 import { defaultStorefrontSiteText } from '../../site/site-text.fixture';
 import { defaultStorefrontAccountsText } from '../accounts-text.fixture';
 import { RegisterPage } from './register-page';
@@ -81,6 +82,12 @@ async function render(
     .fn<PageService['getPage']>()
     .mockResolvedValue(consentPage);
   const suggest = vi.fn(async () => parties);
+  const stage = vi.fn<VisitorFilesService['stage']>().mockResolvedValue({
+    token: 'staged-token',
+    fileName: 'Profil.pdf',
+    contentType: 'application/pdf',
+    byteSize: 2048,
+  });
 
   TestBed.configureTestingModule({
     imports: [RegisterPage],
@@ -94,6 +101,7 @@ async function render(
       { provide: DEPLOYMENT_CONFIG, useValue: config },
       { provide: SignInService, useValue: { register } },
       { provide: PageService, useValue: { getPage } },
+      { provide: VisitorFilesService, useValue: { stage } },
     ],
   });
 
@@ -155,7 +163,17 @@ async function render(
     fillPerson,
     chooseCompany,
     pickCompany,
+    stage,
   };
+}
+
+/** Picks a file as the browser's dialog would hand it over. */
+function pickFile(root: HTMLElement): void {
+  const picker = root.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!picker) throw new Error('no file picker');
+  const file = new File(['%PDF-'], 'Profil.pdf', { type: 'application/pdf' });
+  Object.defineProperty(picker, 'files', { value: [file], configurable: true });
+  picker.dispatchEvent(new Event('change'));
 }
 
 describe('RegisterPage', () => {
@@ -639,6 +657,88 @@ describe('RegisterPage', () => {
 
       expect(register).toHaveBeenCalledTimes(1);
       expect(register.mock.calls[0][0].billingAddress).toBeUndefined();
+    });
+  });
+
+  describe('a company document (FR-AUTH-14)', () => {
+    const fillCompany = async (view: Awaited<ReturnType<typeof render>>) => {
+      await view.fillPerson();
+      await view.chooseCompany();
+      setInput(view.el, '#companyRegistrationId', 'DE123456789');
+      await view.sync();
+    };
+
+    it('is offered to a company only, and optional', async () => {
+      const { el, sync } = await render();
+      expect(el.textContent).not.toContain(text.companyDocument);
+
+      check(el, 'input[value="company"]');
+      await sync();
+
+      expect(el.textContent).toContain(text.companyDocument);
+      expect(el.textContent).toContain(defaultSharedText.optional);
+    });
+
+    it('sends the staged file’s token with the registration', async () => {
+      const view = await render();
+      await fillCompany(view);
+
+      pickFile(view.el);
+      await view.sync();
+      expect(view.el.textContent).toContain('Profil.pdf');
+      view.submit();
+      await view.sync();
+
+      expect(view.register).toHaveBeenCalledWith(
+        expect.objectContaining({ companyDocument: 'staged-token' }),
+      );
+    });
+
+    it('tells a refusal beside the field, and sends the form without it', async () => {
+      const view = await render();
+      view.stage.mockResolvedValue('pdf-locked');
+      await fillCompany(view);
+
+      pickFile(view.el);
+      await view.sync();
+      expect(view.el.textContent).toContain(
+        defaultStorefrontText.visitorFile.refused['pdf-locked'],
+      );
+
+      // Optional: a refused file holds nothing up.
+      view.submit();
+      await view.sync();
+      expect(view.register.mock.calls[0][0].companyDocument).toBeUndefined();
+    });
+
+    it('asks for the file again when the shop no longer keeps it', async () => {
+      const view = await render('file-expired');
+      await fillCompany(view);
+      pickFile(view.el);
+      await view.sync();
+
+      view.submit();
+      await view.sync();
+
+      expect(view.el.textContent).toContain(
+        defaultStorefrontText.visitorFile.refused['file-expired'],
+      );
+      expect(view.el.textContent).not.toContain('Profil.pdf');
+      expect(view.el.textContent).not.toContain(text.successHeading);
+    });
+
+    it('sends no document for a registrant who turned back into a person', async () => {
+      const view = await render();
+      await fillCompany(view);
+      pickFile(view.el);
+      await view.sync();
+
+      check(view.el, 'input[value="person"]');
+      await view.sync();
+      view.submit();
+      await view.sync();
+
+      expect(view.register.mock.calls[0][0].companyDocument).toBeUndefined();
     });
   });
 });

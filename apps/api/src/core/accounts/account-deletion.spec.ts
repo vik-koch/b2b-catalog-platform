@@ -71,6 +71,12 @@ function build(options: {
       calls.push('documents');
     }),
   };
+  const visitorFiles = {
+    remove: vi.fn(async (ids: string[]) => {
+      calls.push(`company-document:${ids.join()}`);
+      return ids.length;
+    }),
+  };
 
   const deletion = new AccountDeletion(
     users as never,
@@ -81,6 +87,7 @@ function build(options: {
     orders,
     demoMailText as MailText,
     demoSharedText,
+    visitorFiles as never,
   );
 
   return {
@@ -90,6 +97,7 @@ function build(options: {
     tokens,
     mail,
     erasure,
+    visitorFiles,
     calls,
     settle,
   };
@@ -175,6 +183,24 @@ describe('AccountDeletion', () => {
 
     expect(await deletion.delete('u1', 'correct')).toEqual({ ok: true });
     expect(users.anonymize).toHaveBeenCalled();
+  });
+
+  it('removes the company’s document once the account is anonymized (FR-AUTH-14)', async () => {
+    const { deletion, calls } = build({
+      user: row({ companyDocumentId: 'file-1' }),
+    });
+
+    await deletion.delete('u1', 'pw');
+
+    expect(calls.indexOf('company-document:file-1')).toBeGreaterThan(
+      calls.indexOf('anonymize'),
+    );
+  });
+
+  it('removes no document where the account had none', async () => {
+    const { deletion, visitorFiles } = build({});
+    await deletion.delete('u1', 'pw');
+    expect(visitorFiles.remove).not.toHaveBeenCalled();
   });
 
   it('revokes any outstanding password link', async () => {

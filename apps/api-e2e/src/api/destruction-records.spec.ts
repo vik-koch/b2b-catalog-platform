@@ -111,6 +111,7 @@ describe('destruction records', () => {
           'addresses',
           'order-details',
           'order-documents',
+          'company-document',
         ],
         reason: 'request',
         destroyedBy: id,
@@ -151,7 +152,7 @@ describe('destruction records', () => {
     expect(await recordsOf(id)).toEqual([
       {
         subject: 'account',
-        categories: ['account-details', 'addresses'],
+        categories: ['account-details', 'addresses', 'company-document'],
         reason: 'registration-declined',
         destroyedBy: managerId,
         destroyedByEmail: MANAGER_EMAIL,

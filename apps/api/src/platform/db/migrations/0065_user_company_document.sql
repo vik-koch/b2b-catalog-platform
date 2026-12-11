@@ -1,0 +1,4 @@
+ALTER TABLE "destruction_records" DROP CONSTRAINT "destruction_records_categories";--> statement-breakpoint
+ALTER TABLE "users" ADD COLUMN "companyDocumentId" uuid;--> statement-breakpoint
+ALTER TABLE "users" ADD CONSTRAINT "users_companyDocumentId_visitor_files_id_fk" FOREIGN KEY ("companyDocumentId") REFERENCES "public"."visitor_files"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "destruction_records" ADD CONSTRAINT "destruction_records_categories" CHECK (cardinality("categories") > 0 and "categories" <@ array['account-details', 'addresses', 'order-details', 'order-documents', 'company-document', 'consent-record']::varchar[]);

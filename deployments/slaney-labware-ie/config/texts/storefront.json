@@ -87,6 +87,21 @@
     "cannotLoadTitle": "Cannot load page",
     "cannotLoadBody": "Something went wrong while loading this page — please try again later."
   },
+  "visitorFile": {
+    "choose": "Choose a file",
+    "formats": "PDF, JPEG or PNG, up to {size} MB",
+    "checking": "Checking the file…",
+    "remove": "Remove the file",
+    "refused": {
+      "file-type-not-accepted": "This file is not a PDF, JPEG or PNG. Save it as a PDF and choose it again.",
+      "file-too-large": "This file is larger than {size} MB. Choose a smaller one.",
+      "picture-too-large": "This picture is too large to open. Scan it at a lower resolution, or save it as a PDF.",
+      "pdf-locked": "This PDF is protected by a password. Choose a copy without one.",
+      "file-unreadable": "This file could not be read. Save it again, or scan it, and choose it once more.",
+      "file-expired": "The file you chose is no longer with us. Choose it again, then send the form.",
+      "failed": "The file could not be sent. Check your connection and choose it again."
+    }
+  },
   "site": {
     "map": {
       "consentNotice": "This map is loaded from {provider}, which receives your IP address when it loads. It stays hidden until you allow it.",
@@ -177,7 +192,9 @@
         "success": "If we can set up an account for this address, you will receive an email shortly. Our team reviews every request, so your password may take a little while to arrive.",
         "error": "Something went wrong sending your request. Please try again.",
         "haveAccount": "Already have an account?",
-        "companyIdHint": "Any of the numbers we can invoice against, e.g. {examples}."
+        "companyIdHint": "Any of the numbers we can invoice against, e.g. {examples}.",
+        "companyDocument": "Company document",
+        "companyDocumentHint": "A company profile or register extract with your address and details helps us decide on your request sooner."
       },
       "setPassword": {
         "checking": "Checking your link…",
@@ -270,6 +287,11 @@
       "memberSince": "Customer since",
       "changeHint": "To change your email address, or the details your account was set up with, get in touch and we will update them for you.",
       "error": "We could not load your details right now. Please try again later.",
+      "companyDocument": {
+        "heading": "Company document",
+        "hint": "The document your company sent us about itself. To send a newer one, get in touch and we will replace it.",
+        "open": "Open the file"
+      },
       "edit": {
         "action": "Edit details",
         "heading": "Edit my details",

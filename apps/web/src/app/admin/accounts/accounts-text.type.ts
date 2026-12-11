@@ -164,6 +164,22 @@ export const adminAccountsTextShape = {
           deleteConfirm: confirmText,
           detailsHeading: z.string(),
           accountHeading: z.string(),
+          /** What the company sent about itself (FR-AUTH-14), which staff
+           * attach, replace or remove on its word. `hint` and `error` fill
+           * `{size}`, the cap in megabytes; `removeConfirm.message` fills
+           * `{name}`, the file's name. */
+          companyDocument: z
+            .object({
+              label: z.string(),
+              attach: z.string(),
+              hint: z.string(),
+              open: z.string(),
+              replace: z.string(),
+              remove: z.string(),
+              removeConfirm: confirmText,
+              error: z.string(),
+            })
+            .strict(),
           /** When the registration was decided, and the line for one undecided:
            * pending is no missing date. */
           approved: z.string(),

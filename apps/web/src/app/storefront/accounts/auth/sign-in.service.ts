@@ -81,16 +81,17 @@ export class SignInService {
   private readonly codeWait = signal<number | null>(null);
   readonly retryAfter = this.codeWait.asReadonly();
 
-  /** The server answers alike for a taken address; a consent refusal comes
-   * back by its code. */
+  /** The server answers alike for a taken address; a consent refusal and a
+   * company document no longer staged come back by their codes. */
   async register(
     request: RegisterRequest,
-  ): Promise<'ok' | 'error' | ConsentRefusalCode> {
+  ): Promise<'ok' | 'error' | 'file-expired' | ConsentRefusalCode> {
     const result = await safe(this.client.register({ body: request }));
     if (result.isSuccess) return 'ok';
-    return result.isDefined && isConsentRefusal(result.error.code)
-      ? result.error.code
-      : 'error';
+    if (!result.isDefined) return 'error';
+    const code = result.error.code;
+    if (code === 'file-expired' || isConsentRefusal(code)) return code;
+    return 'error';
   }
 
   /** The server answers alike for a known and an unknown address. */

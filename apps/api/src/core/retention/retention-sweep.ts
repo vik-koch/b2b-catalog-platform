@@ -10,6 +10,7 @@ import {
   Destruction,
   recordDestruction,
 } from '../../platform/destruction-record';
+import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { OrderDocumentFiles } from '../ordering/order-document-files';
 import { ORDER_REMOVAL_CATEGORIES, scrubOrders } from '../ordering/order-scrub';
 import { orders } from '../ordering/ordering-schema';
@@ -33,6 +34,7 @@ export class RetentionSweep {
     @Inject(DRIZZLE) private readonly db: Database,
     @Inject(RETENTION) private readonly retention: RetentionConfig,
     private readonly orderDocuments: OrderDocumentFiles,
+    private readonly visitorFiles: VisitorFiles,
   ) {}
 
   /**
@@ -157,10 +159,12 @@ export class RetentionSweep {
         // Orders first, so the records they write are dated before the purge looks.
         const cleared = await this.sweepOrders();
         const result = await this.sweep();
+        const unclaimed = await this.visitorFiles.sweepUnclaimed();
         this.logger.log(
           `retention sweep complete: cleared ${cleared} order(s), deleted ` +
             `${result.consentRecords} consent record(s), ` +
-            `${result.destructionRecords} destruction record(s)`,
+            `${result.destructionRecords} destruction record(s), ` +
+            `${unclaimed} unclaimed visitor file(s)`,
         );
       } catch (error) {
         this.logger.error(

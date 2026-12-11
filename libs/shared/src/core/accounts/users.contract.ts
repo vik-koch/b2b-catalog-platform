@@ -7,6 +7,7 @@ import {
   personNameField,
   storedEmailField,
 } from '../../platform/contact-config';
+import { VISITOR_FILE_MIME_TYPES } from '../../platform/media';
 import { userRoleSchema } from '../../platform/session.contract';
 import {
   ACCOUNT_DELETION_REASONS,
@@ -24,6 +25,17 @@ export const customerTypeSchema = z.enum(CUSTOMER_TYPES);
 
 export type UserStatus = (typeof USER_STATUSES)[number];
 export const userStatusSchema = z.enum(USER_STATUSES);
+
+/** What a company sent about itself (FR-AUTH-14): enough to name and open
+ * it; the bytes are read from their own address. */
+export const companyDocumentSchema = z
+  .object({
+    fileName: z.string(),
+    contentType: z.enum(VISITOR_FILE_MIME_TYPES),
+    byteSize: z.number().int().nonnegative(),
+  })
+  .strict();
+export type CompanyDocument = z.infer<typeof companyDocumentSchema>;
 
 /** An account as staff see it: what the approval decision needs, never the
  * password hash or anything derived from it. */
@@ -54,6 +66,8 @@ export const staffUserSchema = z
      * kept when that admin's account is later deleted. */
     signInStepExemptAt: z.iso.datetime().nullable(),
     signInStepExemptBy: z.string().nullable(),
+    /** Read from `staffCompanyDocumentPath`. */
+    companyDocument: companyDocumentSchema.nullable(),
   })
   .strict();
 export type StaffUser = z.infer<typeof staffUserSchema>;

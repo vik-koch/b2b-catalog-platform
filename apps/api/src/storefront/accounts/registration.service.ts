@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   Logger,
@@ -30,6 +31,12 @@ import { SHARED_TEXT } from '../../platform/config/shared-text';
 import { env } from '../../platform/env';
 import { MailDispatcher } from '../../platform/mail/mail-dispatcher';
 import { MAIL_TEXT, MailText } from '../../platform/mail/mail-text';
+import { MailAttachment } from '../../platform/mail/mailer';
+import { VisitorFileRefused } from '../../platform/visitor-files/visitor-file';
+import {
+  VisitorFileInfo,
+  VisitorFiles,
+} from '../../platform/visitor-files/visitor-files';
 import { newRegistrationMail } from './mail/new-registration.template';
 import { registrationReceivedMail } from './mail/registration-received.template';
 
@@ -55,6 +62,7 @@ export class RegistrationService {
     @Inject(PHONE_RULE) private readonly phoneRule: PhoneRule,
     @Inject(ACCEPTED_CUSTOMER_TYPES)
     private readonly customerTypes: readonly CustomerType[],
+    private readonly visitorFiles: VisitorFiles,
   ) {}
 
   async register(request: RegisterRequest): Promise<void> {
@@ -92,6 +100,9 @@ export class RegistrationService {
       request.consentVersion,
     );
 
+    // Before the lookup too, so its refusal is the same for a known address.
+    const document = await this.claimDocument(request.companyDocument);
+
     const email = request.email.trim().toLowerCase();
 
     // For a known address too: the hash is nearly all of this request's
@@ -104,25 +115,53 @@ export class RegistrationService {
       this.logger.log(
         'Registration for an address that already has an account',
       );
+      if (document) await this.visitorFiles.remove([document.id]);
       return;
     }
 
-    const created = await this.users.createPending({
-      email,
-      passwordHash: unusablePassword,
-      firstName: request.firstName.trim(),
-      lastName: request.lastName.trim(),
-      phone,
-      customerType: request.customerType,
-      companyName: request.companyName?.trim() ?? null,
-      companyRegistrationId: request.companyRegistrationId ?? null,
-    });
+    let created: { id: string };
+    try {
+      created = await this.users.createPending({
+        email,
+        passwordHash: unusablePassword,
+        firstName: request.firstName.trim(),
+        lastName: request.lastName.trim(),
+        phone,
+        customerType: request.customerType,
+        companyName: request.companyName?.trim() ?? null,
+        companyRegistrationId: request.companyRegistrationId ?? null,
+        companyDocumentId: document?.id ?? null,
+      });
+    } catch (error) {
+      // Claimed, so no sweep would ever take it.
+      if (document) await this.visitorFiles.remove([document.id]);
+      throw error;
+    }
 
     if (consent) {
       await this.consents.record(consent, { userId: created.id, email });
     }
     await this.seedBillingAddress(created.id, request);
-    await this.notify(email, { ...request, phone });
+    await this.notify(
+      email,
+      { ...request, phone },
+      document && (await this.visitorFiles.read(document.id)),
+    );
+  }
+
+  private async claimDocument(
+    token: string | undefined,
+  ): Promise<VisitorFileInfo | null> {
+    if (!token) return null;
+    try {
+      return await this.visitorFiles.claim(token);
+    } catch (error) {
+      if (!(error instanceof VisitorFileRefused)) throw error;
+      throw new ConflictException({
+        code: error.reason,
+        message: 'The company document is no longer staged; send it again',
+      });
+    }
   }
 
   /**
@@ -160,7 +199,13 @@ export class RegistrationService {
 
   /** Queued, so neither can fail the request: staff see the account
    * either way. */
-  private async notify(email: string, request: RegisterRequest): Promise<void> {
+  /** The document goes to staff only: the address the confirmation goes to
+   * is one a stranger typed. */
+  private async notify(
+    email: string,
+    request: RegisterRequest,
+    document: MailAttachment | null,
+  ): Promise<void> {
     await this.mail.dispatch(
       registrationReceivedMail(this.text),
       { to: email },
@@ -179,11 +224,12 @@ export class RegistrationService {
           email,
           // Grouped the way this deployment writes numbers.
           phone: formatPhone(request.phone, this.phoneInput),
+          companyDocument: document?.fileName,
         },
         this.text,
         this.common,
       ),
-      { to: staffInbox },
+      { to: staffInbox, attachments: document ? [document] : [] },
       'staff notification',
     );
   }

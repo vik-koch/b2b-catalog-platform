@@ -309,6 +309,7 @@ export function buildMailPreviews(
           customerType: 'company',
           companyName: 'Kontor GmbH',
           companyRegistrationId: 'DE123456789',
+          companyDocument: 'Firmenprofil.pdf',
         },
         text,
         common,

@@ -56,7 +56,7 @@ describe('UsersService.anonymize', () => {
       'account',
       'user-1',
       // As drizzle hands a varchar[] to the driver.
-      '{"account-details","addresses","order-details","order-documents"}',
+      '{"account-details","addresses","order-details","order-documents","company-document"}',
       'request',
       'user-1',
       null,

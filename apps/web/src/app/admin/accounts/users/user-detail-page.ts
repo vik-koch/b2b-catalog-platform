@@ -54,6 +54,7 @@ import { OwnershipService } from '../../platform/ownership/ownership.service';
 import { LockedNote } from '../../platform/ownership/ui/locked-note';
 import { ADMIN_ACCOUNTS_TEXT } from '../accounts-text';
 import { ConsentRecordList } from '../consents/consent-record-list';
+import { CompanyDocumentEditor } from './company-document-editor';
 import {
   baseTierName,
   userRoleLabel,
@@ -82,6 +83,7 @@ import { StaffUsersService } from './users.service';
     StatusBadge,
     PageTitle,
     ErrorText,
+    CompanyDocumentEditor,
   ],
   template: `
     <div class="max-w-3xl">
@@ -105,6 +107,13 @@ import { StaffUsersService } from './users.service';
                   <dd uiFactValue>{{ row.value }}</dd>
                 }
               </dl>
+              @if (person.customerType === 'company') {
+                <app-company-document-editor
+                  class="mt-5 block"
+                  [userId]="person.id"
+                  [initial]="person.companyDocument"
+                />
+              }
             </div>
           </section>
 

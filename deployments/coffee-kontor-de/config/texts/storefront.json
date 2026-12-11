@@ -87,6 +87,21 @@
     "cannotLoadTitle": "Seite kann nicht geladen werden",
     "cannotLoadBody": "Beim Laden dieser Seite ist etwas schiefgegangen – bitte versuchen Sie es später noch einmal."
   },
+  "visitorFile": {
+    "choose": "Datei auswählen",
+    "formats": "PDF, JPEG oder PNG, bis {size} MB",
+    "checking": "Datei wird geprüft …",
+    "remove": "Datei entfernen",
+    "refused": {
+      "file-type-not-accepted": "Diese Datei ist kein PDF, JPEG oder PNG. Speichern Sie sie als PDF und wählen Sie sie erneut aus.",
+      "file-too-large": "Diese Datei ist größer als {size} MB. Wählen Sie eine kleinere aus.",
+      "picture-too-large": "Dieses Bild ist zu groß zum Öffnen. Scannen Sie es mit geringerer Auflösung oder speichern Sie es als PDF.",
+      "pdf-locked": "Dieses PDF ist mit einem Passwort geschützt. Wählen Sie eine Kopie ohne Passwort aus.",
+      "file-unreadable": "Diese Datei konnte nicht gelesen werden. Speichern oder scannen Sie sie erneut und wählen Sie sie noch einmal aus.",
+      "file-expired": "Die gewählte Datei liegt uns nicht mehr vor. Wählen Sie sie erneut aus und senden Sie das Formular dann ab.",
+      "failed": "Die Datei konnte nicht gesendet werden. Prüfen Sie Ihre Verbindung und wählen Sie sie erneut aus."
+    }
+  },
   "site": {
     "map": {
       "consentNotice": "Diese Karte wird von {provider} geladen, der dabei Ihre IP-Adresse erhält. Sie bleibt ausgeblendet, bis Sie es erlauben.",
@@ -177,7 +192,9 @@
         "success": "Wenn wir zu dieser Adresse ein Konto einrichten können, erhalten Sie in Kürze eine E-Mail. Unser Team prüft jeden Antrag, daher kann es etwas dauern, bis Ihr Passwort ankommt.",
         "error": "Beim Senden Ihres Antrags ist etwas schiefgegangen. Bitte versuchen Sie es noch einmal.",
         "haveAccount": "Sie haben schon ein Konto?",
-        "companyIdHint": "Eine der Nummern, auf die wir eine Rechnung ausstellen können, z. B. {examples}."
+        "companyIdHint": "Eine der Nummern, auf die wir eine Rechnung ausstellen können, z. B. {examples}.",
+        "companyDocument": "Firmendokument",
+        "companyDocumentHint": "Ein Firmenprofil oder Registerauszug mit Ihrer Anschrift und Ihren Angaben hilft uns, schneller über Ihren Antrag zu entscheiden."
       },
       "setPassword": {
         "checking": "Ihr Link wird geprüft…",
@@ -270,6 +287,11 @@
       "memberSince": "Kunde seit",
       "changeHint": "Um Ihre E-Mail-Adresse oder die Angaben zu ändern, mit denen Ihr Konto eingerichtet wurde, melden Sie sich bei uns – wir aktualisieren sie für Sie.",
       "error": "Ihre Angaben konnten gerade nicht geladen werden. Bitte versuchen Sie es später noch einmal.",
+      "companyDocument": {
+        "heading": "Firmendokument",
+        "hint": "Das Dokument, das Ihre Firma uns über sich geschickt hat. Für ein neueres melden Sie sich bei uns, wir ersetzen es dann.",
+        "open": "Datei öffnen"
+      },
       "edit": {
         "action": "Angaben bearbeiten",
         "heading": "Meine Angaben bearbeiten",

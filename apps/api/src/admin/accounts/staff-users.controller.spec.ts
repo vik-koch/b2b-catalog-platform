@@ -61,6 +61,7 @@ describe('StaffUsersController', () => {
     phoneConfirmedAt: null,
     signInStepExemptAt: null,
     signInStepExemptBy: null,
+    companyDocument: null,
   };
   const staffMember = {
     ...customer,

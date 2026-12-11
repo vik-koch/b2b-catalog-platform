@@ -9,6 +9,7 @@ import {
 
 import { AccountDeletion } from '../../core/accounts/account-deletion';
 import { ACCOUNT_ORDERS } from '../../core/accounts/account-orders';
+import { CompanyDocuments } from '../../core/accounts/company-documents';
 import { SignInStep } from '../../core/accounts/sign-in-step/sign-in-step';
 import { UsersService } from '../../core/accounts/users.service';
 import { AuditLogger } from '../../platform/audit/audit.logger';
@@ -60,6 +61,7 @@ describe('AccountController', () => {
     createdAt: '2026-01-05T09:00:00.000Z',
     openOrders: 0,
     phoneLocked: false,
+    companyDocument: null,
   };
 
   beforeAll(async () => {
@@ -78,6 +80,10 @@ describe('AccountController', () => {
           { provide: AccountDeletion, useValue: { delete: deleteAccount } },
           { provide: AuditLogger, useValue: { record } },
           { provide: SignInStep, useValue: step },
+          {
+            provide: CompanyDocuments,
+            useValue: { describe: async () => null },
+          },
           {
             provide: PHONE_RULE,
             useValue: (value: string) =>

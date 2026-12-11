@@ -36,6 +36,7 @@ const stored: AccountProfile = {
   createdAt: '2026-02-01T10:00:00.000Z',
   openOrders: 0,
   phoneLocked: false,
+  companyDocument: null,
 };
 
 async function render(

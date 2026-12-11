@@ -45,6 +45,9 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'POST /api/inquiry': pub('contact form'),
   'GET /api/addresses/suggestions': pub('checkout and registration forms'),
   'GET /api/companies/suggestions': pub('checkout and registration forms'),
+  'POST /api/visitor-files': pub(
+    'a registration has no session; staged until a form claims it',
+  ),
 
   // Cart and orders
   'POST /api/cart/preview': pub('guests price a cart too'),
@@ -62,6 +65,7 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'GET /api/account/profile': 'signed-in',
   'PATCH /api/account/profile': 'signed-in',
   'POST /api/account/delete': 'signed-in',
+  'GET /api/account/company-document': 'signed-in',
   'GET /api/account/addresses': 'signed-in',
   'POST /api/account/addresses': 'signed-in',
   'PUT /api/account/addresses/:id': 'signed-in',
@@ -138,6 +142,9 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'GET /api/admin/users': 'admin+manager',
   'POST /api/admin/users': 'admin+manager',
   'GET /api/admin/users/:id': 'admin+manager',
+  'GET /api/admin/users/:id/company-document': 'admin+manager',
+  'PUT /api/admin/users/:id/company-document': 'admin+manager',
+  'DELETE /api/admin/users/:id/company-document': 'admin+manager',
   'PATCH /api/admin/users/:id': 'admin+manager',
   'DELETE /api/admin/users/:id': 'admin+manager',
   'PATCH /api/admin/users/:id/active': 'admin+manager',

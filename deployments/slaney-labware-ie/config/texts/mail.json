@@ -78,6 +78,7 @@
       "heading": "New registration",
       "body": "Someone has requested a customer account. Review the request and, if it is genuine, approve it and assign the customer a price tier.",
       "customerTypeLabel": "Registering as",
+      "documentLabel": "Company document (attached)",
       "action": "Open the account list"
     },
     "accountClosed": {

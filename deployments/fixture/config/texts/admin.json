@@ -860,6 +860,20 @@
       "detail": {
         "detailsHeading": "Details",
         "accountHeading": "Account",
+        "companyDocument": {
+          "label": "Company document",
+          "attach": "Attach a file",
+          "hint": "The customer cannot change it. Attach a newer one they send you. PDF, JPEG or PNG, up to {size} MB.",
+          "open": "Open the file",
+          "replace": "Replace the file",
+          "remove": "Remove the file",
+          "removeConfirm": {
+            "heading": "Remove company document",
+            "message": "Remove “{name}” from this account? The file is deleted.",
+            "confirm": "Remove"
+          },
+          "error": "That file could not be used. Attach a PDF, JPEG or PNG under {size} MB that is not protected by a password."
+        },
         "approved": "Approved",
         "approvedNever": "Not approved yet",
         "sourceIdEmpty": "None — no automated update can reach this account.",

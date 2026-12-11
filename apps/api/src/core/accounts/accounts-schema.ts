@@ -12,7 +12,7 @@ import {
   varchar,
 } from 'drizzle-orm/pg-core';
 
-import { identities } from '../../platform/db/schema';
+import { identities, visitorFiles } from '../../platform/db/schema';
 import { customerTiers } from '../catalog/catalog-schema';
 
 /** A sign-up is a `user`; staff roles are given deliberately. */
@@ -82,6 +82,13 @@ export const users = pgTable(
     /** Stored normalised (the contract's form), so it matches the source
      * system's records however it was typed. */
     companyRegistrationId: varchar('companyRegistrationId', { length: 64 }),
+    /** What the company sent about itself (FR-AUTH-14). The file goes with
+     * the account's personal data, removed by whoever removes that; the key
+     * only stops a row from naming a file that is gone. */
+    companyDocumentId: uuid('companyDocumentId').references(
+      () => visitorFiles.id,
+      { onDelete: 'set null' },
+    ),
     /** Set together by an approval or a staff-created account. */
     approvedAt: timestamp('approvedAt', { withTimezone: true }),
     approvedBy: uuid('approvedBy').references(() => identities.id, {

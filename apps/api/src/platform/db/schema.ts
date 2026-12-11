@@ -144,3 +144,31 @@ export const destructionRecords = pgTable(
     index('destruction_records_subjectId_idx').on(t.subjectId),
   ],
 );
+
+/**
+ * A file a visitor sent (NFR-SEC-11), rebuilt and kept in the private store.
+ * Staged until a form claims it by token; the retention sweep deletes one
+ * left unclaimed. The area that claims it keeps the id and removes the row
+ * with the personal data it belongs to.
+ */
+export const visitorFiles = pgTable(
+  'visitor_files',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** SHA-256 of the token, which the visitor's browser alone holds. */
+    tokenHash: varchar('tokenHash', { length: 64 }).notNull().unique(),
+    fileKey: varchar('fileKey', { length: 64 }).notNull(),
+    fileName: varchar('fileName', { length: 255 }).notNull(),
+    contentType: varchar('contentType', { length: 32 }).notNull(),
+    byteSize: integer('byteSize').notNull(),
+    createdAt: timestamp('createdAt', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    claimedAt: timestamp('claimedAt', { withTimezone: true }),
+  },
+  (t) => [
+    index('visitor_files_unclaimed_idx')
+      .on(t.createdAt)
+      .where(sql`${t.claimedAt} is null`),
+  ],
+);

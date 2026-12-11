@@ -121,6 +121,8 @@ export const accountsMailTextShape = {
       heading: z.string(),
       body: z.string(),
       customerTypeLabel: z.string(),
+      /** Beside the attached file's name (FR-AUTH-14). */
+      documentLabel: z.string(),
       /** Button into the admin account list, where it is approved. */
       action: z.string(),
     })

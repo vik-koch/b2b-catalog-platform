@@ -23,6 +23,8 @@ export const DESTRUCTION_CATEGORIES = [
   'order-details',
   /** Files the shop supplied for those orders. */
   'order-documents',
+  /** A file a company sent about itself (FR-AUTH-14, FR-CART-12). */
+  'company-document',
   'consent-record',
 ] as const;
 export type DestructionCategory = (typeof DESTRUCTION_CATEGORIES)[number];

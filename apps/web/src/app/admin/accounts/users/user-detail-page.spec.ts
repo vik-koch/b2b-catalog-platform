@@ -49,6 +49,7 @@ function user(overrides: Partial<StaffUser> = {}): StaffUser {
     phoneConfirmedAt: null,
     signInStepExemptAt: null,
     signInStepExemptBy: null,
+    companyDocument: null,
     ...overrides,
   };
 }
@@ -207,6 +208,34 @@ describe('UserDetailPage', () => {
     expect(body()).toContain('DE123456789');
     // The number is stored as bare digits and read back grouped.
     expect(body()).toContain('(040) 123-4567');
+  });
+
+  it('keeps the company’s document on a company’s account only (FR-AUTH-14)', async () => {
+    const company = {
+      customerType: 'company' as const,
+      companyName: 'Kontor GmbH',
+      companyRegistrationId: 'DE123456789',
+    };
+    const { el } = await render({
+      account: user({
+        ...company,
+        companyDocument: {
+          fileName: 'Firmenprofil.pdf',
+          contentType: 'application/pdf',
+          byteSize: 2048,
+        },
+      }),
+    });
+    expect(el.textContent).toContain('Firmenprofil.pdf');
+    expect(
+      el.querySelector('a[href="/api/admin/users/u1/company-document"]'),
+    ).not.toBeNull();
+
+    const { el: none } = await render({ account: user(company) });
+    expect(none.textContent).toContain(text.companyDocument.attach);
+
+    const { el: person } = await render();
+    expect(person.textContent).not.toContain(text.companyDocument.label);
   });
 
   it('shows the two facts the customer never sees of their own account', async () => {

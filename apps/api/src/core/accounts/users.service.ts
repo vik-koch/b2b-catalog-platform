@@ -28,6 +28,7 @@ export interface PendingRegistration {
   readonly customerType: CustomerType;
   readonly companyName: string | null;
   readonly companyRegistrationId: string | null;
+  readonly companyDocumentId: string | null;
 }
 
 @Injectable()
@@ -215,6 +216,8 @@ export class UsersService {
         customerType: null,
         companyName: null,
         companyRegistrationId: null,
+        // Its file goes after the commit (AccountDeletion).
+        companyDocumentId: null,
         // It says what this customer was charged.
         tierId: null,
         passwordHash: unusableHash,

@@ -19,6 +19,9 @@
     "texts/admin.json:catalog.documents.editor.errors.document-file-not-found": {
       "new": "This document’s file is no longer stored. Upload it again, then save."
     },
+    "texts/mail.json:accounts.newRegistration.documentLabel": {
+      "new": "Company document (attached)"
+    },
     "api.json:catalog.featuredPlaces": {
       "new": 5
     },
@@ -53,6 +56,84 @@
           "glyph": "mail"
         }
       }
+    },
+    "texts/storefront.json:visitorFile.choose": {
+      "new": "Choose a file"
+    },
+    "texts/storefront.json:visitorFile.formats": {
+      "new": "PDF, JPEG or PNG, up to {size} MB"
+    },
+    "texts/storefront.json:visitorFile.checking": {
+      "new": "Checking the file…"
+    },
+    "texts/storefront.json:visitorFile.remove": {
+      "new": "Remove the file"
+    },
+    "texts/storefront.json:visitorFile.refused.file-type-not-accepted": {
+      "new": "This file is not a PDF, JPEG or PNG. Save it as a PDF and choose it again."
+    },
+    "texts/storefront.json:visitorFile.refused.file-too-large": {
+      "new": "This file is larger than {size} MB. Choose a smaller one."
+    },
+    "texts/storefront.json:visitorFile.refused.picture-too-large": {
+      "new": "This picture is too large to open. Scan it at a lower resolution, or save it as a PDF."
+    },
+    "texts/storefront.json:visitorFile.refused.pdf-locked": {
+      "new": "This PDF is protected by a password. Choose a copy without one."
+    },
+    "texts/storefront.json:visitorFile.refused.file-unreadable": {
+      "new": "This file could not be read. Save it again, or scan it, and choose it once more."
+    },
+    "texts/storefront.json:visitorFile.refused.file-expired": {
+      "new": "The file you chose is no longer with us. Choose it again, then send the form."
+    },
+    "texts/storefront.json:visitorFile.refused.failed": {
+      "new": "The file could not be sent. Check your connection and choose it again."
+    },
+    "texts/storefront.json:accounts.auth.register.companyDocument": {
+      "new": "Company document"
+    },
+    "texts/storefront.json:accounts.auth.register.companyDocumentHint": {
+      "new": "A company profile or register extract with your address and details helps us decide on your request sooner."
+    },
+    "texts/storefront.json:accounts.account.companyDocument.heading": {
+      "new": "Company document"
+    },
+    "texts/storefront.json:accounts.account.companyDocument.hint": {
+      "new": "The document your company sent us about itself. To send a newer one, get in touch and we will replace it."
+    },
+    "texts/storefront.json:accounts.account.companyDocument.open": {
+      "new": "Open the file"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.label": {
+      "new": "Company document"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.attach": {
+      "new": "Attach a file"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.hint": {
+      "new": "The customer cannot change it. Attach a newer one they send you. PDF, JPEG or PNG, up to {size} MB."
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.open": {
+      "new": "Open the file"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.replace": {
+      "new": "Replace the file"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.remove": {
+      "new": "Remove the file"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.removeConfirm.heading": {
+      "new": "Remove company document"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.removeConfirm.message": {
+      "new": "Remove “{name}” from this account? The file is deleted."
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.removeConfirm.confirm": {
+      "new": "Remove"
+    },
+    "texts/admin.json:accounts.users.detail.companyDocument.error": {
+      "new": "That file could not be used. Attach a PDF, JPEG or PNG under {size} MB that is not protected by a password."
     }
   },
   "drop": [],

@@ -18,6 +18,7 @@ import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { SectionTitle } from '@b2b-catalog-platform/ui/content/section-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
+import { fileTextIcon } from '@b2b-catalog-platform/ui/icons/glyphs/file-text';
 import { lockIcon } from '@b2b-catalog-platform/ui/icons/glyphs/lock';
 import { mapPinIcon } from '@b2b-catalog-platform/ui/icons/glyphs/map-pin';
 import { pencilIcon } from '@b2b-catalog-platform/ui/icons/glyphs/pencil';
@@ -43,6 +44,7 @@ import { formatPhone } from '../../../platform/contact-fields';
 import { usePageSeo } from '../../../platform/page-seo';
 import { STOREFRONT_ACCOUNTS_TEXT } from '../accounts-text';
 import { AccountService } from './account.service';
+import { CompanyDocumentPanel } from './company-document-panel';
 
 /** An answer of any kind, kept while a reload fetches the next one: a removed
  * address must not drop both cards back to skeleton bars. */
@@ -69,6 +71,7 @@ function settled(resource: { status: Signal<string> }): boolean {
     Icon,
     PageTitle,
     ErrorText,
+    CompanyDocumentPanel,
   ],
   template: `
     <div class="max-w-3xl">
@@ -114,6 +117,19 @@ function settled(resource: { status: Signal<string> }): boolean {
             }
           </div>
         </section>
+
+        <!-- Only where one was sent (FR-AUTH-14), and once the profile says
+             so: a skeleton here would promise a section most never get. -->
+        @if (companyDocument(); as document) {
+          <section>
+            <h2 uiSectionTitle class="mb-1.5" [glyph]="fileTextIcon">
+              {{ accountText.companyDocument.heading }}
+            </h2>
+            <div uiCard>
+              <app-company-document-panel [document]="document" />
+            </div>
+          </section>
+        }
 
         <section>
           <h2 uiSectionTitle class="mb-1.5" [glyph]="mapPinIcon">
@@ -236,6 +252,7 @@ function settled(resource: { status: Signal<string> }): boolean {
   `,
 })
 export class AccountPage {
+  protected readonly fileTextIcon = fileTextIcon;
   protected readonly lockIcon = lockIcon;
   protected readonly mapPinIcon = mapPinIcon;
   protected readonly pencilIcon = pencilIcon;
@@ -302,6 +319,11 @@ export class AccountPage {
     await this.addressBook.remove(address.id);
     this.addresses.reload();
   }
+
+  /** `value()` throws once the profile failed. */
+  protected readonly companyDocument = computed(() =>
+    this.profile.hasValue() ? this.profile.value().companyDocument : null,
+  );
 
   /** Only the rows this account has: a dash reads as missing, not absent. */
   protected readonly rows = computed(() => {
