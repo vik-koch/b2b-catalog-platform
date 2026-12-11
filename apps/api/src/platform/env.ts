@@ -73,6 +73,12 @@ const EnvSchema = z
     SIGN_IN_CALL_TOKEN: emptyAsUndefined(z.string().min(16)),
     // What mail stands in for: `call` exercises the call screen without one.
     SIGN_IN_MAIL_KIND: z.enum(['code', 'call']).default('code'),
+    // Whether search engines may index the shop: the web tier's switch, read
+    // here so a closed deployment announces no changes (NFR-SEO-08).
+    SEO_INDEXABLE: z.enum(['true', 'false']).default('false'),
+    // The IndexNow key the web tier serves at /<key>.txt; unset, no changes
+    // are announced. Letters, digits and dashes, as the protocol allows.
+    INDEXNOW_KEY: emptyAsUndefined(z.string().regex(/^[A-Za-z0-9-]{8,128}$/)),
     // Shown in the admin panel. Stamped on by deploy.sh, as a release retags
     // the image main built. Compose passes "" on an undeployed stack.
     APP_VERSION: emptyAsUndefined(z.string().min(1)),

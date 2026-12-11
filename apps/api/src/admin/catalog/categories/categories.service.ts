@@ -16,8 +16,10 @@ import { catalogExternallyOwned } from '../../../core/catalog/catalog-ownership-
 import { categories, products } from '../../../core/catalog/catalog-schema';
 import { subtreeCounts } from '../../../core/catalog/catalog-tree';
 import { publiclyVisible } from '../../../core/catalog/product-view';
+import { categoryPath } from '../../../core/catalog/public-paths';
 import { Database } from '../../../platform/db/database';
 import { DRIZZLE } from '../../../platform/db/database.module';
+import { IndexNow } from '../../../platform/index-now/index-now';
 import { OwnershipState } from '../../../platform/settings/ownership-state';
 import {
   resolveCategorySourceIdOverride,
@@ -58,6 +60,7 @@ export class CategoriesService {
   constructor(
     @Inject(DRIZZLE) private db: Database,
     private readonly ownership: OwnershipState,
+    private readonly indexNow: IndexNow,
   ) {}
 
   async listCategories(): Promise<AdminCategory[]> {
@@ -203,6 +206,10 @@ export class CategoriesService {
         .where(eq(categories.id, id)),
     );
 
+    this.indexNow.announce(
+      new Set([categoryPath(existing.slug), categoryPath(newSlug)]),
+    );
+
     // Read back through the list: a reparent has just changed the subtree
     // counts.
     const saved = (await this.listCategories()).find((c) => c.id === id);
@@ -240,6 +247,7 @@ export class CategoriesService {
 
     if (Number(productCount) === 0) {
       await this.db.delete(categories).where(eq(categories.id, id));
+      this.indexNow.announce([categoryPath(existing.slug)]);
       return { message: 'Category deleted' };
     }
 
@@ -276,6 +284,7 @@ export class CategoriesService {
         .where(eq(products.categoryId, id));
       await tx.delete(categories).where(eq(categories.id, id));
     });
+    this.indexNow.announce([categoryPath(existing.slug)]);
     return { message: 'Category deleted' };
   }
 

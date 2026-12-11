@@ -72,6 +72,10 @@ services:
       # Optional common-password blocklist; unset means none (see .env.example).
       PASSWORD_BLOCKLIST_FILE: ${PASSWORD_BLOCKLIST_FILE:-/config/password-blocklist.txt}
       APP_ORIGIN: https://${APP_DOMAIN:?}
+      # Changed catalog pages are announced through IndexNow only where both
+      # are set (NFR-SEO-08); the web service serves the key file.
+      SEO_INDEXABLE: ${SEO_INDEXABLE:-false}
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
       # The deployment's suggestion sidecar, where a stack runs one (ADR
       # 0040/0041) — addresses and companies both. Empty by default, which is
       # what turns the feature off. The sidecar itself is a stack's own service,
@@ -138,6 +142,8 @@ services:
       # Indexing opt-in. Off unless the deployment env sets it true
       # (the private prod stack at go-live); dev and the demo stay noindex.
       SEO_INDEXABLE: ${SEO_INDEXABLE:-false}
+      # Served at /<key>.txt, where search engines check the API's notices.
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
       # SSR reaches the API directly on the stack network, not through Traefik.
       API_URL: http://api:3000/api
       # SSR-injected chrome config and UI text, loaded whole from the config

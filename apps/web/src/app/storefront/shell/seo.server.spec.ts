@@ -173,6 +173,23 @@ describe('the link preview (NFR-SEO-06)', () => {
   });
 });
 
+describe('indexNowKeyFromEnv (NFR-SEO-08)', () => {
+  it('serves a key the protocol accepts', async () => {
+    process.env['INDEXNOW_KEY'] = 'a1b2c3d4-e5f6';
+    const { indexNowKeyFromEnv } = await load();
+    expect(indexNowKeyFromEnv()).toBe('a1b2c3d4-e5f6');
+  });
+
+  it('serves no file for an unset or unusable key', async () => {
+    const { indexNowKeyFromEnv } = await load();
+    for (const key of [undefined, '', 'short', '../../etc/passwd']) {
+      if (key === undefined) delete process.env['INDEXNOW_KEY'];
+      else process.env['INDEXNOW_KEY'] = key;
+      expect(indexNowKeyFromEnv()).toBeNull();
+    }
+  });
+});
+
 describe('renderRobots', () => {
   it('disallows everything when the deployment is not indexable', async () => {
     process.env['SEO_INDEXABLE'] = 'false';

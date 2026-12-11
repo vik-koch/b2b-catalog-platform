@@ -21,6 +21,7 @@ import { injectSessionShell } from './app/storefront/accounts/auth/session-shell
 import { injectCartShell } from './app/storefront/ordering/cart/cart-shell.server';
 import {
   absolutizeShareImage,
+  indexNowKeyFromEnv,
   injectCanonicalLink,
   injectNoindexMeta,
   renderRobots,
@@ -127,6 +128,15 @@ app.get('/robots.txt', async (_req, res, next) => {
     next(error);
   }
 });
+
+/** The IndexNow key file (NFR-SEO-08), by which the API's notices prove they
+ * come from this site; the same variable the API sends the key from. */
+const indexNowKey = indexNowKeyFromEnv();
+if (indexNowKey) {
+  app.get(`/${indexNowKey}.txt`, (_req, res) => {
+    res.type('text/plain').send(indexNowKey);
+  });
+}
 
 /** The admin half of the UI text (admin-text.type.ts), fetched rather than
  * injected, so a guest's document stays lean. No secret, so served

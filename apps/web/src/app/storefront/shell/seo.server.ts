@@ -26,6 +26,13 @@ function isIndexable(): boolean {
   return process.env['SEO_INDEXABLE'] === 'true';
 }
 
+/** Unset or malformed, no key file: the API then sends no notices either,
+ * as its own check of the same variable refuses the boot. */
+export function indexNowKeyFromEnv(): string | null {
+  const key = process.env['INDEXNOW_KEY'];
+  return key && /^[A-Za-z0-9-]{8,128}$/.test(key) ? key : null;
+}
+
 function publicOrigin(): string {
   return requireEnv('APP_ORIGIN').replace(/\/+$/, '');
 }

@@ -17,9 +17,11 @@ import {
   involves,
   pairedCountOf,
 } from '../../../core/catalog/product-pairings';
+import { productPath } from '../../../core/catalog/public-paths';
 import { Database } from '../../../platform/db/database';
 import { DRIZZLE } from '../../../platform/db/database.module';
 import { isForeignKeyViolation } from '../../../platform/db/pg-errors';
+import { IndexNow } from '../../../platform/index-now/index-now';
 import { OwnershipState } from '../../../platform/settings/ownership-state';
 import {
   adminProductColumns,
@@ -39,6 +41,7 @@ export class ProductLifecycleService {
     private readonly ownership: OwnershipState,
     private readonly records: ProductRecords,
     @Inject(PRODUCT_ORDERS) private readonly orders: ProductOrders,
+    private readonly indexNow: IndexNow,
   ) {}
 
   /** Whether the exchange owns the catalog (FR-ADM-10); a cached read. */
@@ -171,6 +174,7 @@ export class ProductLifecycleService {
       .where(eq(products.slug, slug))
       .returning(adminProductColumns);
     if (!rows[0]) throw productNotFound();
+    this.indexNow.announce([productPath(slug)]);
     return this.records.assemble(rows[0]);
   }
 

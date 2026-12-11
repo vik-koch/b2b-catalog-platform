@@ -73,6 +73,7 @@ sample content; a real shop starts empty and is filled in the admin panel or by 
 | Where mail is sent from, and who at the shop receives enquiries, orders and import alerts | `MAIL_*` | environment |
 | Common passwords to refuse when a password is chosen | `password-blocklist.txt` | config directory |
 | Whether search engines may index the shop | `SEO_INDEXABLE` | environment |
+| Telling search engines of changed pages (IndexNow) | `INDEXNOW_KEY`, with `SEO_INDEXABLE` | environment |
 | Address and company suggestions | `SUGGESTION_SIDECAR_URL`, plus a provider container | environment |
 | Nightly backups and the encrypted off-host copy | `COMPOSE_PROFILES=backup`, `BACKUP_*` | environment |
 | Central logs and alerts | `GRAFANA_DOMAIN`, `MAIL_OPS_TO` | deploy workflow |

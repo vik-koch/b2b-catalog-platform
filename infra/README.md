@@ -182,7 +182,8 @@ by `Host` header and one shared observability stack collects both their logs.
 
 A real **client prod** is a separate, client-owned VM deployed from the private
 repo — same `deploy.sh`, its own config and real SMTP, no Mailpit, and
-`SEO_INDEXABLE=true` so it is the one stack search engines index.
+`SEO_INDEXABLE=true` so it is the one stack search engines index. With an
+`INDEXNOW_KEY` beside it, it also announces changed catalog pages (ADR 0077).
 
 ### Seeding a demo stack
 
