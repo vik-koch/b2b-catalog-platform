@@ -148,6 +148,23 @@ export type OrderReferenceConfig = z.infer<typeof orderReferenceConfigSchema>;
 
 /** Where an order may be collected (FR-CART-07), apart from the offices: neither
  * is a subset of the other. An order snapshots key, name and address. */
+/** Two-letter days, as schema.org's own opening-hours text writes them. */
+export const WEEK_DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] as const;
+export type WeekDay = (typeof WEEK_DAYS)[number];
+
+const clockTime = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'a time as HH:MM, such as "09:00"');
+
+/** One stretch of the week with the same hours. */
+const openingHoursSchema = z
+  .object({
+    days: z.array(z.enum(WEEK_DAYS)).min(1),
+    opens: clockTime,
+    closes: clockTime,
+  })
+  .strict();
+
 const pickupLocationSchema = z
   .object({
     key: z.string().min(1).max(64),
@@ -158,6 +175,9 @@ const pickupLocationSchema = z
     description: z.string().optional(),
     /** A link, not an embed: looked up in passing. */
     mapUrl: z.string().optional(),
+    /** The same hours for search engines (NFR-SEO-07), which cannot read
+     * `description`; never shown, so they must agree with it. */
+    hours: z.array(openingHoursSchema).optional(),
   })
   .strict();
 

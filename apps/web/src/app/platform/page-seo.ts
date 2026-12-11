@@ -1,4 +1,4 @@
-import { DestroyRef, effect, inject } from '@angular/core';
+import { DestroyRef, DOCUMENT, effect, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { DeploymentConfig } from '@b2b-catalog-platform/shared/platform';
@@ -35,6 +35,9 @@ export function usePageSeo(opts: {
   description?: () => string | null | undefined;
   /** The preview's picture, root-relative or absolute; SSR makes it absolute. */
   image?: () => string | null | undefined;
+  /** Schema.org nodes for search engines (NFR-SEO-07), whole addresses only.
+   * None while the page is out of the index. */
+  structuredData?: () => readonly StructuredNode[] | null | undefined;
   /** Out of the index (NFR-SEO-04); a function for a page that learns it late. */
   noindex?: boolean | (() => boolean);
   /** For a page whose URL is the credential, so a link off it cannot pass the
@@ -54,6 +57,10 @@ export function usePageSeo(opts: {
   const hidden = () =>
     noindex === true || (typeof noindex === 'function' && noindex());
   usePreview(meta, branding, hidden, opts);
+  const describeData = opts.structuredData;
+  if (describeData) {
+    useStructuredData(() => (hidden() ? null : describeData()));
+  }
 
   if (noindex) {
     // Only its own tag: a non-indexable deployment's stays.
@@ -146,4 +153,47 @@ function setOrRemove(
 ): void {
   if (content) meta.updateTag({ property, content });
   else meta.removeTag(`property="${property}"`);
+}
+
+/** One schema.org node, `@type` and its properties. */
+export type StructuredNode = Readonly<Record<string, unknown>> & {
+  readonly '@type': string;
+};
+
+/** Escapes `<` so no value can close the script element early. */
+function jsonLd(nodes: readonly StructuredNode[]): string {
+  const graph = { '@context': 'https://schema.org', '@graph': nodes };
+  return JSON.stringify(graph).replace(/</g, '\\u003c');
+}
+
+const STRUCTURED_DATA_ID = 'page-structured-data';
+
+/** One `<script type="application/ld+json">` in the head, the page's own. */
+function useStructuredData(
+  nodes: () => readonly StructuredNode[] | null | undefined,
+): void {
+  const document = inject(DOCUMENT);
+  let element: HTMLScriptElement | null = null;
+  const remove = () => {
+    (element ?? document.getElementById(STRUCTURED_DATA_ID))?.remove();
+    element = null;
+  };
+  effect(() => {
+    const current = nodes();
+    if (!current?.length) {
+      remove();
+      return;
+    }
+    if (!element) {
+      // The server's copy outlives hydration, as the head is not hydrated.
+      element =
+        (document.getElementById(STRUCTURED_DATA_ID) as HTMLScriptElement) ??
+        document.createElement('script');
+      element.id = STRUCTURED_DATA_ID;
+      element.type = 'application/ld+json';
+      document.head.appendChild(element);
+    }
+    element.textContent = jsonLd(current);
+  });
+  inject(DestroyRef).onDestroy(remove);
 }

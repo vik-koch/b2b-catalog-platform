@@ -42,6 +42,22 @@ class BarePage {
   }
 }
 
+const data = signal<{ '@type': string; name: string }[] | null>(null);
+
+@Component({ template: '' })
+class DescribedPage {
+  constructor() {
+    usePageSeo({
+      name: () => 'Espresso',
+      noindex: () => hidden(),
+      structuredData: () => data(),
+    });
+  }
+}
+
+const ldJson = () =>
+  document.head.querySelectorAll('script[type="application/ld+json"]');
+
 const og = (property: string) =>
   TestBed.inject(Meta).getTag(`property="${property}"`)?.content;
 
@@ -50,6 +66,7 @@ const robots = () => TestBed.inject(Meta).getTag('name="robots"')?.content;
 beforeEach(() => {
   hidden.set(false);
   picture.set(undefined);
+  data.set(null);
   TestBed.configureTestingModule({
     providers: [
       { provide: DEPLOYMENT_CONFIG, useValue: defaultDeploymentConfig },
@@ -129,5 +146,55 @@ describe('usePageSeo link preview (NFR-SEO-06)', () => {
     fixture.destroy();
     expect(og('og:title')).toBeUndefined();
     expect(og('og:image')).toBeUndefined();
+  });
+});
+
+describe('usePageSeo structured data (NFR-SEO-07)', () => {
+  it('writes one script, and takes it away on the way out', () => {
+    data.set([{ '@type': 'Product', name: 'Espresso' }]);
+    const fixture = TestBed.createComponent(DescribedPage);
+    fixture.detectChanges();
+    expect(ldJson()).toHaveLength(1);
+    expect(JSON.parse(ldJson()[0].textContent ?? '')).toEqual({
+      '@context': 'https://schema.org',
+      '@graph': [{ '@type': 'Product', name: 'Espresso' }],
+    });
+    data.set([{ '@type': 'Product', name: 'Lungo' }]);
+    fixture.detectChanges();
+    expect(ldJson()).toHaveLength(1);
+    fixture.destroy();
+    expect(ldJson()).toHaveLength(0);
+  });
+
+  it('cannot be closed early by a value', () => {
+    data.set([{ '@type': 'Product', name: '</script><script>x()' }]);
+    const fixture = TestBed.createComponent(DescribedPage);
+    fixture.detectChanges();
+    const text = ldJson()[0].textContent ?? '';
+    expect(text).not.toContain('</script>');
+    expect(JSON.parse(text)['@graph'][0].name).toBe('</script><script>x()');
+    fixture.destroy();
+  });
+
+  it('takes over the copy the server wrote', () => {
+    const server = document.createElement('script');
+    server.id = 'page-structured-data';
+    server.type = 'application/ld+json';
+    document.head.appendChild(server);
+    data.set([{ '@type': 'Product', name: 'Espresso' }]);
+    const fixture = TestBed.createComponent(DescribedPage);
+    fixture.detectChanges();
+    expect(ldJson()).toHaveLength(1);
+    fixture.destroy();
+    expect(ldJson()).toHaveLength(0);
+  });
+
+  it('says nothing while the page is out of the index', () => {
+    data.set([{ '@type': 'Product', name: 'Espresso' }]);
+    hidden.set(true);
+    const fixture = TestBed.createComponent(DescribedPage);
+    fixture.detectChanges();
+    expect(ldJson()).toHaveLength(0);
+    fixture.destroy();
   });
 });
