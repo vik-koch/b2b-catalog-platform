@@ -34,6 +34,7 @@ const ENTRIES = {
   'storefront/catalog': ['catalogContract'],
   'storefront/ordering': ['cartContract', 'ordersContract'],
   'storefront/site': ['inquiryContract'],
+  'storefront/statistics': ['arrivalContract'],
   'admin/accounts': ['consentsContract', 'usersContract'],
   'admin/catalog': [
     'adminCategoriesContract',
@@ -50,6 +51,7 @@ const ENTRIES = {
   'admin/ordering': ['adminOrdersContract'],
   'admin/platform': ['adminOperationsContract', 'adminOwnershipContract'],
   'admin/site': ['adminMaintenanceContract', 'adminPagesContract'],
+  'admin/statistics': ['adminStatisticsContract'],
 };
 
 const OUTPUTS = Object.entries(ENTRIES).map(([entry, names]) => ({
