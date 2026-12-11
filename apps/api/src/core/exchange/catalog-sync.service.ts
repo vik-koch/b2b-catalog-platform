@@ -4,7 +4,7 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
-import { eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 
 import { slugify } from '@b2b-catalog-platform/shared/core/catalog';
 import {
@@ -25,6 +25,7 @@ import {
 import { Database, Reader, Tx } from '../../platform/db/database';
 import { DRIZZLE } from '../../platform/db/database.module';
 import { excluded } from '../../platform/db/sql-columns';
+import { IndexNow } from '../../platform/index-now/index-now';
 import { OwnershipState } from '../../platform/settings/ownership-state';
 import { LOW_STOCK_THRESHOLD_PIECES } from '../catalog/catalog-config';
 import {
@@ -37,6 +38,7 @@ import {
   productPrices,
   products,
 } from '../catalog/catalog-schema';
+import { categoryPath, productPath } from '../catalog/public-paths';
 import { SYNC_POLICY } from './exchange-config';
 import { syncRuns } from './exchange-schema';
 import { planSync, SyncActions, SyncCatalogState } from './sync-diff';
@@ -78,6 +80,7 @@ export class CatalogSyncService {
     private readonly ownership: OwnershipState,
     private readonly notifications: SyncNotifications,
     private readonly log: SyncRunLog,
+    private readonly indexNow: IndexNow,
   ) {}
 
   private get catalogIsOwned(): boolean {
@@ -145,7 +148,7 @@ export class CatalogSyncService {
     actor: Actor | null,
   ): Promise<SyncCommitResponse & { plan: CatalogSyncPlan }> {
     try {
-      return await this.db.transaction(async (tx) => {
+      const result = await this.db.transaction(async (tx) => {
         const [run] = await tx
           .select()
           .from(syncRuns)
@@ -183,7 +186,7 @@ export class CatalogSyncService {
           staged.parseErrors,
         );
 
-        await this.apply(tx, actions, state);
+        const touched = await this.apply(tx, actions, state);
 
         const [updated] = await tx
           .update(syncRuns)
@@ -201,8 +204,15 @@ export class CatalogSyncService {
           .where(eq(syncRuns.id, id))
           .returning();
 
-        return { run: toSyncRun(updated), applied: plan.summary, plan };
+        return {
+          run: toSyncRun(updated),
+          applied: plan.summary,
+          plan,
+          touched,
+        };
       });
+      await this.announce(result.touched);
+      return { run: result.run, applied: result.applied, plan: result.plan };
     } catch (error) {
       // A refusal leaves the run previewed; it did not fail.
       if (error instanceof HttpException) throw error;
@@ -362,7 +372,7 @@ export class CatalogSyncService {
     tx: Tx,
     actions: SyncActions,
     state: SyncCatalogState,
-  ): Promise<void> {
+  ): Promise<Touched> {
     // In memory, rather than a uniqueness query per created row.
     const takenProductSlugs = new Set(state.products.map((p) => p.slug));
     const takenCategorySlugs = new Set(state.categories.map((c) => c.slug));
@@ -502,7 +512,46 @@ export class CatalogSyncService {
         .set({ deletedAt: null, deletedBy: null, updatedAt: new Date() })
         .where(inArray(products.id, actions.restoreProductIds));
     }
+
+    // Created rows are left out: a product waits unpublished, and a new
+    // category is empty, so neither has a page yet.
+    const categorySlug = new Map(state.categories.map((c) => [c.id, c.slug]));
+    return {
+      productIds: [
+        ...actions.updateProducts.map((update) => update.id),
+        ...actions.softDeleteProductIds,
+        ...actions.restoreProductIds,
+      ],
+      categorySlugs: actions.updateCategories.flatMap(
+        (category) => categorySlug.get(category.id) ?? [],
+      ),
+    };
   }
+
+  /** After the commit: the public pages a run changed or took away. */
+  private async announce(touched: Touched): Promise<void> {
+    const shown = touched.productIds.length
+      ? await this.db
+          .select({ slug: products.slug })
+          .from(products)
+          .where(
+            and(
+              inArray(products.id, touched.productIds),
+              isNotNull(products.publishedAt),
+            ),
+          )
+      : [];
+    this.indexNow.announce([
+      ...shown.map((row) => productPath(row.slug)),
+      ...touched.categorySlugs.map(categoryPath),
+    ]);
+  }
+}
+
+/** What a run wrote that a visitor may have seen. */
+interface Touched {
+  productIds: string[];
+  categorySlugs: string[];
 }
 
 /** The admin editor's slug rule, against the slugs taken so far, this run's

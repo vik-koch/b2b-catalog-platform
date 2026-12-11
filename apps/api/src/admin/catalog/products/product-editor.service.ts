@@ -37,9 +37,11 @@ import {
   counterpartOf,
   involves,
 } from '../../../core/catalog/product-pairings';
+import { productPath } from '../../../core/catalog/public-paths';
 import { Database } from '../../../platform/db/database';
 import { DRIZZLE } from '../../../platform/db/database.module';
 import { excluded } from '../../../platform/db/sql-columns';
+import { IndexNow } from '../../../platform/index-now/index-now';
 import { OwnershipState } from '../../../platform/settings/ownership-state';
 import {
   resolveNewProductSourceId,
@@ -78,6 +80,7 @@ export class ProductEditorService {
     @Inject(LOW_STOCK_THRESHOLD_PIECES) private lowStockFallback: number,
     private readonly ownership: OwnershipState,
     private readonly records: ProductRecords,
+    private readonly indexNow: IndexNow,
   ) {}
 
   /** Whether the exchange owns the catalog (FR-ADM-10); a cached read. */
@@ -149,7 +152,7 @@ export class ProductEditorService {
 
     const links = await this.resolveLinks(input, existing.id);
 
-    return this.db.transaction(async (tx) => {
+    const saved = await this.db.transaction(async (tx) => {
       const [row] = await runUnique(() =>
         tx
           .update(products)
@@ -169,6 +172,13 @@ export class ProductEditorService {
       );
       return this.writeLists(tx, row, input, links);
     });
+    // A draft has no public page; a renamed slug leaves its old one behind.
+    if (existing.publishedAt !== null && existing.deletedAt === null) {
+      this.indexNow.announce(
+        new Set([productPath(existing.slug), productPath(newSlug)]),
+      );
+    }
+    return saved;
   }
 
   /**
