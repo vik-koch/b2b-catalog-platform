@@ -44,6 +44,7 @@ const placed: AdminOrderDetail = {
   termsDate: null,
   taxBasis: 'included',
   changes: [],
+  companyDocument: null,
   documents: [
     {
       kind: 'order-summary' as const,

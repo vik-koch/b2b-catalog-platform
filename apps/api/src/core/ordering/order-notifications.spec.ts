@@ -73,6 +73,24 @@ describe('OrderNotifications', () => {
     expect(staff.attachments ?? []).toEqual([]);
   });
 
+  it('attaches the invoiced company’s document to the shop’s mail only (FR-CART-12)', async () => {
+    const document = {
+      fileName: 'Firmenprofil.pdf',
+      contentType: 'application/pdf',
+      bytes: Buffer.from('%PDF-'),
+    };
+
+    notifications.placed(demoAdminOrder, 'tok-123', [], document);
+    await settle();
+
+    const [[, customer], [staffMail, staff]] = send.mock.calls;
+    expect(customer.attachments ?? []).toEqual([]);
+    expect(staff.attachments).toEqual([document]);
+    expect(staffMail.rows).toContainEqual(
+      expect.objectContaining({ value: 'Firmenprofil.pdf' }),
+    );
+  });
+
   describe('a mailer that throws', () => {
     // Each mail is sent independently, so one provider hiccup must not swallow
     // the other message as well.

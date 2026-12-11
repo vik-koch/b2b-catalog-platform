@@ -6,6 +6,7 @@ Order: CK-260826-4831
 Account: alex@example.com
 Contact: Alex Fischer · +49 40 1234567 · alex@example.com
 Invoiced to: Kontor GmbH · DE123456789
+Company document (attached): Firmenprofil.pdf
 How it arrives: Delivery
 Payment: Bank transfer
 Order total: 126,00 € · incl. 19 % VAT

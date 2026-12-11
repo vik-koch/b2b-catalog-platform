@@ -249,7 +249,7 @@ describe("Removing a guest order's personal details (NFR-LEGAL-14)", () => {
       expect(rows).toEqual([
         {
           subject: 'order',
-          categories: ['order-details', 'order-documents'],
+          categories: ['order-details', 'order-documents', 'company-document'],
           reason: 'request',
           destroyedBy: adminId,
           destroyedByEmail: ADMIN_EMAIL,

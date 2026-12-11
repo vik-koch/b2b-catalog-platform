@@ -42,3 +42,17 @@ export function orderDocumentPath(
 export function generatedSummaryFileName(reference: string): string {
   return `${reference}.pdf`;
 }
+
+/** The invoiced company's own document (FR-CART-12), beside the order's
+ * documents and read the same two ways. */
+export const ORDER_COMPANY_DOCUMENT = 'company-document';
+
+export function orderCompanyDocumentPath(
+  by: { reference: string } | { token: string },
+): string {
+  const where =
+    'token' in by
+      ? `by-token/${encodeURIComponent(by.token)}`
+      : encodeURIComponent(by.reference);
+  return `${ORDER_DOCUMENT_PATH}/${where}/${ORDER_COMPANY_DOCUMENT}`;
+}

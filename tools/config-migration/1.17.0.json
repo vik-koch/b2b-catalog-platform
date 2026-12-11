@@ -134,6 +134,9 @@
     },
     "texts/admin.json:accounts.users.detail.companyDocument.error": {
       "new": "That file could not be used. Attach a PDF, JPEG or PNG under {size} MB that is not protected by a password."
+    },
+    "texts/mail.json:ordering.newOrder.documentLabel": {
+      "new": "Company document (attached)"
     }
   },
   "drop": [],

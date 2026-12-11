@@ -411,7 +411,7 @@ export function buildMailPreviews(
       group: 'Orders',
       title: 'New order (to the shop)',
       note: 'The staff notification, linking into the admin order view.',
-      content: newOrderMail(order, currency, text, common),
+      content: newOrderMail(order, currency, text, common, 'Firmenprofil.pdf'),
     },
     {
       slug: 'order-cancelled-staff',

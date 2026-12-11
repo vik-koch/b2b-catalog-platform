@@ -15,6 +15,8 @@ export function newOrderMail(
   currency: MoneyFormat,
   text: MailText,
   common: SharedText,
+  /** The attached company document's name (FR-CART-12). */
+  companyDocument?: string,
 ): MailContent {
   const t = orderingMail(text).newOrder;
   const names = sharedOrderingText(common).order;
@@ -45,6 +47,9 @@ export function newOrderMail(
         ].join(' · '),
       },
       { label: names.invoicedTo, value: party },
+      ...(companyDocument
+        ? [{ label: t.documentLabel, value: companyDocument }]
+        : []),
       {
         label: sharedOrderingText(common).fulfilment.label,
         value: order.pickup

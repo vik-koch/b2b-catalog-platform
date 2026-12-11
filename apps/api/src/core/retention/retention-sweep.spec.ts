@@ -224,7 +224,7 @@ describe('RetentionSweep.sweepOrders', () => {
     ]);
 
     const record = {
-      categories: ['order-details', 'order-documents'],
+      categories: ['order-details', 'order-documents', 'company-document'],
       reason: 'retention-ended',
       destroyedBy: null,
       destroyedByEmail: null,

@@ -18,6 +18,7 @@ import { Database } from '../../platform/db/database';
 import { DRIZZLE } from '../../platform/db/database.module';
 import { MailAttachment } from '../../platform/mail/mailer';
 import { MEDIA_STORE, MediaStore } from '../../platform/media/media-store';
+import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { OrderPdf } from './order-pdf';
 import { orderDocuments, orderRevisions, orders } from './ordering-schema';
 
@@ -39,7 +40,25 @@ export class OrderDocumentsService {
     @Inject(DRIZZLE) private readonly db: Database,
     @Inject(MEDIA_STORE) private readonly store: MediaStore,
     private readonly pdf: OrderPdf,
+    private readonly visitorFiles: VisitorFiles,
   ) {}
+
+  /** The invoiced company's own document (FR-CART-12), for a reader the
+   * caller has already found entitled to the order. */
+  async companyDocument(reference: string): Promise<ServedDocument> {
+    const [row] = await this.db
+      .select({ id: orders.companyDocumentId })
+      .from(orders)
+      .where(eq(orders.reference, reference));
+    const file = row?.id ? await this.visitorFiles.read(row.id) : null;
+    if (!file) {
+      throw new NotFoundException({
+        code: 'document-not-found',
+        message: 'No such document on this order',
+      });
+    }
+    return file;
+  }
 
   /**
    * What the customer may open: the summary always, and a supplied file unless

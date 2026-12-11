@@ -116,6 +116,7 @@
       "preheader": "A customer has sent an order request.",
       "heading": "New order request",
       "body": "A customer has sent an order request. Open it to check the lines and the price, then confirm it with them.",
+      "documentLabel": "Company document (attached)",
       "action": "Open the order"
     },
     "orderCancelled": {

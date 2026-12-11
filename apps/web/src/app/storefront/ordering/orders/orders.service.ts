@@ -36,6 +36,7 @@ export type SubmitOrderResult =
         | 'staff-cannot-order'
         | 'pairing-unsatisfied'
         | 'preferred-date-unavailable'
+        | 'file-expired'
         | 'rejected';
     }
   | { ok: false; code: 'cart-changed'; preview: CartPreview };

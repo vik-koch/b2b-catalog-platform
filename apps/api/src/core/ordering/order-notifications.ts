@@ -49,6 +49,9 @@ export class OrderNotifications {
     /** The accepted terms as a document, where the deployment attaches them
      * (NFR-LEGAL-10). */
     attachments: readonly MailAttachment[] = [],
+    /** The invoiced company's own document (FR-CART-12): staff's only, so the
+     * shop never sends a file a stranger chose to an address they typed. */
+    companyDocument: MailAttachment | null = null,
   ): Promise<void> {
     // To the order's contact, not the account: a guest has none, and a customer
     // may have named a colleague. The token travels only where it is the only
@@ -67,12 +70,19 @@ export class OrderNotifications {
     );
 
     await this.mail.dispatch(
-      newOrderMail(order, this.currency, this.text, this.common),
+      newOrderMail(
+        order,
+        this.currency,
+        this.text,
+        this.common,
+        companyDocument?.fileName,
+      ),
       {
         // A deployment that lost it logs one failed mail, not the customer's.
         to: staffInbox(),
         // A manager on a phone replies to the customer, not the shop's inbox.
         replyTo: order.contact.email,
+        attachments: companyDocument ? [companyDocument] : [],
       },
       'staff order notification',
     );
