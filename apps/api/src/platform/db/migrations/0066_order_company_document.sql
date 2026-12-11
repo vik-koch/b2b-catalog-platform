@@ -1,0 +1,2 @@
+ALTER TABLE "orders" ADD COLUMN "companyDocumentId" uuid;--> statement-breakpoint
+ALTER TABLE "orders" ADD CONSTRAINT "orders_companyDocumentId_visitor_files_id_fk" FOREIGN KEY ("companyDocumentId") REFERENCES "public"."visitor_files"("id") ON DELETE set null ON UPDATE no action;

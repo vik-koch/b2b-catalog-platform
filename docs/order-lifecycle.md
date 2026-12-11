@@ -191,7 +191,10 @@ Neither reaches an order whose personal details have been removed
 ([NFR-LEGAL-14](requirements.md#nfr-legal-14)). It is finished for good: no
 move, no adjustment, no mail to a customer whose address is gone, from a manager
 or from an exchange (`personal-data-removed`). Only a payment can still be
-recorded against it.
+recorded against it. The removal takes the shop's supplied files with it, and
+the invoiced company's own document
+([FR-CART-12](requirements.md#fr-cart-12)), which belongs to the order rather
+than to a version.
 
 ## What an order deliberately cannot do
 

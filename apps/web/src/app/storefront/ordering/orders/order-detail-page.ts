@@ -74,10 +74,11 @@ import { OrderHeading } from './ui/order-heading';
             [taxRates]="taxRates()"
             [taxBasis]="detail.taxBasis"
           />
-          @if (detail.documents.length) {
+          @if (detail.documents.length || detail.companyDocument) {
             <app-order-documents-list
               class="mt-5"
               [documents]="detail.documents"
+              [companyDocument]="detail.companyDocument"
               [by]="{ reference: detail.reference }"
             />
           }

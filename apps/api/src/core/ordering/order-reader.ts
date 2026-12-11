@@ -15,10 +15,14 @@ import {
   PaymentState,
   StaffOrderSort,
 } from '@b2b-catalog-platform/shared/core/ordering';
-import { Pagination } from '@b2b-catalog-platform/shared/platform';
+import {
+  Pagination,
+  VisitorFileMime,
+} from '@b2b-catalog-platform/shared/platform';
 
 import { Database } from '../../platform/db/database';
 import { DRIZZLE } from '../../platform/db/database.module';
+import { visitorFiles } from '../../platform/db/schema';
 import { users } from '../accounts/accounts-schema';
 import { products } from '../catalog/catalog-schema';
 import { publiclyVisible } from '../catalog/product-view';
@@ -101,6 +105,25 @@ export class OrderReader {
       statuses: [...new Set(told.map((row) => row.status as OrderStatus))],
       newestChange: highest(rows.filter((row) => row.kind === 'adjustment')),
     };
+  }
+
+  /** The invoiced company's document (FR-CART-12): the order's, whichever
+   * version is read. */
+  private async companyDocument(
+    orderId: string,
+  ): Promise<OrderDetail['companyDocument']> {
+    const [row] = await this.db
+      .select({
+        fileName: visitorFiles.fileName,
+        contentType: visitorFiles.contentType,
+        byteSize: visitorFiles.byteSize,
+      })
+      .from(orders)
+      .innerJoin(visitorFiles, eq(visitorFiles.id, orders.companyDocumentId))
+      .where(eq(orders.id, orderId));
+    return row
+      ? { ...row, contentType: row.contentType as VisitorFileMime }
+      : null;
   }
 
   /** The customer's own view: the version they were last told about, which is
@@ -373,6 +396,7 @@ export class OrderReader {
       statusReason: row.statusReason,
       termsDate: row.termsDate?.toISOString() ?? null,
       taxBasis: row.taxBasis as TaxBasis,
+      companyDocument: await this.companyDocument(row.id),
       // Up to this version: later changes were not part of what it said.
       changes: await this.adjustmentNotes(
         row.id,

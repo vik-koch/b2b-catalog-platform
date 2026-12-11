@@ -25,6 +25,8 @@ import {
 import { PairingUnsatisfiedException } from '../../core/ordering/pairing-unsatisfied-exception';
 import { TermsPdf } from '../../core/ordering/terms-pdf';
 import { Database } from '../../platform/db/database';
+import { VisitorFileRefused } from '../../platform/visitor-files/visitor-file';
+import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { CheckoutService } from './checkout.service';
 
 /**
@@ -126,6 +128,7 @@ function testDb(
       ]),
   };
 
+  const updates: Record<string, unknown>[] = [];
   const db = {
     select: () => select,
     transaction: (run: (tx: unknown) => Promise<unknown>) =>
@@ -154,7 +157,12 @@ function testDb(
           },
         }),
         // The pointer from the order to the revision it now shows.
-        update: () => ({ set: () => ({ where: () => Promise.resolve() }) }),
+        update: () => ({
+          set: (values: Record<string, unknown>) => {
+            updates.push(values);
+            return { where: () => Promise.resolve() };
+          },
+        }),
       }) as Promise<unknown>,
   } as unknown as Database;
 
@@ -169,7 +177,7 @@ function testDb(
     (inserts.find((entry) => entry.table === orderItems)?.values ??
       []) as Record<string, unknown>[];
 
-  return { db, orderRows, revisionRows, itemRows, attempted };
+  return { db, orderRows, revisionRows, itemRows, attempted, updates };
 }
 
 const locations: PickupLocation[] = [
@@ -198,6 +206,7 @@ function service(
   pairingsEnforced = false,
   customerTypes: readonly CustomerType[] = ['person', 'company'],
   timeZone = 'UTC',
+  visitorFiles: Partial<VisitorFiles> = {},
 ) {
   const addresses = { assertValid: vi.fn() } as unknown as AddressesService;
   // The mails are sent from a placed order and never allowed to fail it; what
@@ -225,6 +234,7 @@ function service(
     false,
     { basis: 'included', rate: 19, statedAtPrices: true },
     timeZone,
+    visitorFiles as VisitorFiles,
   );
 }
 
@@ -601,6 +611,60 @@ describe('CheckoutService.submit', () => {
     expect(revisionRows()[0]).toMatchObject({
       partyName: 'Nordwerk AG',
       partyRegistrationId: 'DE987654321',
+    });
+  });
+
+  describe('with the invoiced company’s document (FR-CART-12)', () => {
+    const named = submission({
+      party: { name: 'Nordwerk AG', registrationId: 'DE987654321' },
+      companyDocument: 'staged-token',
+    });
+
+    it('claims it in the order’s own transaction and keeps it on the order', async () => {
+      const { db, updates } = testDb();
+      const claim = vi.fn().mockResolvedValue({ id: 'file-1' });
+
+      await service(db, true, false, undefined, 'UTC', { claim }).submit(
+        named,
+        'user-1',
+        null,
+      );
+
+      expect(claim).toHaveBeenCalledWith('staged-token', expect.anything());
+      expect(updates).toContainEqual(
+        expect.objectContaining({ companyDocumentId: 'file-1' }),
+      );
+    });
+
+    it('refuses a file no longer staged, by its code', async () => {
+      const { db } = testDb();
+      const claim = vi
+        .fn()
+        .mockRejectedValue(new VisitorFileRefused('file-expired'));
+
+      await expect(
+        service(db, true, false, undefined, 'UTC', { claim }).submit(
+          named,
+          'user-1',
+          null,
+        ),
+      ).rejects.toMatchObject({ response: { code: 'file-expired' } });
+    });
+
+    it('claims nothing where none was sent', async () => {
+      const { db, updates } = testDb();
+      const claim = vi.fn();
+
+      await service(db, true, false, undefined, 'UTC', { claim }).submit(
+        submission(),
+        'user-1',
+        null,
+      );
+
+      expect(claim).not.toHaveBeenCalled();
+      expect(updates).toContainEqual(
+        expect.objectContaining({ companyDocumentId: null }),
+      );
     });
   });
 

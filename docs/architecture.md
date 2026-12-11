@@ -89,7 +89,10 @@ flowchart TB
   uploaded ([ADR 0021](adr/0021-media-uploads-behind-a-store-port.md),
   [ADR 0048](adr/0048-store-product-documents-unmodified.md)). A document file kept for
   signed-in visitors moves under `private/`, which nginx refuses, and the API serves it to a
-  session ([ADR 0075](adr/0075-serve-a-kept-document-through-the-api.md)).
+  session ([ADR 0075](adr/0075-serve-a-kept-document-through-the-api.md)). A file a visitor
+  sends is rebuilt and staged under `private/` until the form it came with claims it; the
+  retention sweep deletes one left unclaimed
+  ([ADR 0076](adr/0076-rebuild-a-file-a-visitor-sends.md)).
 - **The config directory** is mounted read-only into both apps and loaded whole at boot: the
   shop's facts, switches, texts and branding
   ([ADR 0018](adr/0018-unified-deployment-config-directory.md)).
@@ -173,7 +176,7 @@ flowchart TB
   exchange -->|8| accounts
   exchange -->|13| catalog
   ordering -->|8| site
-  ordering -->|31| accounts
+  ordering -->|33| accounts
   ordering -->|32| catalog
   accounts -->|15| site
   accounts -->|5| catalog
@@ -184,7 +187,7 @@ flowchart TB
 | accounts  | catalog  |   2 |         0 |   3 |      |
 | accounts  | site     |   7 |         2 |   6 |      |
 | ordering  | catalog  |  13 |         4 |  15 |      |
-| ordering  | accounts |  10 |         4 |  17 |      |
+| ordering  | accounts |  10 |         4 |  19 |      |
 | ordering  | site     |   5 |         0 |   3 |      |
 | exchange  | catalog  |   8 |         4 |   1 |      |
 | exchange  | accounts |   5 |         2 |   1 |      |

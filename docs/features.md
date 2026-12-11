@@ -90,6 +90,12 @@ What it deliberately does not do is in [scope-and-limitations.md](scope-and-limi
   and the customer receives a link to choose a password. Staff can also invite a customer
   directly. [FR-AUTH-01](requirements.md#fr-auth-01), [FR-AUTH-04](requirements.md#fr-auth-04),
   [FR-AUTH-09](requirements.md#fr-auth-09), [FR-AUTH-11](requirements.md#fr-auth-11)
+- **A company's own document** — a company registering, or an order invoiced to a company
+  the shop does not know, may carry one PDF or picture about it. The platform rebuilds the
+  file before anyone sees it, mails it to staff only, and removes it with the personal data
+  it belongs to. Staff replace or remove it on the account; the customer can open it.
+  [FR-AUTH-14](requirements.md#fr-auth-14), [FR-CART-12](requirements.md#fr-cart-12),
+  [NFR-SEC-11](requirements.md#nfr-sec-11)
 - **Customer kinds** — a deployment sells to companies, private persons or both, and that
   rule holds everywhere an account or an order is written.
   [FR-AUTH-13](requirements.md#fr-auth-13)

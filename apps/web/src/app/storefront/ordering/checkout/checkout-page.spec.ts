@@ -32,6 +32,7 @@ import { defaultStorefrontText } from '../../../platform/config/storefront-text.
 import { SUGGESTIONS_ENABLED } from '../../../platform/config/suggestions-enabled';
 import { provideDigitMaskFormat } from '../../../platform/contact-fields';
 import { AccountService } from '../../accounts/account/account.service';
+import { VisitorFilesService } from '../../platform/visitor-files.service';
 import { defaultStorefrontSiteText } from '../../site/site-text.fixture';
 import { CartService } from '../cart/cart.service';
 import { defaultStorefrontOrderingText } from '../ordering-text.fixture';
@@ -126,8 +127,17 @@ let releaseProfile: () => void = () => undefined;
 let sent: OrderSubmission[] = [];
 let submitted = vi.fn();
 
+/** What staging a company document answers with; set per test. */
+let staged: ReturnType<typeof vi.fn<VisitorFilesService['stage']>>;
+
 async function render(options: Options = {}) {
   sent = [];
+  staged = vi.fn<VisitorFilesService['stage']>().mockResolvedValue({
+    token: 'staged-token',
+    fileName: 'Nordwerk.pdf',
+    contentType: 'application/pdf',
+    byteSize: 2048,
+  });
   submitted = vi.fn(async (order: OrderSubmission) => {
     sent.push(order);
     return (
@@ -175,6 +185,7 @@ async function render(options: Options = {}) {
           submit: submitted,
         },
       },
+      { provide: VisitorFilesService, useValue: { stage: staged } },
       {
         provide: PageService,
         useValue: {
@@ -1283,6 +1294,106 @@ describe('CheckoutPage', () => {
       } finally {
         vi.useRealTimers();
       }
+    });
+  });
+
+  describe('the named company’s document (FR-CART-12)', () => {
+    /** Another company, named in full, so the order can be sent. */
+    const nameCompany = async (page: Awaited<ReturnType<typeof render>>) => {
+      page.drafts.patch({ party: 'company' });
+      await page.settle();
+      page.type('#party-companyName', 'Nordwerk AG');
+      page.type('#party-companyId', 'DE987654321');
+      await page.settle();
+    };
+    const pickFile = async (page: Awaited<ReturnType<typeof render>>) => {
+      const picker = page.el.querySelector<HTMLInputElement>(
+        'app-visitor-file-field input[type="file"]',
+      );
+      if (!picker) throw new Error('No company document field');
+      const file = new File(['%PDF-'], 'Nordwerk.pdf', {
+        type: 'application/pdf',
+      });
+      Object.defineProperty(picker, 'files', { value: [file] });
+      picker.dispatchEvent(new Event('change'));
+      await new Promise((resolve) => setTimeout(resolve));
+      await page.settle();
+    };
+
+    it('is asked only for a company the order names', async () => {
+      const page = await render();
+      expect(page.text()).not.toContain(text.party.companyDocument);
+
+      await nameCompany(page);
+
+      expect(page.text()).toContain(text.party.companyDocument);
+    });
+
+    it('sits under the company an account names', async () => {
+      const page = await render();
+      await nameCompany(page);
+
+      expect(
+        page.el.querySelector('app-party-choice app-visitor-file-field'),
+      ).not.toBeNull();
+    });
+
+    it('sits under a guest’s company, before its contact', async () => {
+      const page = await render({ guest: true });
+      page.drafts.patch({ party: 'company' });
+      await page.settle();
+
+      const field = page.el.querySelector(
+        'app-guest-details app-visitor-file-field',
+      );
+      const contact = page.el.querySelector('#contact-name');
+      if (!field || !contact) throw new Error('No document or contact field');
+      expect(
+        field.compareDocumentPosition(contact) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it('is sent with the order, and read back before it goes', async () => {
+      const page = await render();
+      await nameCompany(page);
+      await pickFile(page);
+
+      await page.review();
+      expect(page.text()).toContain('Nordwerk.pdf');
+      page.button(text.submit)?.click();
+      await page.settle();
+
+      expect(sent[0]).toMatchObject({ companyDocument: 'staged-token' });
+    });
+
+    it('is not sent once the order goes back to the account’s own party', async () => {
+      const page = await render();
+      await nameCompany(page);
+      await pickFile(page);
+
+      page.drafts.patch({ party: 'account' });
+      await page.review();
+      page.button(text.submit)?.click();
+      await page.settle();
+
+      expect(sent[0].companyDocument).toBeUndefined();
+    });
+
+    it('is asked for again when the shop no longer keeps it', async () => {
+      const page = await render({
+        submit: { ok: false, code: 'file-expired' },
+      });
+      await nameCompany(page);
+      await pickFile(page);
+
+      await page.review();
+      page.button(text.submit)?.click();
+      await page.settle();
+
+      expect(page.text()).toContain(text.errors.companyDocumentExpired);
+      expect(page.text()).not.toContain(text.review.title);
+      expect(page.text()).not.toContain('Nordwerk.pdf');
     });
   });
 });

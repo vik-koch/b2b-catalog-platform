@@ -414,7 +414,9 @@
         "other": "Somebody else",
         "personName": "Their name",
         "nameRequired": "Please give the name we should invoice.",
-        "otherNotice": "We will confirm the price with you — your agreed prices belong to your own account."
+        "otherNotice": "We will confirm the price with you — your agreed prices belong to your own account.",
+        "companyDocument": "Company document",
+        "companyDocumentHint": "For a company we have not invoiced before: a company profile or register extract with its address and details."
       },
       "addresses": {
         "deliveryHeading": "Where should we deliver?",
@@ -476,6 +478,7 @@
         "cartChanged": "Prices or quantities in your cart changed while you were filling this in — please check your order and send it again.",
         "pairingUnsatisfied": "Some of the products in your cart are missing what they are sold with.",
         "preferredDateUnavailable": "The day you asked for is no longer on offer. Please choose another below.",
+        "companyDocumentExpired": "The company document is no longer with us. Choose it again, then send the order.",
         "generic": "Something went wrong sending your order. Please try again.",
         "staffAccount": "Staff accounts cannot place order requests — an order needs a customer account, which is what carries the agreed prices and the delivery address. Sign in as a customer to try the checkout."
       },
@@ -529,7 +532,8 @@
         "documents": {
           "heading": "Documents",
           "summary": "Your order as a PDF",
-          "paymentInstructions": "How to pay"
+          "paymentInstructions": "How to pay",
+          "companyDocument": "Company document"
         }
       },
       "public": {

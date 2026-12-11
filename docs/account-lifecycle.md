@@ -48,7 +48,9 @@ Two of those are ends, and they are not the same end. A **declined**
 registration is deleted outright — nothing was ever an account, so there is no
 row to keep and nobody to write to. An **anonymized** one is kept forever with
 every personal field cleared, because the orders it placed still have to refer
-to something.
+to something. Either way, the company document the account carried
+([FR-AUTH-14](requirements.md#fr-auth-14)) is deleted with it, after the
+transaction, as files do not roll back.
 
 **Role is not the price group.** The role (`admin`, `manager`, `user`) is
 authorization. The price group is a separate field, assigned on approval, only

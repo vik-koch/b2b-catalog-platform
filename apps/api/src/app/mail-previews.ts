@@ -299,7 +299,7 @@ export function buildMailPreviews(
       slug: 'new-registration',
       group: 'Signing up and getting in',
       title: 'New registration (to the shop)',
-      note: 'Everything the applicant submitted, for a manager deciding whether they are a customer the shop knows.',
+      note: 'Everything the applicant submitted, for a manager deciding whether they are a customer the shop knows. A company’s own document, where it sent one, travels as an attachment: the applicant’s confirmation never carries it.',
       content: newRegistrationMail(
         {
           email: 'jane@example.com',
@@ -410,8 +410,8 @@ export function buildMailPreviews(
       slug: 'new-order',
       group: 'Orders',
       title: 'New order (to the shop)',
-      note: 'The staff notification, linking into the admin order view.',
-      content: newOrderMail(order, currency, text, common),
+      note: 'The staff notification, linking into the admin order view. The named company’s own document, where the order carries one, travels as an attachment; the customer’s receipt never carries it.',
+      content: newOrderMail(order, currency, text, common, 'Firmenprofil.pdf'),
     },
     {
       slug: 'order-cancelled-staff',

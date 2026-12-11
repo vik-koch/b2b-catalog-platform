@@ -1,7 +1,10 @@
 import { Controller, Get, Param, Res } from '@nestjs/common';
 import type { Response } from 'express';
 
-import { OrderDetail } from '@b2b-catalog-platform/shared/core/ordering';
+import {
+  ORDER_COMPANY_DOCUMENT,
+  OrderDetail,
+} from '@b2b-catalog-platform/shared/core/ordering';
 import { AuthUser } from '@b2b-catalog-platform/shared/platform';
 
 import { Auth } from '../../platform/auth/auth.decorator';
@@ -14,7 +17,8 @@ import {
 import { OrderReader } from './order-reader';
 
 /**
- * Reading an order's documents (FR-ORD-05, FR-ACC-02): raw bytes, so
+ * Reading an order's documents (FR-ORD-05, FR-ACC-02), and the invoiced
+ * company's own (FR-CART-12), whoever may read the order: raw bytes, so
  * not an oRPC contract. Access is the order's own, enforced by reading the
  * order as this caller may: staff any, a customer their own, a link by its
  * token. Shared by staff and customers, hence core.
@@ -42,6 +46,10 @@ export class OrderDocumentsController {
     const order: OrderDetail = staff
       ? await this.orders.getForStaff(reference)
       : await this.orders.getForUser(user.id, reference);
+    if (kind === ORDER_COMPANY_DOCUMENT) {
+      this.serve(response, await this.documents.companyDocument(reference));
+      return;
+    }
     this.serve(
       response,
       await this.documents.read(
@@ -61,6 +69,13 @@ export class OrderDocumentsController {
     @Res() response: Response,
   ): Promise<void> {
     const order = await this.orders.getByToken(token);
+    if (kind === ORDER_COMPANY_DOCUMENT) {
+      this.serve(
+        response,
+        await this.documents.companyDocument(order.reference),
+      );
+      return;
+    }
     this.serve(
       response,
       await this.documents.read(

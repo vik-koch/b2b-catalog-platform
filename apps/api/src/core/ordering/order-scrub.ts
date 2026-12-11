@@ -9,6 +9,7 @@ import { orderItems, orderRevisions, orders } from './ordering-schema';
 export const ORDER_REMOVAL_CATEGORIES: readonly DestructionCategory[] = [
   'order-details',
   'order-documents',
+  'company-document',
 ];
 
 type Writer = Pick<Database, 'update' | 'select'>;

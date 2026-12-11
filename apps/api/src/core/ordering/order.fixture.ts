@@ -27,6 +27,7 @@ export const demoAdminOrder: AdminOrderDetail = {
   notifiedStatuses: ['requested'],
   changes: [],
   // The generated summary, which every order has and no order stores.
+  companyDocument: null,
   documents: [
     {
       kind: 'order-summary',

@@ -1141,6 +1141,7 @@
           "heading": "Documents",
           "summary": "Order summary",
           "paymentInstructions": "Payment instructions",
+          "companyDocument": "Company document",
           "generated": "Drawn by the shop system",
           "supplied": "Uploaded {date}",
           "outdated": "Uploaded against version {number}; this order is on {current}.",

@@ -12,7 +12,10 @@ import {
   orderSummarySchema,
   transitionErrors,
 } from '../../core/ordering/orders.contract';
-import { commonAuthErrors } from '../../platform/api-error';
+import {
+  commonAuthErrors,
+  visitorFileClaimErrors,
+} from '../../platform/api-error';
 import { paginationSchema } from '../../platform/pagination.contract';
 
 /** Every refusal the checkout can give. */
@@ -27,6 +30,7 @@ const submissionErrors = {
   /** Today, a weekend or a day gone by in the shop (FR-CART-07): most often
    * a checkout left open past midnight. */
   'preferred-date-unavailable': { status: 400 },
+  ...visitorFileClaimErrors,
   /** The deployment enforces pairings (FR-SET-04). Not `cart-changed`: the
    * cart is exactly the one the customer was shown. */
   'pairing-unsatisfied': {

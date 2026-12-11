@@ -1,6 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 
+import { CompanyDocument } from '@b2b-catalog-platform/shared/core/accounts';
 import {
+  orderCompanyDocumentPath,
   OrderDocument,
   orderDocumentPath,
 } from '@b2b-catalog-platform/shared/core/ordering';
@@ -49,19 +51,32 @@ export class OrderDocumentsList {
   private readonly sizes = inject(SHARED_TEXT).fileSize;
 
   readonly documents = input.required<readonly OrderDocument[]>();
+  /** The invoiced company's own (FR-CART-12), after the shop's. */
+  readonly companyDocument = input<CompanyDocument | null>(null);
   readonly by = input.required<{ reference: string } | { token: string }>();
 
-  protected readonly rows = computed(() =>
-    this.documents().map((document) => ({
-      kind: document.kind,
+  protected readonly rows = computed(() => {
+    const rows = this.documents().map((document) => ({
+      kind: document.kind as string,
       label:
         document.kind === 'payment-instructions'
           ? this.text.paymentInstructions
           : this.text.summary,
       caption: this.caption(document),
       href: orderDocumentPath(document.kind, this.by()),
-    })),
-  );
+    }));
+    const company = this.companyDocument();
+    if (company) {
+      rows.push({
+        kind: 'company-document',
+        label: this.text.companyDocument,
+        // Its own name too: the customer chose it, and may have sent several.
+        caption: `${company.fileName} · ${documentFileCaption(company, this.sizes)}`,
+        href: orderCompanyDocumentPath(this.by()),
+      });
+    }
+    return rows;
+  });
 
   /** "PDF · 240 kB"; a generated summary has no size until drawn. */
   private caption(document: OrderDocument): string {

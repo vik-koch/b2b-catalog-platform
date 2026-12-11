@@ -4,12 +4,16 @@ import {
   companyRegistrationIdSchema,
   lowercaseEmailField,
 } from '../../platform/contact-config';
-import { honeypotField } from '../../platform/form-fields.contract';
+import {
+  honeypotField,
+  visitorFileTokenField,
+} from '../../platform/form-fields.contract';
 import { PERSON_NAME_MAX_LENGTH } from '../../platform/person-name';
 import {
   addressInputSchema,
   countryCodeSchema,
 } from '../accounts/address.contract';
+import { companyDocumentSchema } from '../accounts/users.contract';
 import {
   catalogImageSchema,
   productUnitSchema,
@@ -119,10 +123,22 @@ export const orderSubmissionSchema = z
     preferredDate: z.iso.date().nullable(),
     customerNote: z.string().trim().min(1).max(ORDER_NOTE_MAX).nullable(),
     expectedTotalMinor: z.number().int().nonnegative(),
+    /** What the invoiced company sent about itself (FR-CART-12), staged
+     * beforehand. */
+    companyDocument: visitorFileTokenField.optional(),
     website: honeypotField,
   })
   .strict()
-  .refine(hasOneDestination, { message: DESTINATION_MESSAGE });
+  .refine(hasOneDestination, { message: DESTINATION_MESSAGE })
+  // Only for a company named on the order: the account's own needs none, as
+  // its registration carried one.
+  .refine(
+    (order) => !order.companyDocument || Boolean(order.party?.registrationId),
+    {
+      message: 'A company document belongs to a company the order names.',
+      path: ['companyDocument'],
+    },
+  );
 export type OrderSubmission = z.infer<typeof orderSubmissionSchema>;
 
 /**
@@ -242,6 +258,9 @@ export const orderDetailSchema = orderSummarySchema.extend({
   lines: z.array(orderLineSchema),
   shipment: cartPreviewSchema.shape.shipment,
   documents: z.array(orderDocumentSchema),
+  /** The invoiced company's own document (FR-CART-12), read from
+   * `orderCompanyDocumentPath`. Kept apart from `documents`, the shop's. */
+  companyDocument: companyDocumentSchema.nullable(),
 });
 export type OrderDetail = z.infer<typeof orderDetailSchema>;
 

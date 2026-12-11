@@ -37,6 +37,7 @@ const placed: OrderDetail = {
   taxBasis: 'included',
   changes: [],
   // The generated summary: every order has one, and no order stores it.
+  companyDocument: null,
   documents: [
     {
       kind: 'order-summary' as const,

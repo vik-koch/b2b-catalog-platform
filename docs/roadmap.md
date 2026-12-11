@@ -1077,7 +1077,9 @@ Notes:
   privately, mailed to staff only, and removed with the personal data it belongs to. The platform
   rebuilds every such file rather than trusting it: a picture is encoded again, and a PDF is
   copied page by page without its scripts. Word files are left out, as converting them would need
-  an office suite beside the shop.
+  an office suite beside the shop. The file is sent the moment it is picked, so a refusal is
+  told beside the field. Once sent, the customer can open it but not change it, like the other
+  details the account was approved on; staff replace or remove it on the customer's word.
 - **Shared links and search results show more** (planned 2026-12-10,
   [NFR-SEO-06](requirements.md#nfr-seo-06)/[07](requirements.md#nfr-seo-07)/[08](requirements.md#nfr-seo-08)).
   A page carried a title and a description only, so a link pasted into a messenger showed a

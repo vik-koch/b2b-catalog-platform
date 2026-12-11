@@ -52,6 +52,8 @@ export const orderingMailTextShape = {
       preheader: z.string(),
       heading: z.string(),
       body: z.string(),
+      /** Beside the attached file's name (FR-CART-12). */
+      documentLabel: z.string(),
       action: z.string(),
     })
     .strict(),

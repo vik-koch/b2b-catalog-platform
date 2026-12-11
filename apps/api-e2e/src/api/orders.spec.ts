@@ -126,6 +126,8 @@ const ORDER_DETAIL_KEYS = [
   // What the reader can open on it (FR-ORD-05). On the customer's list too:
   // the summary is theirs to keep.
   'documents',
+  // The invoiced company's own (FR-CART-12), null on most orders.
+  'companyDocument',
 ].sort();
 /** What staff see on top: the list it was priced from, who placed it, and the
  * lines in basis units (FR-UNIT-04). */

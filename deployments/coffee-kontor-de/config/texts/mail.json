@@ -116,6 +116,7 @@
       "preheader": "Ein Kunde hat eine Bestellanfrage geschickt.",
       "heading": "Neue Bestellanfrage",
       "body": "Ein Kunde hat eine Bestellanfrage geschickt. Öffnen Sie sie, prüfen Sie Positionen und Preis und bestätigen Sie sie dann mit dem Kunden.",
+      "documentLabel": "Firmendokument (im Anhang)",
       "action": "Bestellung öffnen"
     },
     "orderCancelled": {

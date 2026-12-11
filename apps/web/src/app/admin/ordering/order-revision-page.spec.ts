@@ -31,6 +31,7 @@ const address = {
 const version: OrderRevision = {
   reference: 'DEMO-260826-4831',
   taxBasis: 'included',
+  companyDocument: null,
   documents: [
     {
       kind: 'order-summary',

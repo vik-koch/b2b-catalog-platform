@@ -32,7 +32,7 @@ import {
   PAYMENT_STATES,
 } from '@b2b-catalog-platform/shared/core/ordering';
 
-import { identities } from '../../platform/db/schema';
+import { identities, visitorFiles } from '../../platform/db/schema';
 import { oneOf } from '../../platform/db/sql-columns';
 import { users } from '../accounts/accounts-schema';
 import { products } from '../catalog/catalog-schema';
@@ -105,6 +105,13 @@ export const orders = pgTable(
     /** The tax basis at submission (NFR-LEGAL-11). A shop that becomes liable
      * while the order is open does not turn its quoted prices into net ones. */
     taxBasis: varchar('taxBasis', { length: 16 }).notNull(),
+    /** What the invoiced company sent about itself (FR-CART-12). The order's,
+     * not a version's, so a change keeps it; it goes with the personal
+     * details (`OrderDocumentFiles`). */
+    companyDocumentId: uuid('companyDocumentId').references(
+      () => visitorFiles.id,
+      { onDelete: 'set null' },
+    ),
     /** When every version's personal details were removed (NFR-LEGAL-14): the
      * account went, retention ran out or a guest asked. The sweep reads it so
      * no order is cleared, and recorded, twice. */

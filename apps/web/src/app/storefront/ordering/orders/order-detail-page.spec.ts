@@ -36,6 +36,7 @@ const placed: OrderDetail = {
   taxBasis: 'included',
   changes: [],
   // The generated summary: every order has one, and no order stores it.
+  companyDocument: null,
   documents: [
     {
       kind: 'order-summary' as const,
@@ -154,6 +155,25 @@ describe('OrderDetailPage (FR-ACC-01)', () => {
 
   // The unit is a lens on a piece count (FR-UNIT-01), and both figures were
   // frozen with the order.
+  it('offers the invoiced company’s own document beside the shop’s (FR-CART-12)', async () => {
+    const { el } = await render({
+      ...placed,
+      companyDocument: {
+        fileName: 'Nordwerk.pdf',
+        contentType: 'application/pdf',
+        byteSize: 2048,
+      },
+    });
+
+    const link = el.querySelector<HTMLAnchorElement>(
+      `a[href="/api/order-documents/${placed.reference}/company-document"]`,
+    );
+    expect(link?.textContent).toContain(
+      defaultStorefrontOrderingText.orders.detail.documents.companyDocument,
+    );
+    expect(link?.textContent).toContain('Nordwerk.pdf');
+  });
+
   it('states a non-piece line in its own unit and in pieces', async () => {
     const { el } = await render(placed);
 

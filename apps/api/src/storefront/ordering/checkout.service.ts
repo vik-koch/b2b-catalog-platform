@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   Logger,
@@ -52,9 +53,12 @@ import {
   ORDER_CURRENCY,
   SHOP_TIME_ZONE,
 } from '../../platform/config/deployment-config';
-import { Database } from '../../platform/db/database';
+import { Database, Tx } from '../../platform/db/database';
 import { DRIZZLE } from '../../platform/db/database.module';
 import { isUniqueViolation } from '../../platform/db/pg-errors';
+import { MailAttachment } from '../../platform/mail/mailer';
+import { VisitorFileRefused } from '../../platform/visitor-files/visitor-file';
+import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 
 /**
  * Placing an order (FR-CART-03/04). The cart is re-priced through the
@@ -78,7 +82,21 @@ export class CheckoutService {
     @Inject(TERMS_PUBLISHED) private readonly termsPublished: boolean,
     @Inject(TAX_CONFIG) private readonly tax: TaxConfig,
     @Inject(SHOP_TIME_ZONE) private readonly timeZone: string,
+    private readonly visitorFiles: VisitorFiles,
   ) {}
+
+  /** A file no longer staged is the visitor's to send again (FR-CART-12). */
+  private async claimDocument(token: string, tx: Tx) {
+    try {
+      return await this.visitorFiles.claim(token, tx);
+    } catch (error) {
+      if (!(error instanceof VisitorFileRefused)) throw error;
+      throw new ConflictException({
+        code: error.reason,
+        message: 'The company document is no longer staged; send it again',
+      });
+    }
+  }
 
   /**
    * The cart is priced first: a stale cart is the likeliest refusal, and it
@@ -128,6 +146,7 @@ export class CheckoutService {
         order,
         placed.publicToken,
         await this.termsPdf.receiptAttachments(order),
+        await this.companyDocument(placed.reference),
       );
     } catch (error) {
       this.logger.error(
@@ -135,6 +154,17 @@ export class CheckoutService {
         error,
       );
     }
+  }
+
+  /** The staff mail's attachment (FR-CART-12), where the order carries one. */
+  private async companyDocument(
+    reference: string,
+  ): Promise<MailAttachment | null> {
+    const [row] = await this.db
+      .select({ id: orders.companyDocumentId })
+      .from(orders)
+      .where(eq(orders.reference, reference));
+    return row?.id ? this.visitorFiles.read(row.id) : null;
   }
 
   /**
@@ -295,6 +325,12 @@ export class CheckoutService {
             })
             .returning({ id: orderRevisions.id });
 
+          // In this transaction, so a refused order leaves the file staged
+          // for the visitor's next try.
+          const document = submission.companyDocument
+            ? await this.claimDocument(submission.companyDocument, tx)
+            : null;
+
           await tx
             .update(orders)
             .set({
@@ -302,6 +338,7 @@ export class CheckoutService {
               // The version the customer holds, from the first: the receipt
               // they are sent describes exactly this one.
               customerRevisionId: revision.id,
+              companyDocumentId: document?.id ?? null,
             })
             .where(eq(orders.id, order.id));
 

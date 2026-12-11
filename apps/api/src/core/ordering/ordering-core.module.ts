@@ -19,6 +19,7 @@ import {
 import { MailModule } from '../../platform/mail/mail.module';
 import { MediaModule } from '../../platform/media/media.module';
 import { PdfFaces } from '../../platform/pdf/pdf-faces';
+import { VisitorFilesModule } from '../../platform/visitor-files/visitor-files.module';
 import {
   ACCEPTED_CUSTOMER_TYPES,
   ADDRESS_CONFIG,
@@ -64,7 +65,13 @@ import { TermsPdf } from './terms-pdf';
  * rules need the validation, not the account-scoped controllers.
  */
 @Module({
-  imports: [SessionModule, AddressBookModule, MailModule, MediaModule],
+  imports: [
+    SessionModule,
+    AddressBookModule,
+    MailModule,
+    MediaModule,
+    VisitorFilesModule,
+  ],
   controllers: [OrderDocumentsController],
   providers: [
     OrderReader,

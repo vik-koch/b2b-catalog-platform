@@ -107,6 +107,8 @@ import { PartyAnswers } from '../checkout-forms';
               [idField]="partyField().companyId"
               [nameField]="partyField().companyName"
             />
+            <!-- The page's company document, under the company it is for. -->
+            <ng-content />
           }
 
           <!-- Only for an account, whose agreed prices this order would not

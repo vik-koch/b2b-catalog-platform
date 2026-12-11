@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
@@ -22,6 +23,7 @@ import {
   fillText,
   shopTimeZone,
   shopToday,
+  StagedVisitorFile,
 } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { Link } from '@b2b-catalog-platform/ui/actions/link';
@@ -57,6 +59,8 @@ import { delayedLoading } from '../../../platform/delayed-loading';
 import { usePageSeo } from '../../../platform/page-seo';
 import { AccountService } from '../../accounts/account/account.service';
 import { STOREFRONT_ACCOUNTS_TEXT } from '../../accounts/accounts-text';
+import { VisitorFileField } from '../../platform/visitor-file-field';
+import { StageFailure } from '../../platform/visitor-files.service';
 import { PrivacyNotice } from '../../site/privacy-notice';
 import { TermsNotice } from '../../site/terms-notice';
 import { CartService } from '../cart/cart.service';
@@ -111,6 +115,8 @@ import { PreferredDate } from './ui/preferred-date';
     PageTitle,
     ErrorText,
     PageIntro,
+    VisitorFileField,
+    NgTemplateOutlet,
   ],
   template: `
     @if (placed(); as reference) {
@@ -226,7 +232,9 @@ import { PreferredDate } from './ui/preferred-date';
                   [partyField]="checkoutForm.party"
                   [contact]="checkoutForm.contact"
                   (partyChange)="chooseParty($event)"
-                />
+                >
+                  <ng-container [ngTemplateOutlet]="companyDocumentField" />
+                </app-guest-details>
 
                 <ui-honeypot-field
                   controlId="checkout-website"
@@ -242,8 +250,28 @@ import { PreferredDate } from './ui/preferred-date';
                   [lastOther]="otherParty()"
                   [partyField]="checkoutForm.party"
                   (partyChange)="chooseParty($event)"
-                />
+                >
+                  <ng-container [ngTemplateOutlet]="companyDocumentField" />
+                </app-party-choice>
               }
+
+              <!-- For the company the order names, a guest's or another's
+                   (FR-CART-12); the account's own sent one with its
+                   registration. Drawn under the company fields, but asked
+                   here too: projected content lives whether its slot shows
+                   or not. -->
+              <ng-template #companyDocumentField>
+                @if (draft().party === 'company') {
+                  <app-visitor-file-field
+                    controlId="checkout-companyDocument"
+                    [label]="text.party.companyDocument"
+                    [hint]="text.party.companyDocumentHint"
+                    [(file)]="companyDocument"
+                    [(refusal)]="companyDocumentRefusal"
+                    [(checking)]="companyDocumentChecking"
+                  />
+                }
+              </ng-template>
 
               <!-- The zone is re-read on blur, not per keystroke: half a
                      postcode matches the wrong zone. -->
@@ -634,6 +662,12 @@ export class CheckoutPage {
 
   /** The same resolutions the submission builds from, so shown and sent cannot
    * differ. */
+  /** The named company's document (FR-CART-12): held by the page, not the
+   * draft, as a staged file outlives no visit. */
+  protected readonly companyDocument = signal<StagedVisitorFile | null>(null);
+  protected readonly companyDocumentRefusal = signal<StageFailure | null>(null);
+  protected readonly companyDocumentChecking = signal(false);
+
   private readonly readBack = createCheckoutReadBack({
     draft: this.draft,
     isPickup: this.isPickup,
@@ -646,6 +680,7 @@ export class CheckoutPage {
     billingForm: this.billingForm,
     typedParty: () => this.checkoutForm.party().value(),
     guestName: () => this.checkoutForm.contact.name().value(),
+    companyDocument: () => this.companyDocument()?.fileName ?? null,
   });
 
   protected readonly reviewLines = this.readBack.lines;
@@ -664,6 +699,8 @@ export class CheckoutPage {
     profile: () => this.profile.value(),
     accountName: this.accountName,
     addressFor: (id, form) => this.addressFor(id, form),
+    companyDocument: this.companyDocument,
+    companyDocumentChecking: this.companyDocumentChecking,
   });
 
   constructor() {
@@ -861,6 +898,12 @@ export class CheckoutPage {
         this.cart.applyPreview(result.preview);
       }
       this.errorState.set(this.submission.refusal(result.code));
+      if (result.code === 'file-expired') {
+        // Back to the field, which asks for the file again.
+        this.companyDocument.set(null);
+        this.companyDocumentRefusal.set(result.code);
+        this.goToStep(undefined);
+      }
       if (result.code === 'preferred-date-unavailable') {
         // The day stays, marked by the field, so the customer sees which.
         this.today.set(shopToday(shopTimeZone(this.config)));

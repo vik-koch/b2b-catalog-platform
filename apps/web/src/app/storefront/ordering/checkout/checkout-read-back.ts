@@ -51,6 +51,8 @@ export interface ReadBackDeps {
   };
   /** A guest's own name, which doubles as their party's. */
   guestName: () => string;
+  /** The named company's staged document (FR-CART-12). */
+  companyDocument: () => string | null;
 }
 
 /** The order as shown before sending, built from the same answers as the
@@ -152,6 +154,10 @@ export function createCheckoutReadBack(deps: ReadBackDeps) {
 
       // The invoice address only where the deployment invoices one.
       const invoice = [partyName()];
+      const document = draft.party === 'company' && deps.companyDocument();
+      if (document) {
+        invoice.push(`${text.party.companyDocument}: ${document}`);
+      }
       if (deps.needsBillingPicker()) {
         invoice.push(
           ...lines(deps.addressFor(draft.billingAddressId, deps.billingForm)),
