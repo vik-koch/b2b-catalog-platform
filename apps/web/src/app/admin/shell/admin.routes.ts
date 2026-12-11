@@ -157,6 +157,13 @@ export const adminRoutes: Route[] = [
     loadComponent: () =>
       import('./operations-page').then((m) => m.OperationsPage),
   },
+  // The shop's statistics (FR-ADM-24): an admin's alone.
+  {
+    path: 'admin/statistics',
+    canActivate: [requireAuth('admin'), adminTextGuard],
+    loadComponent: () =>
+      import('../statistics/statistics-page').then((m) => m.StatisticsPage),
+  },
   // One list in two views: customers for staff, staff for admins only.
   {
     path: 'admin/users',

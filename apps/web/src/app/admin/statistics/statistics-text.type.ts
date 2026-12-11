@@ -1,0 +1,54 @@
+import * as z from 'zod';
+
+import { ARRIVAL_CHANNELS } from '@b2b-catalog-platform/shared/core/statistics';
+import type { DeepReadonly } from '@b2b-catalog-platform/shared/platform';
+
+/** The statistics' block of `texts/admin.json` (FR-ADM-24). */
+export const adminStatisticsTextShape = {
+  page: z.object({ title: z.string(), intro: z.string() }).strict(),
+  /** The period picker's options: today, `{count}` days up to today, or
+   * `{count}` weeks up to this one. */
+  period: z
+    .object({
+      label: z.string(),
+      today: z.string(),
+      lastDays: z.string(),
+      lastWeeks: z.string(),
+    })
+    .strict(),
+  loadError: z.string(),
+  arrivals: z
+    .object({
+      heading: z.string(),
+      /** `{count}` substituted: the period's total. */
+      total: z.string(),
+      /** The chart's name for a screen reader and its table, by unit. */
+      perDay: z.string(),
+      perWeek: z.string(),
+      /** `{date}` substituted: a week's Monday. */
+      weekOf: z.string(),
+      empty: z.string(),
+      channels: z
+        .object(
+          Object.fromEntries(
+            ARRIVAL_CHANNELS.map((channel) => [channel, z.string()]),
+          ) as Record<(typeof ARRIVAL_CHANNELS)[number], z.ZodString>,
+        )
+        .strict(),
+      /** How to tag the link placed on a map listing or an advertisement. */
+      tagging: z
+        .object({
+          heading: z.string(),
+          intro: z.string(),
+          map: z.string(),
+          ad: z.string(),
+          note: z.string(),
+        })
+        .strict(),
+    })
+    .strict(),
+};
+
+export type AdminStatisticsText = DeepReadonly<
+  z.infer<z.ZodObject<typeof adminStatisticsTextShape>>
+>;

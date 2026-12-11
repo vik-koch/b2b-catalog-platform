@@ -1617,5 +1617,41 @@
       "error": "Bei dieser Änderung ist etwas schiefgegangen. Bitte versuchen Sie es noch einmal.",
       "runStranded": "Diese Datei wurde hochgeladen, bevor der Bereich an ein externes System übergeben wurde, und lässt sich daher nicht mehr übernehmen. Verwerfen Sie sie oder holen Sie den Bereich unter Datenhoheit in der Verwaltung zurück."
     }
+  },
+  "statistics": {
+    "page": {
+      "title": "Statistik",
+      "intro": "Wie Besucher den Shop finden. Jede Zahl zählt Seitenaufrufe, keine Personen: Über die Besucher wird nichts gespeichert."
+    },
+    "period": {
+      "label": "Zeitraum",
+      "today": "Heute",
+      "lastDays": "Letzte {count} Tage",
+      "lastWeeks": "Letzte {count} Wochen"
+    },
+    "loadError": "Die Statistik konnte nicht geladen werden. Bitte laden Sie die Seite neu.",
+    "arrivals": {
+      "heading": "Woher die Besuche kommen",
+      "total": "Besuche im Zeitraum: {count}",
+      "perDay": "Besuche pro Tag",
+      "perWeek": "Besuche pro Woche",
+      "weekOf": "Woche ab {date}",
+      "empty": "In diesem Zeitraum wurden keine Besuche gezählt.",
+      "channels": {
+        "search": "Suchmaschinen",
+        "map": "Karteneinträge",
+        "ad": "Anzeigen",
+        "social": "Soziale Netzwerke",
+        "website": "Andere Websites",
+        "direct": "Direkt oder unbekannt"
+      },
+      "tagging": {
+        "heading": "Karteneinträge und Anzeigen zählen",
+        "intro": "Ein Besuch über einen Karteneintrag oder eine Anzeige kommt von der Adresse der Suchmaschine selbst. Der Shop erkennt ihn nur an einer Markierung im Link, den Sie dort hinterlegen. Hängen Sie die Markierung an diesen Link an:",
+        "map": "Karteneintrag: ?utm_source=google&utm_medium=maps",
+        "ad": "Anzeige: ?utm_source=google&utm_medium=cpc",
+        "note": "Benennen Sie die Quelle nach dem Ort des Links, etwa google oder bing. Enthält der Link bereits ein ?, hängen Sie die Markierung stattdessen mit & an."
+      }
+    }
   }
 }

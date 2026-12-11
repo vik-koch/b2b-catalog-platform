@@ -5,6 +5,7 @@ import { CATALOG_AREA } from '@b2b-catalog-platform/shared/core/catalog';
 import { EXCHANGE_AREA } from '@b2b-catalog-platform/shared/core/exchange';
 import { ORDERING_AREA } from '@b2b-catalog-platform/shared/core/ordering';
 import { SITE_AREA } from '@b2b-catalog-platform/shared/core/site';
+import { STATISTICS_AREA } from '@b2b-catalog-platform/shared/core/statistics';
 import {
   mergeShapes,
   refuseCountForms,
@@ -15,6 +16,7 @@ import { adminCatalogTextShape } from './admin/catalog/catalog-text.type';
 import { adminExchangeTextShape } from './admin/exchange/exchange-text.type';
 import { adminOrderingTextShape } from './admin/ordering/ordering-text.type';
 import { adminSiteTextShape } from './admin/site/site-text.type';
+import { adminStatisticsTextShape } from './admin/statistics/statistics-text.type';
 import { adminTextShape } from './platform/config/admin-text.type';
 import { storefrontTextShape } from './platform/config/storefront-text.type';
 import { storefrontAccountsTextShape } from './storefront/accounts/accounts-text.type';
@@ -46,6 +48,7 @@ export const adminTextSchema = z
       [ACCOUNTS_AREA]: z.object(adminAccountsTextShape).strict(),
       [ORDERING_AREA]: z.object(adminOrderingTextShape).strict(),
       [EXCHANGE_AREA]: z.object(adminExchangeTextShape).strict(),
+      [STATISTICS_AREA]: z.object(adminStatisticsTextShape).strict(),
     }),
   )
   .strict()

@@ -20,6 +20,7 @@ import { Header } from './storefront/shell/header';
 import { SearchOverlay } from './storefront/shell/search-overlay';
 import { ShopNotice } from './storefront/shell/shop-notice';
 import { CookieConsent } from './storefront/site/cookie-consent/cookie-consent';
+import { ArrivalBeacon } from './storefront/statistics/arrival-beacon';
 
 @Component({
   imports: [
@@ -165,6 +166,9 @@ export class App {
     // Starts keeping the navbar cart's figures on <html>, where both navbars
     // and the pre-paint script read them from.
     inject(CartFigures);
+
+    // Counts the visit that began with this page load, once it came alive.
+    inject(ArrivalBeacon);
   }
 }
 
