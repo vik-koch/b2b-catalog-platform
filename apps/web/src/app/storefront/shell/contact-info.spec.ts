@@ -79,6 +79,16 @@ describe('ContactInfo', () => {
     expect(page.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
+  // FR-NAV-05: the footer and the phone's menu still carry it.
+  it('leaves out an entry kept out of the header', async () => {
+    const el = await render([phone, { ...mail, header: false }, chat]);
+
+    expect(hrefs(el)).toEqual([
+      'tel:+49401234567',
+      'https://chat.example/shop',
+    ]);
+  });
+
   it('renders nothing when no contact is configured', async () => {
     expect(hrefs(await render(undefined))).toEqual([]);
   });

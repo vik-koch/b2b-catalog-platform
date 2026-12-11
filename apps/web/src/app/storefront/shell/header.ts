@@ -25,6 +25,7 @@ import { PAGE_LINK } from '../platform/nav-action';
 import { AccountLink } from './account-link';
 import { CatalogLink } from './catalog-link';
 import { ContactInfo } from './contact-info';
+import { headerContact } from './contact-mark';
 
 /**
  * Two rows. From `sm`: company pages and contact, then brand, search and the
@@ -92,7 +93,7 @@ import { ContactInfo } from './contact-info';
               </a>
             }
           </nav>
-          @if (contact?.length) {
+          @if (contact.length) {
             <app-contact-info class="min-w-0 flex-1 justify-end pr-1" />
           }
         </div>
@@ -152,7 +153,7 @@ export class Header {
   protected readonly logo = this.branding.logo;
   /** A mask has no size of its own: the ratio reserves the box before load. */
   protected readonly logoRatio = `${this.logo.width} / ${this.logo.height}`;
-  protected readonly contact = this.config.contact;
+  protected readonly contact = headerContact(this.config.contact);
   protected readonly a11y = this.text.a11y;
   protected readonly homeLabel = fillText(this.text.a11y.homeLink, {
     name: this.config.branding.name,

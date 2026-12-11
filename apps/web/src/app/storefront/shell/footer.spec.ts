@@ -107,6 +107,32 @@ describe('Footer', () => {
     expect(el.textContent).toContain(defaultSharedText.nav['licenses']);
   });
 
+  function group(el: HTMLElement, name: string): HTMLElement | null {
+    return el.querySelector(`[aria-labelledby="footer-${name}"]`);
+  }
+
+  function links(scope: HTMLElement | null): HTMLAnchorElement[] {
+    return Array.from(scope?.querySelectorAll('a') ?? []);
+  }
+
+  // FR-NAV-09: each group says what it is for.
+  it('titles each group, the seller by their name', async () => {
+    const el = await renderWith({
+      ...defaultDeploymentConfig,
+      seller: { name: 'Shop Ltd', registration: ['Reg 1'] },
+    });
+    const headings = Array.from(el.querySelectorAll('h2')).map((h) =>
+      h.textContent?.trim(),
+    );
+    const { footer } = defaultStorefrontText;
+    expect(headings).toEqual([
+      'Shop Ltd',
+      footer.legalHeading,
+      footer.contactHeading,
+      footer.elsewhereHeading,
+    ]);
+  });
+
   // FR-NAV-07. The mark is a mask, so the link's words are what identifies it;
   // the icon file reaches CSS as a custom property on the span beside them.
   it('links the places the deployment also exists, in configured order', async () => {
@@ -114,22 +140,51 @@ describe('Footer', () => {
     const configured = defaultDeploymentConfig.site.elsewhere ?? [];
     expect(configured.length).toBeGreaterThan(0);
 
-    const links = Array.from(
-      el.querySelectorAll<HTMLAnchorElement>('a[rel="noopener noreferrer"]'),
-    );
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(
+    const found = links(group(el, 'elsewhere'));
+    expect(found.map((a) => a.getAttribute('href'))).toEqual(
       configured.map((link) => link.url),
     );
-    expect(links.map((a) => a.textContent?.trim())).toEqual(
+    expect(found.map((a) => a.textContent?.trim())).toEqual(
       configured.map((link) => link.label),
     );
+    expect(found.map((a) => a.getAttribute('rel'))).toEqual(
+      configured.map(() => 'noopener noreferrer'),
+    );
     expect(
-      links.map((a) =>
+      found.map((a) =>
         a
           .querySelector<HTMLElement>('.elsewhere-mark')
           ?.style.getPropertyValue('--mark-icon'),
       ),
     ).toEqual(configured.map((link) => `url("/${link.icon}")`));
+  });
+
+  // A logotype already spells the name; the words stay for a screen reader.
+  it('hides the words beside a mark that spells them', async () => {
+    const el = await renderWith(
+      withSite({
+        elsewhere: [
+          { label: 'Named', url: 'https://a.example', icon: 'a.svg' },
+          {
+            label: 'Wordmark',
+            url: 'https://b.example',
+            icon: 'b.svg',
+            labelShown: false,
+          },
+        ],
+      }),
+    );
+    const words = links(group(el, 'elsewhere')).map((a) =>
+      a.querySelector('span:not(.elsewhere-mark)'),
+    );
+    expect(words.map((span) => span?.textContent?.trim())).toEqual([
+      'Named',
+      'Wordmark',
+    ]);
+    expect(words.map((span) => span?.classList.contains('sr-only'))).toEqual([
+      false,
+      true,
+    ]);
   });
 
   it("keeps each mark's room before its file arrives", async () => {
@@ -156,89 +211,59 @@ describe('Footer', () => {
     ]);
   });
 
-  it('shows nothing beside the enquiry button when nothing is configured', async () => {
+  it('leaves the elsewhere group out when nothing is configured', async () => {
     const el = await renderWith(withSite({ elsewhere: [] }));
+    expect(group(el, 'elsewhere')).toBeNull();
     expect(el.querySelector('.elsewhere-mark')).toBeNull();
   });
 
-  // NFR-LEGAL-02. The line names the seller and their numbers, then reaches
-  // them through the header's contact unless it has one of its own.
-  it('names the seller with their numbers and contact, in that order', async () => {
+  // FR-NAV-05: the header may leave an entry out; the footer never does.
+  it('lists every way to reach the shop, then the contact form', async () => {
+    const el = await renderWith({
+      ...defaultDeploymentConfig,
+      contact: [phone, { ...mail, header: false }],
+    });
+    expect(
+      links(group(el, 'contact')).map((a) => a.getAttribute('href')),
+    ).toEqual(['tel:+4940123', 'mailto:hi@shop.example', '/inquiry']);
+    // Words only: here the marks belong to the places elsewhere.
+    expect(
+      group(el, 'contact')?.querySelector('ui-icon, .contact-mark'),
+    ).toBeNull();
+  });
+
+  it('keeps the contact form when no contact is configured', async () => {
+    const el = await renderWith({
+      ...defaultDeploymentConfig,
+      contact: undefined,
+    });
+    expect(
+      links(group(el, 'contact')).map((a) => a.getAttribute('href')),
+    ).toEqual(['/inquiry']);
+  });
+
+  // NFR-LEGAL-02: who they are; the contact group is how to reach them.
+  it('names the seller with their numbers, in order', async () => {
     const el = await renderWith({
       ...defaultDeploymentConfig,
       seller: { name: 'Shop Ltd', registration: ['Reg 1', 'Tax 2'] },
       contact: [phone, mail],
     });
-    const line = el.querySelector('address');
-    const parts = Array.from(
-      line?.querySelectorAll('.whitespace-nowrap') ?? [],
-    ).map((part) => part.textContent?.trim());
-    expect(parts).toEqual([
-      'Shop Ltd',
-      'Reg 1',
-      'Tax 2',
-      '+49 40 123',
-      'hi@shop.example',
-    ]);
-    const hrefs = Array.from(line?.querySelectorAll('a') ?? []).map((a) =>
-      a.getAttribute('href'),
-    );
-    expect(hrefs).toEqual(['tel:+4940123', 'mailto:hi@shop.example']);
-    // The way to reach them is a line of its own, under who they are.
-    expect(line?.querySelector('.block')?.textContent?.trim()).toMatch(
-      /^\+49 40 123\s*·\s*hi@shop\.example$/,
-    );
+    const seller = group(el, 'seller');
+    expect(
+      Array.from(seller?.querySelectorAll('li') ?? []).map((li) =>
+        li.textContent?.trim(),
+      ),
+    ).toEqual(['Reg 1', 'Tax 2']);
+    expect(links(seller)).toEqual([]);
   });
 
-  it('leaves the contact out of the seller line when none is configured', async () => {
-    const el = await renderWith({
-      ...defaultDeploymentConfig,
-      seller: { name: 'Shop Ltd', registration: ['Reg 1'] },
-      contact: undefined,
-    });
-    const line = el.querySelector('address');
-    // One separator between the two parts, none left dangling after them.
-    expect(line?.querySelectorAll('[aria-hidden="true"]').length).toBe(1);
-    expect(line?.querySelector('a')).toBeNull();
-  });
-
-  it("uses the seller line's own contact in place of the header's", async () => {
-    const el = await renderWith({
-      ...defaultDeploymentConfig,
-      seller: {
-        name: 'Shop Ltd',
-        registration: ['Reg 1'],
-        contact: [
-          {
-            href: 'mailto:legal@shop.example',
-            label: 'legal@shop.example',
-            glyph: 'mail',
-          },
-        ],
-      },
-      contact: [phone, mail],
-    });
-    const hrefs = Array.from(
-      el.querySelector('address')?.querySelectorAll('a') ?? [],
-    ).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['mailto:legal@shop.example']);
-  });
-
-  it('shows no contact on the seller line when its own is empty', async () => {
-    const el = await renderWith({
-      ...defaultDeploymentConfig,
-      seller: { name: 'Shop Ltd', registration: ['Reg 1'], contact: [] },
-      contact: [phone, mail],
-    });
-    expect(el.querySelector('address a')).toBeNull();
-  });
-
-  it('shows no seller line when the deployment configures none', async () => {
+  it('shows no seller group when the deployment configures none', async () => {
     const el = await renderWith({
       ...defaultDeploymentConfig,
       seller: undefined,
     });
-    expect(el.querySelector('address')).toBeNull();
+    expect(group(el, 'seller')).toBeNull();
   });
 
   it('omits the license notice link when the deployment drops it', async () => {

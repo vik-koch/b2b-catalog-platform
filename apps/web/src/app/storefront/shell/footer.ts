@@ -24,146 +24,129 @@ import { ScrollToTop } from './scroll-to-top';
   selector: 'app-footer',
   template: `
     <footer
-      class="bg-surface"
+      class="bg-surface text-sm"
       [class.border-t]="!seamless()"
       [class.border-edge]="!seamless()"
     >
-      <div class="mx-auto w-full max-w-328 p-4 sm:py-6 text-sm">
-        <!-- A column below "sm", the copyright last. From "sm" with a seller
-             line, a two-by-two grid the wrappers dissolve into (contents), the
-             seller line with a floor; without one, a single row. -->
+      <div class="mx-auto w-full max-w-328 px-4">
+        <!-- Groups by purpose, two by two from "md" and in one row from
+             "lg"; a group with nothing to show is never drawn, so the row
+             shares its room among the rest. -->
         <div
-          class="flex flex-col-reverse gap-5 sm:gap-1"
-          [class]="
-            seller
-              ? 'sm:grid sm:grid-cols-[minmax(12rem,1fr)_auto] sm:gap-x-8'
-              : 'sm:flex-row sm:items-center sm:justify-between'
-          "
+          class="grid gap-8 pt-8
+                 md:grid-cols-2
+                 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none"
         >
-          <!-- On a phone, back-to-top rides the copyright line; only one of
-               the two is ever displayed. -->
-          <div
-            class="flex items-center justify-between gap-4"
-            [class]="seller ? 'sm:contents' : ''"
-          >
-            <div
-              class="flex min-w-0 flex-col gap-2"
-              [class]="seller ? 'sm:contents' : ''"
-            >
-              <!-- Who sells, then how to reach them; the no-break space keeps
-                   a separator off the start of a line. -->
-              @if (seller; as seller) {
-                <address
-                  class="text-xs not-italic text-ink-subtle
-                         sm:col-start-1 sm:row-start-1 sm:self-baseline"
-                >
-                  <span class="whitespace-nowrap">{{ seller.name }}</span>
-                  @for (number of seller.registration; track $index) {
-                    <span aria-hidden="true">&nbsp;· </span>
-                    <span class="whitespace-nowrap">{{ number }}</span>
-                  }
-                  @if (contact.length) {
-                    <span class="block">
-                      @for (link of contact; track link.href) {
-                        @if (!$first) {
-                          <span aria-hidden="true">&nbsp;· </span>
-                        }
-                        <a
-                          [href]="link.href"
-                          [attr.target]="opensApart(link) ? '_blank' : null"
-                          [attr.rel]="
-                            opensApart(link) ? 'noopener noreferrer' : null
-                          "
-                          class="whitespace-nowrap transition-colors
-                                 hover:text-accent
-                                 active:text-primary-press"
-                          >{{ link.label }}</a
-                        >
-                      }
-                    </span>
-                  }
-                </address>
-              }
-              <p
-                class="text-xs text-ink-subtle
-                       sm:col-start-1 sm:row-start-2 sm:self-center"
-              >
-                {{ copyright }}
-              </p>
-            </div>
-            <span class="sm:hidden"><app-scroll-to-top /></span>
-          </div>
-          <!-- The call to action, outside the legal <nav>. -->
-          <div
-            class="flex flex-col items-start gap-5"
-            [class]="
-              seller
-                ? 'sm:contents'
-                : 'sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-x-4'
-            "
-          >
-            <!-- Stacked on a phone and never behind a toggle: a legal link
-                 must be readily reachable. -->
-            <nav
-              class="flex flex-col gap-2 text-ink-subtle
-                     sm:col-start-2 sm:row-start-1 sm:flex-row sm:flex-wrap
-                     sm:items-center sm:justify-end sm:gap-x-4"
-              [class.sm:self-baseline]="seller"
-              [attr.aria-label]="text.a11y.legalNav"
-            >
+          @if (seller; as seller) {
+            <section aria-labelledby="footer-seller">
+              <h2 id="footer-seller" [class]="heading">{{ seller.name }}</h2>
+              <ul class="flex flex-col gap-2 text-ink-subtle">
+                @for (number of seller.registration; track $index) {
+                  <li>{{ number }}</li>
+                }
+              </ul>
+            </section>
+          }
+          <!-- Stacked and never behind a toggle: a legal link must be
+               readily reachable. -->
+          <nav aria-labelledby="footer-legal">
+            <h2 id="footer-legal" [class]="heading">
+              {{ text.footer.legalHeading }}
+            </h2>
+            <ul class="flex flex-col items-start gap-2 text-ink-subtle">
               @for (slug of legalSlugs; track slug) {
-                <a
-                  [routerLink]="'/' + slug"
-                  routerLinkActive
-                  ariaCurrentWhenActive="page"
-                  [attr.data-label]="nav[slug]"
-                  [class]="pageLink + ' sm:text-center'"
-                >
-                  {{ nav[slug] }}
-                </a>
+                <li>
+                  <a
+                    [routerLink]="'/' + slug"
+                    routerLinkActive
+                    ariaCurrentWhenActive="page"
+                    [attr.data-label]="nav[slug]"
+                    [class]="pageLink"
+                  >
+                    {{ nav[slug] }}
+                  </a>
+                </li>
               }
               <!-- Withdrawing is as easy as giving. -->
               @if (consent.enabled) {
-                <button
-                  type="button"
-                  class="cursor-pointer text-left transition-colors
-                         hover:text-accent
-                         active:text-primary-press"
-                  (click)="consent.withdraw()"
-                >
-                  {{ siteText.consent.settings }}
-                </button>
-              }
-            </nav>
-            <div
-              class="flex items-center gap-4
-                     sm:col-start-2 sm:row-start-2 sm:justify-self-end"
-            >
-              <!-- Where else the shop exists, as marks the button's height. -->
-              <div class="flex flex-wrap items-center gap-4">
-                <a uiButton routerLink="/inquiry">{{ nav['inquiry'] }}</a>
-                @for (link of elsewhere; track link.url) {
-                  <a
-                    [href]="link.url"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="flex h-9 w-auto shrink-0 items-center
-                           justify-center"
+                <li>
+                  <button
+                    type="button"
+                    [class]="link + ' cursor-pointer text-left'"
+                    (click)="consent.withdraw()"
                   >
-                    <span class="sr-only">{{ link.label }}</span>
-                    <!-- Sized from config, so nothing moves when it loads. -->
-                    <span
-                      aria-hidden="true"
-                      class="elsewhere-mark block h-6"
-                      [style.aspect-ratio]="markRatio(link)"
-                      [style.--mark-icon]="markUrl(link.icon)"
-                    ></span>
-                  </a>
+                    {{ siteText.consent.settings }}
+                  </button>
+                </li>
+              }
+            </ul>
+          </nav>
+          <!-- FR-NAV-05: every entry, as the header may leave some out. Words
+               only, in the primary colour: marks belong to the places
+               elsewhere here, and the colour sets the group apart. -->
+          <section aria-labelledby="footer-contact">
+            <h2 id="footer-contact" [class]="heading">
+              {{ text.footer.contactHeading }}
+            </h2>
+            <address class="not-italic">
+              @if (contact.length) {
+                <ul class="mb-4 flex flex-col items-start gap-2 text-primary">
+                  @for (entry of contact; track entry.href) {
+                    <li class="flex">
+                      <a
+                        [href]="entry.href"
+                        [attr.target]="opensApart(entry) ? '_blank' : null"
+                        [attr.rel]="
+                          opensApart(entry) ? 'noopener noreferrer' : null
+                        "
+                        [class]="link"
+                      >
+                        {{ entry.label }}
+                      </a>
+                    </li>
+                  }
+                </ul>
+              }
+              <a uiButton routerLink="/inquiry">{{ nav['inquiry'] }}</a>
+            </address>
+          </section>
+          <!-- FR-NAV-07. -->
+          @if (elsewhere.length) {
+            <section aria-labelledby="footer-elsewhere">
+              <h2 id="footer-elsewhere" [class]="heading">
+                {{ text.footer.elsewhereHeading }}
+              </h2>
+              <ul class="flex flex-col items-start gap-2 text-ink-subtle">
+                @for (entry of elsewhere; track entry.url) {
+                  <!-- A flex row, so a mark adds no line-box gap below the
+                       words and every row is as tall as a plain link. -->
+                  <li class="flex">
+                    <a
+                      [href]="entry.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      [class]="link + ' inline-flex items-center gap-2'"
+                    >
+                      <!-- Sized from config, so nothing moves when it loads. -->
+                      <span
+                        aria-hidden="true"
+                        class="elsewhere-mark block h-5 shrink-0"
+                        [style.aspect-ratio]="markRatio(entry)"
+                        [style.--mark-icon]="markUrl(entry.icon)"
+                      ></span>
+                      <span [class.sr-only]="entry.labelShown === false">{{
+                        entry.label
+                      }}</span>
+                    </a>
+                  </li>
                 }
-              </div>
-              <span class="hidden sm:block"><app-scroll-to-top /></span>
-            </div>
-          </div>
+              </ul>
+            </section>
+          }
+        </div>
+        <div class="flex items-center justify-between gap-4 py-4">
+          <p class="text-xs text-ink-subtle">{{ copyright }}</p>
+          <app-scroll-to-top />
         </div>
       </div>
     </footer>
@@ -184,14 +167,17 @@ export class Footer {
   protected readonly legalSlugs = this.siteConfig.pages.footerNav;
   /** FR-NAV-07. */
   protected readonly elsewhere = this.siteConfig.elsewhere ?? [];
-  /** NFR-LEGAL-02: its own contact, or the header's. */
+  /** NFR-LEGAL-02. */
   protected readonly seller = this.config.seller;
-  protected readonly contact =
-    this.seller?.contact ?? this.config.contact ?? [];
+  protected readonly contact = this.config.contact ?? [];
   protected readonly opensApart = opensApart;
   protected readonly markRatio = markRatio;
   protected readonly markUrl = markUrl;
   protected readonly pageLink = PAGE_LINK;
+  protected readonly heading = 'mb-3 font-medium text-ink-subtle';
+  protected readonly link = `transition-colors
+                             hover:text-accent
+                             active:text-primary-press`;
 
   /** The range ends this year, so nothing needs updating in January. */
   protected readonly copyright = this.buildCopyright();

@@ -24,7 +24,7 @@ assets/                logo, favicon, fonts               served by the web
 password-blocklist.txt                                    api, optional
 ```
 
-- `deployment.json` → `DeploymentConfig` (the locale, branding, contact, seller line, locations,
+- `deployment.json` → `DeploymentConfig` (the locale, branding, contact, seller, locations,
   map provider, cookie-consent flag, which consents are asked for, whether orders carry an
   invoice address, phone and company-id input rules, address rules, currency,
   tax basis, collection points, delivery zones, order-reference format, the
@@ -193,9 +193,9 @@ these — it shows on hover — so its key has no suffix. CI
 
 ### Ways to reach the shop
 
-`contact` in `deployment.json` lists the ways to reach the shop that the
-header shows, in the phone's menu too. Each entry is an address, the words
-shown with it and a mark:
+`contact` in `deployment.json` lists the ways to reach the shop. The footer
+and the phone's menu show all of them; the header shows those not kept out of
+it. Each entry is an address, the words shown with it and a mark:
 
 ```json
 "contact": [
@@ -210,20 +210,25 @@ shown with it and a mark:
   accepted.
 - `label` is the text shown, written as the shop writes it: spaces in a number
   are fine here, as the `href` carries the digits.
-- The mark is either a `glyph` the platform offers — `phone`, `mail`,
+- The mark, drawn in the header and the phone's menu (the footer shows the
+  words alone), is either a `glyph` the platform offers — `phone`, `mail`,
   `message-circle`, `send` or `link` — or an `icon`, a file in `assets/` drawn
   as a mask in the text's colour, like the [links elsewhere](#assets-logo-favicon-fonts).
   A non-square icon states its `width` and `height`. Either way the mark is as
   tall as the text, so an added service cannot change the header's height.
+- `"header": false` keeps the entry out of the header, for an address too long
+  for it or one that matters less: the footer and the phone's menu still show it.
 
-The header keeps the entries on one line and drops the last ones where it
+The header keeps its entries on one line and drops the last ones where it
 runs out of room, so put the one that matters most first. Leave `contact` out,
-or write `[]`, for a header without any.
+or write `[]`, for none anywhere; the footer's contact group then holds only the
+button to the contact form.
 
-### The seller line
+### The seller in the footer
 
 A jurisdiction that wants the seller identifiable on every page, not only on
-the imprint, gets a line in the footer from `seller` in `deployment.json`:
+the imprint, gets a group in the footer from `seller` in `deployment.json`,
+under the seller's name:
 
 ```json
 "seller": {
@@ -233,24 +238,11 @@ the imprint, gets a line in the footer from `seller` in `deployment.json`:
 ```
 
 Each `registration` entry is written whole, label included, because which
-numbers a seller quotes and what they are called is the jurisdiction's. The line
-continues with the labels from `contact`, the same ones the header shows,
-without their marks. Where the footer should show something else — an email
-the header leaves out, say — give the line a `contact` of its own, in the same
-shape; it then replaces the header's entirely, so `"contact": []` shows none:
-
-```json
-"seller": {
-  "name": "Coffee Kontor GmbH",
-  "registration": ["HRB 000000 Hamburg"],
-  "contact": [
-    { "href": "mailto:hallo@coffee-kontor.example", "label": "hallo@coffee-kontor.example", "glyph": "mail" }
-  ]
-}
-```
-
-The line breaks only between entries. Leave `seller` out and there is no line.
-The imprint page stays the place for the full seller details.
+numbers a seller quotes and what they are called is the jurisdiction's; each
+gets a line of its own. How to reach the seller is the footer's contact group,
+from `contact`, so an email only the footer should show is an entry there with
+`"header": false`. Leave `seller` out and there is no group. The imprint page
+stays the place for the full seller details.
 
 ### A notice above every page
 
@@ -544,7 +536,7 @@ The **places the shop also exists** (FR-NAV-07) bring one icon each, beside the
 logo and on the same terms — a single-colour mark, painted as a mask so the row
 takes the site's own colours rather than reading as a strip of stickers. Each
 entry of `site.elsewhere` in `deployment.json` names the file, where it goes
-and the words that stand in for the mark:
+and the words shown beside the mark, which a screen reader announces:
 
 ```json
 "elsewhere": [
@@ -556,11 +548,13 @@ and the words that stand in for the mark:
 ]
 ```
 
-The list is also the order the footer draws them in, beside the enquiry button;
-leave it out for a deployment that is only here. A mark is boxed to the height
-of the button beside it and drawn square; a mark of another shape states its
-own with `"width"` and `"height"` (any unit, only the ratio counts — the
-`viewBox` size will do), so its room is kept before the file loads.
+The list is also the order the footer draws them in, in a group of their own;
+leave it out for a deployment that is only here. Every mark is boxed to one
+height and drawn square; a mark of another shape states its own with
+`"width"` and `"height"` (any unit, only the ratio counts — the `viewBox` size
+will do), so its room is kept before the file loads. A mark that already spells
+the name, a service's logotype, takes `"labelShown": false`: the words are then
+only announced, not shown.
 
 A deployment that wants its own typeface adds `branding.font` to
 `deployment.json`:

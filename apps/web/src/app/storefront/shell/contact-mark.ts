@@ -22,6 +22,13 @@ const GLYPHS: Record<ContactGlyph, Glyph> = {
   link: linkIcon,
 };
 
+/** The entries the header draws; the footer and the phone's menu draw all. */
+export function headerContact(
+  links: readonly ContactLink[] | undefined,
+): readonly ContactLink[] {
+  return (links ?? []).filter((link) => link.header !== false);
+}
+
 /** A page outside the shop opens beside it; a call or a mail has no page. */
 export function opensApart(link: ContactLink): boolean {
   return link.href.startsWith('https:');

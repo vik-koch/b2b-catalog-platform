@@ -58,6 +58,20 @@ test('reaches the legal pages from the footer', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText(privacyPageSeed.title);
 });
 
+// FR-NAV-09: every way to reach the shop, then the contact form.
+test("lists the shop's contact in the footer", async ({ page }) => {
+  await page.goto('/');
+
+  const contact = page.getByRole('region', { name: 'Contact' });
+  await expect(contact.getByRole('link')).toHaveCount(3);
+  await expect(
+    contact.getByRole('link', { name: '+49 40 1234567' }),
+  ).toHaveAttribute('href', 'tel:+49401234567');
+
+  await contact.getByRole('link', { name: 'Get in touch' }).click();
+  await expect(page).toHaveURL(/\/inquiry$/);
+});
+
 // Client-side navigation between two DB-backed :slug pages reuses the same
 // Page component with a changing slug input, so its resource must reload and
 // re-render rather than surface the "Cannot load page" error state. Direct

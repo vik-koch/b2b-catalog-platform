@@ -64,6 +64,9 @@ const contactLinkBase = {
   href: z.string().regex(CONTACT_HREF),
   /** The words shown, and what a screen reader hears beside the mark. */
   label: z.string().min(1),
+  /** `false` keeps it to the footer and the phone's menu, where every entry
+   * shows; the header has room for few. */
+  header: z.boolean().optional(),
 };
 
 /** One way to reach the shop, marked by a glyph or by a picture. */
@@ -157,19 +160,19 @@ export const deploymentConfigShape = {
     .object({ alternateLayout: z.enum(KEYBOARD_LAYOUTS).optional() })
     .strict()
     .optional(),
-  /** Shown in the header, the phone's menu and the footer. */
+  /** Shown in the footer and the phone's menu, and in the header unless an
+   * entry says otherwise. */
   contact: contactLinksSchema.optional(),
   notice: shopNoticeSchema.optional(),
   /**
    * The seller in every footer (NFR-LEGAL-02). `registration` holds whole
    * strings ("HRB 123456"), as which numbers to quote is the jurisdiction's.
-   * Its own `contact` replaces the header's, so `[]` shows none.
+   * It has no contact of its own: `contact` is how to reach the seller too.
    */
   seller: z
     .object({
       name: z.string().min(1),
       registration: z.array(z.string().min(1)).min(1),
-      contact: contactLinksSchema.optional(),
     })
     .strict()
     .optional(),

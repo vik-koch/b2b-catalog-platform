@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
-import { ContactMark, opensApart } from './contact-mark';
+import { ContactMark, headerContact, opensApart } from './contact-mark';
 
 /**
  * The configured ways to reach the shop as pills (FR-NAV-05), on one line
@@ -30,7 +30,7 @@ import { ContactMark, opensApart } from './contact-mark';
   `,
 })
 export class ContactInfo {
-  protected readonly contact = inject(DEPLOYMENT_CONFIG).contact ?? [];
+  protected readonly contact = headerContact(inject(DEPLOYMENT_CONFIG).contact);
 
   /** `whitespace-nowrap`, so a pill wraps whole. */
   protected readonly pillClass = `inline-flex items-center gap-1.5
