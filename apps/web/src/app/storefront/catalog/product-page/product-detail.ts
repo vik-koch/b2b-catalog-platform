@@ -5,12 +5,15 @@ import {
   HiddenReasons,
   ProductDetail as ProductDetailModel,
 } from '@b2b-catalog-platform/shared/core/catalog';
+import { moneyFormat } from '@b2b-catalog-platform/shared/platform';
 import { StatusBadge } from '@b2b-catalog-platform/ui/content/status-badge';
 import {
   confirmRequest,
   ConfirmService,
 } from '@b2b-catalog-platform/ui/overlay/confirm.service';
 
+import { CATALOG_CONFIG } from '../../../core/catalog/catalog-config';
+import { SHARED_CATALOG_TEXT } from '../../../core/catalog/catalog-text';
 import { EDIT_MODE_CATALOG } from '../../../core/catalog/edit-mode-catalog';
 import {
   PRODUCT_PAGE_COLUMNS,
@@ -18,13 +21,16 @@ import {
   ProductDetailView,
 } from '../../../core/catalog/product-page/ui/product-detail-view';
 import { AuthService } from '../../../platform/auth/auth.service';
+import { DEPLOYMENT_CONFIG } from '../../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { EditActions } from '../../../platform/edit-mode/edit-actions';
 import { editAwareContent } from '../../../platform/edit-mode/edit-aware-content';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
 import { textExcerpt, usePageSeo } from '../../../platform/page-seo';
+import { PUBLIC_ORIGIN } from '../../../platform/public-origin';
 import { LoadErrorView } from '../../platform/load-error-view';
 import { NotFoundView } from '../../platform/not-found-view';
+import { breadcrumbNode, productNode } from '../catalog-structured-data';
 import { STOREFRONT_CATALOG_TEXT } from '../catalog-text';
 import { CatalogService } from '../catalog.service';
 import { hiddenProductText } from './hidden-product-text';
@@ -228,6 +234,11 @@ export class ProductDetail {
     this.product.hasValue() ? this.product.value()?.item : undefined,
   );
 
+  private readonly origin = inject(PUBLIC_ORIGIN);
+  private readonly money = moneyFormat(inject(DEPLOYMENT_CONFIG));
+  private readonly tax = inject(CATALOG_CONFIG).tax;
+  private readonly catalogText = inject(SHARED_CATALOG_TEXT);
+
   constructor() {
     // A hidden page is an admin's only; crawlers have no session to see one,
     // so the tag is the second line.
@@ -235,6 +246,26 @@ export class ProductDetail {
       name: () => this.loaded()?.name,
       description: () => productDescription(this.loaded()),
       image: () => this.loaded()?.images[0]?.full,
+      structuredData: () => {
+        const item = this.loaded();
+        if (!item) return null;
+        const { ancestors, ...category } = item.category;
+        return [
+          productNode(
+            this.origin,
+            item,
+            productDescription(item),
+            this.money,
+            this.tax,
+          ),
+          breadcrumbNode(
+            this.origin,
+            this.catalogText.catalogRoot,
+            [...ancestors, category],
+            item.name,
+          ),
+        ];
+      },
       noindex: () => this.product.hasValue() && !!this.product.value()?.hidden,
     });
   }

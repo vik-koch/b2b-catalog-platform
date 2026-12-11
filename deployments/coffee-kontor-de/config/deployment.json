@@ -148,14 +148,28 @@
           "name": "Büro Speicherstadt",
           "address": "Am Sandtorkai 30, 20457 Hamburg",
           "description": "Werktags 9:00–17:00 Uhr, am Tresen im Erdgeschoss.",
-          "mapUrl": "https://www.openstreetmap.org/?mlat=53.5430&mlon=9.9880#map=17/53.5430/9.9880"
+          "mapUrl": "https://www.openstreetmap.org/?mlat=53.5430&mlon=9.9880#map=17/53.5430/9.9880",
+          "hours": [
+            {
+              "days": ["Mo", "Tu", "We", "Th", "Fr"],
+              "opens": "09:00",
+              "closes": "17:00"
+            }
+          ]
         },
         {
           "key": "altona",
           "name": "Lager Altona",
           "address": "Ottenser Hauptstraße 10, 22765 Hamburg",
           "description": "Werktags 7:00–15:00 Uhr, Laderampe auf der Rückseite.",
-          "mapUrl": "https://www.openstreetmap.org/?mlat=53.5510&mlon=9.9350#map=17/53.5510/9.9350"
+          "mapUrl": "https://www.openstreetmap.org/?mlat=53.5510&mlon=9.9350#map=17/53.5510/9.9350",
+          "hours": [
+            {
+              "days": ["Mo", "Tu", "We", "Th", "Fr"],
+              "opens": "07:00",
+              "closes": "15:00"
+            }
+          ]
         }
       ]
     },

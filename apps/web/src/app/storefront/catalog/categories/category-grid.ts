@@ -43,9 +43,11 @@ import { editAwareContent } from '../../../platform/edit-mode/edit-aware-content
 import { EditModeService } from '../../../platform/edit-mode/edit-mode.service';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
 import { usePageSeo } from '../../../platform/page-seo';
+import { PUBLIC_ORIGIN } from '../../../platform/public-origin';
 import { stableValue } from '../../../platform/stable-value';
 import { LoadErrorView } from '../../platform/load-error-view';
 import { NotFoundView } from '../../platform/not-found-view';
+import { breadcrumbNode } from '../catalog-structured-data';
 import { STOREFRONT_CATALOG_TEXT } from '../catalog-text';
 import { CatalogService } from '../catalog.service';
 import { AppliedFilters } from '../filters/applied-filters';
@@ -340,6 +342,7 @@ export class CategoryGrid {
   protected readonly editMode = inject(EditModeService);
   protected readonly text = inject(STOREFRONT_CATALOG_TEXT).listing;
   protected readonly catalogText = inject(SHARED_CATALOG_TEXT);
+  private readonly origin = inject(PUBLIC_ORIGIN);
   protected readonly filterText = this.text.filters;
   protected readonly editorFrom = injectEditorReturnParams();
   protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
@@ -483,6 +486,20 @@ export class CategoryGrid {
         this.products.hasValue()
           ? this.products.value()?.category?.mark?.full
           : undefined,
+      structuredData: () => {
+        const category = this.products.hasValue()
+          ? this.products.value()?.category
+          : null;
+        if (!category) return null;
+        return [
+          breadcrumbNode(
+            this.origin,
+            this.catalogText.catalogRoot,
+            category.ancestors,
+            category.name,
+          ),
+        ];
+      },
     });
     // Re-armed when edit mode turns off, so re-entering waits for a fresh load.
     effect(() => {

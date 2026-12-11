@@ -17,6 +17,7 @@ import {
 } from './platform/auth/forward-session.server';
 import { provideServerSuggestionsEnabled } from './platform/config/suggestions-enabled.server';
 import { keepPagePrivate } from './platform/private-page.server';
+import { provideServerPublicOrigin } from './platform/public-origin.server';
 
 const serverConfig: ApplicationConfig = {
   providers: [
@@ -27,6 +28,7 @@ const serverConfig: ApplicationConfig = {
     provideServerDeploymentConfig(),
     provideServerTexts(),
     provideServerSuggestionsEnabled(),
+    provideServerPublicOrigin(),
     // The render asks the API as the visitor, not as a guest. What it gets
     // back rides to the browser in the transfer cache (hydration.ts), and the
     // page is marked private whenever any of it was. Order matters:

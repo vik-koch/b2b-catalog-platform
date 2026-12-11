@@ -1,10 +1,14 @@
 import { Component, inject } from '@angular/core';
 
+import { ORDERING_CONFIG } from '../../core/ordering/ordering-config';
+import { SITE_CONFIG } from '../../core/site/site-config';
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
 import { STOREFRONT_TEXT } from '../../platform/config/storefront-text';
 import { usePageSeo } from '../../platform/page-seo';
+import { PUBLIC_ORIGIN } from '../../platform/public-origin';
 import { CategoryIndex } from '../catalog/categories/category-index';
 import { FeaturedRow } from '../catalog/featured/featured-row';
+import { businessNode } from './business-structured-data';
 
 /** The white band out to the window's edges, as a border image's outset:
  * paint, not layout, as a box sized to the viewport counts the scrollbar. */
@@ -54,6 +58,16 @@ export class Home {
   protected readonly band = 'mb-4 ' + BAND;
 
   constructor() {
-    usePageSeo({ name: () => null, description: () => this.text.home.intro });
+    const business = businessNode(
+      inject(PUBLIC_ORIGIN),
+      inject(DEPLOYMENT_CONFIG),
+      inject(SITE_CONFIG),
+      inject(ORDERING_CONFIG),
+    );
+    usePageSeo({
+      name: () => null,
+      description: () => this.text.home.intro,
+      structuredData: () => [business],
+    });
   }
 }

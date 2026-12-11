@@ -244,6 +244,32 @@ from `contact`, so an email only the footer should show is an entry there with
 `"header": false`. Leave `seller` out and there is no group. The imprint page
 stays the place for the full seller details.
 
+### What search engines are told
+
+The main page describes the business to search engines (NFR-SEO-07), from
+what this file already holds: `branding.name`, `seller.name` as the legal name,
+the first `tel:` and `mailto:` of `contact` as its phone and mail, its
+`https://` entries as further ways in, `site.elsewhere` as the same shop
+elsewhere, and the pickup locations as its places. A place's opening hours are
+written once more for them, since they cannot read the `description` a person
+does:
+
+```json
+"locations": [
+  {
+    "key": "speicherstadt",
+    "name": "Speicherstadt Office",
+    "address": "Am Sandtorkai 30, 20457 Hamburg",
+    "description": "Weekdays 9:00–17:00, at the counter on the ground floor.",
+    "hours": [{ "days": ["Mo", "Tu", "We", "Th", "Fr"], "opens": "09:00", "closes": "17:00" }]
+  }
+]
+```
+
+`days` are `Mo` to `Su`; a week with two kinds of day, or a lunch break, takes
+one entry per stretch. Nobody sees `hours` on the page, so change them with the
+description. Leave them out and the place is named without hours.
+
 ### A notice above every page
 
 `notice` in `deployment.json` puts a line above the header of every page and

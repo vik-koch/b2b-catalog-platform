@@ -157,14 +157,28 @@
           "name": "Enniscorthy Trade Counter",
           "address": "Unit 7, Slaneyside Business Park, Enniscorthy, Y21 W8K4",
           "description": "Weekdays 8:30–17:00, at the trade counter beside goods in.",
-          "mapUrl": "https://www.openstreetmap.org/?mlat=52.4985&mlon=-6.5660#map=17/52.4985/-6.5660"
+          "mapUrl": "https://www.openstreetmap.org/?mlat=52.4985&mlon=-6.5660#map=17/52.4985/-6.5660",
+          "hours": [
+            {
+              "days": ["Mo", "Tu", "We", "Th", "Fr"],
+              "opens": "08:30",
+              "closes": "17:00"
+            }
+          ]
         },
         {
           "key": "dublin",
           "name": "Dublin Collection Point",
           "address": "Unit 22, Belgard Trade Park, Dublin 24, D24 R6X5",
           "description": "Tuesdays and Thursdays 9:00–13:00; orders placed by noon the day before.",
-          "mapUrl": "https://www.openstreetmap.org/?mlat=53.3020&mlon=-6.3640#map=17/53.3020/-6.3640"
+          "mapUrl": "https://www.openstreetmap.org/?mlat=53.3020&mlon=-6.3640#map=17/53.3020/-6.3640",
+          "hours": [
+            {
+              "days": ["Tu", "Th"],
+              "opens": "09:00",
+              "closes": "13:00"
+            }
+          ]
         }
       ]
     },
