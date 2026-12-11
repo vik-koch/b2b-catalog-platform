@@ -59,6 +59,8 @@ import { ContactAnswers, PartyAnswers } from '../checkout-forms';
           [idField]="partyField().companyId"
           [nameField]="partyField().companyName"
         />
+        <!-- The page's company document, under the company it is for. -->
+        <ng-content />
         <ng-container [ngTemplateOutlet]="reach" />
       } @else {
         <ng-container [ngTemplateOutlet]="reach" />

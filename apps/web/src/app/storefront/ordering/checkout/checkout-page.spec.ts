@@ -1329,6 +1329,31 @@ describe('CheckoutPage', () => {
       expect(page.text()).toContain(text.party.companyDocument);
     });
 
+    it('sits under the company an account names', async () => {
+      const page = await render();
+      await nameCompany(page);
+
+      expect(
+        page.el.querySelector('app-party-choice app-visitor-file-field'),
+      ).not.toBeNull();
+    });
+
+    it('sits under a guest’s company, before its contact', async () => {
+      const page = await render({ guest: true });
+      page.drafts.patch({ party: 'company' });
+      await page.settle();
+
+      const field = page.el.querySelector(
+        'app-guest-details app-visitor-file-field',
+      );
+      const contact = page.el.querySelector('#contact-name');
+      if (!field || !contact) throw new Error('No document or contact field');
+      expect(
+        field.compareDocumentPosition(contact) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
     it('is sent with the order, and read back before it goes', async () => {
       const page = await render();
       await nameCompany(page);

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
@@ -115,6 +116,7 @@ import { PreferredDate } from './ui/preferred-date';
     ErrorText,
     PageIntro,
     VisitorFileField,
+    NgTemplateOutlet,
   ],
   template: `
     @if (placed(); as reference) {
@@ -230,7 +232,9 @@ import { PreferredDate } from './ui/preferred-date';
                   [partyField]="checkoutForm.party"
                   [contact]="checkoutForm.contact"
                   (partyChange)="chooseParty($event)"
-                />
+                >
+                  <ng-container [ngTemplateOutlet]="companyDocumentField" />
+                </app-guest-details>
 
                 <ui-honeypot-field
                   controlId="checkout-website"
@@ -246,22 +250,28 @@ import { PreferredDate } from './ui/preferred-date';
                   [lastOther]="otherParty()"
                   [partyField]="checkoutForm.party"
                   (partyChange)="chooseParty($event)"
-                />
+                >
+                  <ng-container [ngTemplateOutlet]="companyDocumentField" />
+                </app-party-choice>
               }
 
               <!-- For the company the order names, a guest's or another's
                    (FR-CART-12); the account's own sent one with its
-                   registration. -->
-              @if (draft().party === 'company') {
-                <app-visitor-file-field
-                  controlId="checkout-companyDocument"
-                  [label]="text.party.companyDocument"
-                  [hint]="text.party.companyDocumentHint"
-                  [(file)]="companyDocument"
-                  [(refusal)]="companyDocumentRefusal"
-                  [(checking)]="companyDocumentChecking"
-                />
-              }
+                   registration. Drawn under the company fields, but asked
+                   here too: projected content lives whether its slot shows
+                   or not. -->
+              <ng-template #companyDocumentField>
+                @if (draft().party === 'company') {
+                  <app-visitor-file-field
+                    controlId="checkout-companyDocument"
+                    [label]="text.party.companyDocument"
+                    [hint]="text.party.companyDocumentHint"
+                    [(file)]="companyDocument"
+                    [(refusal)]="companyDocumentRefusal"
+                    [(checking)]="companyDocumentChecking"
+                  />
+                }
+              </ng-template>
 
               <!-- The zone is re-read on blur, not per keystroke: half a
                      postcode matches the wrong zone. -->
