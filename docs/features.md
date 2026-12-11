@@ -198,11 +198,14 @@ What it deliberately does not do is in [scope-and-limitations.md](scope-and-limi
 - **Maintenance mode and a site notice** — the storefront can be closed while the admin stays
   open, and a deployment can show a line above every page and mail, such as "closed over the
   holidays". [FR-ADM-04](requirements.md#fr-adm-04), [FR-NAV-08](requirements.md#fr-nav-08)
-- **Ways to reach the shop** — the header lists the phone, the email, a messenger or any
-  other page the deployment names, each with a mark of the platform's or the shop's own, in
-  the site's colours. [FR-NAV-05](requirements.md#fr-nav-05)
+- **Ways to reach the shop** — the header and the footer list the phone, the email, a
+  messenger or any other page the deployment names; the header marks each with a glyph of the
+  platform's or a picture of the shop's own, in the site's colours. An entry can stay out of the
+  header and still be in the footer. [FR-NAV-05](requirements.md#fr-nav-05)
 - **Links elsewhere** — the shop's social accounts, messengers or marketplace shops in the
   footer. [FR-NAV-07](requirements.md#fr-nav-07)
+- **A footer in groups** — who sells, the legal pages, the ways to reach the shop and the
+  places elsewhere, each under its own heading. [FR-NAV-09](requirements.md#fr-nav-09)
 
 <details>
 <summary>Screenshot</summary>
@@ -266,7 +269,7 @@ compared in [exchange-areas.md](exchange-areas.md).
   ([personal-data.md](personal-data.md)), finished orders that lose their personal details after
   a set period, and a record of every destruction of personal data.
   [NFR-LEGAL-12…14](requirements.md#nfr-legal-12)
-- **The rest** — cookie consent, a withdrawal notice, a seller line in the footer, and a page of
+- **The rest** — cookie consent, a withdrawal notice, the seller named in the footer, and a page of
   third-party licences. [NFR-LEGAL](requirements.md#nfr-legal)
 
 ## Platform

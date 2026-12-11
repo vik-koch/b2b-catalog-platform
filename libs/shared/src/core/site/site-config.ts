@@ -35,9 +35,11 @@ export type ContactLocation = DeepReadonly<
 /** Where else the shop exists (FR-NAV-07): a social account, a marketplace. */
 const elsewhereLinkSchema = z
   .object({
+    /** What a screen reader hears, and the words beside the mark. */
     label: z.string().min(1),
     url: z.string().min(1),
-    /** `label` is what a screen reader hears instead of the mark. */
+    /** `false` for a mark that already spells the name, as a logotype does. */
+    labelShown: z.boolean().optional(),
     ...assetMarkShape,
   })
   .strict()

@@ -41,22 +41,6 @@
         }
       }
     },
-    "deployment.json:seller.contact": {
-      "from": ["deployment.json:seller.contact"],
-      "optional": true,
-      "entries": {
-        "phone": {
-          "href": "tel:{dial}",
-          "label": "{value}",
-          "glyph": "phone"
-        },
-        "email": {
-          "href": "mailto:{value}",
-          "label": "{value}",
-          "glyph": "mail"
-        }
-      }
-    },
     "texts/storefront.json:visitorFile.choose": {
       "new": "Choose a file"
     },
@@ -152,6 +136,15 @@
     },
     "texts/admin.json:upload.replace": {
       "new": "Replace the file"
+    },
+    "texts/storefront.json:footer.legalHeading": {
+      "from": ["texts/storefront.json:a11y.legalNav"]
+    },
+    "texts/storefront.json:footer.contactHeading": {
+      "new": "Contact"
+    },
+    "texts/storefront.json:footer.elsewhereHeading": {
+      "new": "Also find us on"
     }
   },
   "drop": [
@@ -162,7 +155,8 @@
     "texts/admin.json:catalog.documents.editor.replace",
     "texts/admin.json:exchange.sync.dropHint",
     "texts/admin.json:exchange.sync.browse",
-    "texts/admin.json:exchange.sync.changeFile"
+    "texts/admin.json:exchange.sync.changeFile",
+    "deployment.json:seller.contact"
   ],
   "moves": {}
 }

@@ -26,6 +26,10 @@ export const storefrontTextShape = {
   footer: z
     .object({
       copyright: z.string(),
+      /** Over each group of the footer; the seller's is their name. */
+      legalHeading: z.string(),
+      contactHeading: z.string(),
+      elsewhereHeading: z.string(),
     })
     .strict(),
   /**
@@ -41,7 +45,6 @@ export const storefrontTextShape = {
       /** Landmark names for the navigations and the consent banner. */
       utilityNav: z.string(),
       primaryNav: z.string(),
-      legalNav: z.string(),
       consentBanner: z.string(),
       /** Floating back-to-top control. */
       scrollToTop: z.string(),

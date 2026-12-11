@@ -70,13 +70,15 @@
     }
   },
   "footer": {
-    "copyright": "© {name} {years}"
+    "copyright": "© {name} {years}",
+    "legalHeading": "Rechtliches",
+    "contactHeading": "Kontakt",
+    "elsewhereHeading": "Auch zu finden auf"
   },
   "a11y": {
     "homeLink": "{name} – Startseite",
     "utilityNav": "Service",
     "primaryNav": "Hauptnavigation",
-    "legalNav": "Rechtliches",
     "consentBanner": "Cookie-Einwilligung",
     "scrollToTop": "Nach oben"
   },

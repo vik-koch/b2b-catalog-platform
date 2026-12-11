@@ -20,10 +20,11 @@ survives a retitling; the Contents block below is generated from those headings 
 - [FR-NAV-02](#fr-nav-02) — About page
 - [FR-NAV-03](#fr-nav-03) — Payment and delivery conditions page
 - [FR-NAV-04](#fr-nav-04) — Contact page with office map
-- [FR-NAV-05](#fr-nav-05) — Contact details in the header
+- [FR-NAV-05](#fr-nav-05) — Ways to reach the shop
 - [FR-NAV-06](#fr-nav-06) — Contact form
 - [FR-NAV-07](#fr-nav-07) — Links to the shop elsewhere
 - [FR-NAV-08](#fr-nav-08) — Site notice
+- [FR-NAV-09](#fr-nav-09) — Footer
 
 **[Catalog (FR-CAT)](#fr-cat)**
 
@@ -273,9 +274,9 @@ A dedicated page displays payment and delivery conditions. Its prose is admin-ed
 
 A dedicated page displays contact information, including an embedded map of the company office.
 
-#### <a id="fr-nav-05"></a>FR-NAV-05 — Contact details in the header
+#### <a id="fr-nav-05"></a>FR-NAV-05 — Ways to reach the shop
 
-The site header shows the ways to reach the shop that the deployment lists, in its order: a phone number, an email address, a chat in a messenger, or any other web page. Each one is an address that starts a call, a mail or opens a page, the words it is shown with, and a mark. The mark is one of the platform's own, or a picture the deployment supplies, drawn in the site's colours as the links to the shop elsewhere are ([FR-NAV-07](#fr-nav-07)), so an added service cannot change the header's colours or height. Where the header has no room for all of them, the first ones stay. The same list is shown wherever the shop's contact details are; the seller details in the footer ([NFR-LEGAL-02](#nfr-legal-02)) may name a list of their own, which replaces it there.
+The site header shows the ways to reach the shop that the deployment lists, in its order: a phone number, an email address, a chat in a messenger, or any other web page. Each one is an address that starts a call, a mail or opens a page, the words it is shown with, and a mark. The mark is one of the platform's own, or a picture the deployment supplies, drawn in the site's colours as the links to the shop elsewhere are ([FR-NAV-07](#fr-nav-07)), so an added service cannot change the header's colours or height. A deployment can keep an entry out of the header, so the header stays short while the shop is still reachable that way. Where the header has no room for the rest, the first ones stay. Everywhere else the shop's contact details are shown, the footer ([FR-NAV-09](#fr-nav-09)) and the contact menu on a phone, the whole list is shown, so no way to reach the shop is left out for lack of room.
 
 #### <a id="fr-nav-06"></a>FR-NAV-06 — Contact form
 
@@ -283,11 +284,15 @@ A contact form lets a user reach the company by email, with an optional callback
 
 #### <a id="fr-nav-07"></a>FR-NAV-07 — Links to the shop elsewhere
 
-A deployment can list the places it also exists — a social account, a messenger, a marketplace shop — shown in the footer as icons beside the enquiry button. Each entry names where it goes, the icon that stands for it and the words that stand in for the icon, which are what a screen reader announces and what a reader sees where the icon does not load. The icons are drawn in the site's own colours and to the height of the control beside them, so an added service cannot change the shape of the footer. The list is deployment configuration rather than editable content; an empty one shows nothing.
+A deployment can list the places it also exists — a social account, a messenger, a marketplace shop — shown in the footer ([FR-NAV-09](#fr-nav-09)). Each entry names where it goes, the icon that stands for it and the words that stand in for the icon, which are what a screen reader announces and what a reader sees where the icon does not load. The words are also shown beside the icon, unless the deployment says the icon already spells them, as a service's logotype does. The icons are drawn in the site's own colours and to one height, so an added service cannot change the shape of the footer. The list is deployment configuration rather than editable content; an empty one shows nothing.
 
 #### <a id="fr-nav-08"></a>FR-NAV-08 — Site notice
 
 A deployment can show a short notice on a line of its own above the header of every page — that the shop is a demonstration, or that it is closed over the holidays — optionally followed by a link to read more. It cannot be dismissed, so it reads the same on every visit, and on a narrow screen it wraps rather than being cut off. The mails the shop sends carry the same notice above their content, since a person who registers or orders receives them. Documents — the order summary, the payment document — do not: they record a transaction, and a notice stamped into one would outlive the occasion. The notice is deployment configuration rather than editable content; a deployment that sets none shows nothing.
+
+#### <a id="fr-nav-09"></a>FR-NAV-09 — Footer
+
+Every page ends in a footer that sorts what it carries by purpose, each group under a heading of its own: who sells ([NFR-LEGAL-02](#nfr-legal-02)); the legal pages and the cookie settings; the ways to reach the shop with the contact form ([FR-NAV-05](#fr-nav-05), [FR-NAV-06](#fr-nav-06)); and the places the shop exists elsewhere ([FR-NAV-07](#fr-nav-07)). A group the deployment gives nothing to is left out rather than shown empty. The legal links are never folded behind a control at any screen width, since a legal page must be readily reachable. Below the groups, a line carries the copyright and a way back to the top of the page.
 
 ---
 
@@ -940,7 +945,7 @@ A dedicated page displays the privacy policy. Every form that takes personal det
 
 A dedicated page displays mandatory seller/legal information as required by the deployment's jurisdiction (e.g. an EU-style Impressum, or an equivalent).
 
-Where the jurisdiction requires the seller to be identifiable on the site itself and not one link away, the footer of every page also carries a seller line: the seller's legal name, registration number and a way to reach them. The line comes from the deployment's configuration, like the rest of the footer's chrome, and a deployment without it shows no line.
+Where the jurisdiction requires the seller to be identifiable on the site itself and not one link away, the footer of every page also names the seller ([FR-NAV-09](#fr-nav-09)): their legal name and registration numbers, beside the footer's ways to reach the shop ([FR-NAV-05](#fr-nav-05)), which are how to reach the seller too, so the two cannot disagree. The seller's details come from the deployment's configuration, like the rest of the footer's chrome, and a deployment without them shows none.
 
 #### <a id="nfr-legal-03"></a>NFR-LEGAL-03 — Cookie consent
 
