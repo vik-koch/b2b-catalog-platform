@@ -1,7 +1,7 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 
-import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
+import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { Checkbox } from '@b2b-catalog-platform/ui/choices/checkbox';
 import { ChoiceCard } from '@b2b-catalog-platform/ui/choices/choice-card';
 import { TickLabel } from '@b2b-catalog-platform/ui/choices/tick-label';
@@ -9,13 +9,11 @@ import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { uploadIcon } from '@b2b-catalog-platform/ui/icons/glyphs/upload';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
-import { DropZone } from '@b2b-catalog-platform/ui/inputs/drop-zone';
-import {
-  FileTarget,
-  pasteKeys,
-} from '@b2b-catalog-platform/ui/inputs/file-target';
+import { FileSlot } from '@b2b-catalog-platform/ui/inputs/file-slot';
 
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
+import { SHARED_TEXT } from '../../../platform/config/shared-text';
+import { documentFileSize } from '../../../platform/document-file';
 import { ADMIN_EXCHANGE_TEXT } from '../exchange-text';
 
 export interface SyncUploadPresetView {
@@ -42,11 +40,11 @@ export interface SyncUploadFlagView {
     Button,
     Checkbox,
     ChoiceCard,
-    DropZone,
     ErrorText,
     FieldLabel,
-    FileTarget,
+    FileSlot,
     Icon,
+    IconButton,
     TickLabel,
   ],
   template: `
@@ -99,36 +97,28 @@ export interface SyncUploadFlagView {
     </section>
 
     <section class="mb-8">
-      <span uiFieldLabel>{{ fileLabel() }}</span>
+      <span uiFieldLabel [id]="fileLabelId">{{ fileLabel() }}</span>
 
-      <!-- The picker is the drop target: a bare file input is easy to miss
-           where uploading is the whole point. -->
-      <input
-        #fileInput
-        type="file"
+      <ui-file-slot
+        #slot
+        replaceable
         accept=".csv,text/csv"
-        class="sr-only"
-        (change)="onFile($event)"
-      />
-      <button
-        type="button"
-        class="w-full p-4"
-        uiFileTarget=".csv,text/csv"
-        uiDropZone
-        [filled]="!!file()"
-        (click)="openPicker(fileInput)"
-        (filesReceived)="chosen($event[0])"
+        [fileName]="file()?.name ?? null"
+        [caption]="caption()"
+        [chooseLabel]="upload.choose"
+        [labelledBy]="fileLabelId"
+        (picked)="fileChosen.emit($event)"
       >
-        <ui-icon [glyph]="uploadIcon" class="size-6 mb-2" />
-        @if (file(); as picked) {
-          <span class="font-medium">{{ picked.name }}</span>
-          <span class="text-sm text-ink-subtle">{{ text.changeFile }}</span>
-        } @else {
-          <span class="font-medium">{{ text.dropHint }}</span>
-          <span class="text-sm">{{ text.browse }}</span>
-        }
-        <span class="hidden text-xs pointer-fine:block">{{ pasteHint }}</span>
-      </button>
+        <button
+          uiIconButton
+          type="button"
+          [attr.aria-label]="upload.replace"
+          [title]="upload.replace"
+          (click)="slot.open()"
+        >
+          <ui-icon [glyph]="uploadIcon" />
+        </button>
+      </ui-file-slot>
       <p class="mt-1 text-sm text-ink-subtle">{{ fileHint() }}</p>
 
       <div class="mt-4 flex items-center gap-3">
@@ -161,9 +151,9 @@ export interface SyncUploadFlagView {
 export class SyncUploadForm {
   protected readonly uploadIcon = uploadIcon;
   protected readonly text = inject(ADMIN_EXCHANGE_TEXT).sync;
-  protected readonly pasteHint = fillText(inject(ADMIN_TEXT).upload.pasteHint, {
-    keys: pasteKeys(),
-  });
+  protected readonly upload = inject(ADMIN_TEXT).upload;
+  private readonly sizes = inject(SHARED_TEXT).fileSize;
+  protected readonly fileLabelId = 'sync-file-label';
 
   readonly presets = input.required<readonly SyncUploadPresetView[]>();
   readonly preset = input.required<string>();
@@ -182,17 +172,9 @@ export class SyncUploadForm {
   readonly previewRequested = output<void>();
   readonly discarded = output<void>();
 
-  protected onFile(event: Event): void {
-    this.chosen((event.target as HTMLInputElement).files?.[0]);
-  }
-
-  /** Cleared first, so choosing the same file again still fires change. */
-  protected openPicker(input: HTMLInputElement): void {
-    input.value = '';
-    input.click();
-  }
-
-  protected chosen(file: File | undefined): void {
-    if (file) this.fileChosen.emit(file);
-  }
+  /** "CSV · 12 kB": the only kind it takes. */
+  protected readonly caption = computed(() => {
+    const file = this.file();
+    return file ? `CSV · ${documentFileSize(file.size, this.sizes)}` : '';
+  });
 }

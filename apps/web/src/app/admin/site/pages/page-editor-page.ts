@@ -3,10 +3,10 @@ import { ActivatedRoute } from '@angular/router';
 
 import { Page, PageSlug } from '@b2b-catalog-platform/shared/core/site';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 
 import { PageService } from '../../../core/site/page.service';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { injectEditorReturn } from '../../../platform/edit-mode/editor-return';
 import { usePageSeo } from '../../../platform/page-seo';
 import { UnsavedChangesAware } from '../../platform/unsaved-changes.guard';

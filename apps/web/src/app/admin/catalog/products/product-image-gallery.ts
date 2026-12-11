@@ -12,10 +12,8 @@ import {
   ProductImageInput,
   ProductVariantInput,
 } from '@b2b-catalog-platform/shared/admin/catalog';
-import {
-  ACCEPTED_IMAGE_MIME_TYPES,
-  fillText,
-} from '@b2b-catalog-platform/shared/platform';
+import { ACCEPTED_IMAGE_MIME_TYPES } from '@b2b-catalog-platform/shared/platform';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { cropIcon } from '@b2b-catalog-platform/ui/icons/glyphs/crop';
@@ -24,10 +22,7 @@ import { imagePlusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/image-plus'
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { DropZone } from '@b2b-catalog-platform/ui/inputs/drop-zone';
-import {
-  FileTarget,
-  pasteKeys,
-} from '@b2b-catalog-platform/ui/inputs/file-target';
+import { FileTarget } from '@b2b-catalog-platform/ui/inputs/file-target';
 import { Input } from '@b2b-catalog-platform/ui/inputs/input';
 import { SelectInput } from '@b2b-catalog-platform/ui/inputs/select-input';
 
@@ -174,15 +169,11 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
           >
             <ui-icon [glyph]="imagePlusIcon" class="size-6" />
             <span class="text-xs">
-              {{ uploading() ? adminText.upload.progress : text.add }}
+              {{ showUploading() ? adminText.upload.progress : text.add }}
             </span>
           </button>
         </li>
       </ul>
-      <!-- A pointer's hint: a phone has no shortcut, and drops nothing. -->
-      <p class="mt-2 hidden text-xs text-ink-subtle pointer-fine:block">
-        {{ tileHint }}
-      </p>
 
       @if (error()) {
         <p uiErrorText class="mt-2" role="alert">{{ error() }}</p>
@@ -201,9 +192,6 @@ export class ProductImageGallery {
   protected readonly adminText = inject(ADMIN_TEXT);
   protected readonly actionText = inject(SHARED_TEXT).actions;
   protected readonly accept = ACCEPTED_IMAGE_MIME_TYPES.join(',');
-  protected readonly tileHint = fillText(this.adminText.upload.tileHint, {
-    keys: pasteKeys(),
-  });
 
   readonly value = input.required<ProductImageInput[]>();
   /** The variants a picture may show; none hides the picker. */
@@ -211,6 +199,8 @@ export class ProductImageGallery {
   readonly valueChange = output<ProductImageInput[]>();
 
   protected readonly uploading = signal(false);
+  /** The tile stops taking files at once; its words wait out a quick upload. */
+  protected readonly showUploading = delayedLoading(this.uploading);
   protected readonly error = signal<string | null>(null);
 
   protected async onFiles(event: Event): Promise<void> {

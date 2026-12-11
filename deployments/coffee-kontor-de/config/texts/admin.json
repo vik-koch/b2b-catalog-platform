@@ -16,8 +16,8 @@
   "upload": {
     "progress": "Wird hochgeladen…",
     "error": "Dieses Bild konnte nicht hochgeladen werden. Verwenden Sie PNG, JPEG, WebP oder GIF unter 5 MB.",
-    "pasteHint": "oder eine kopierte Datei mit {keys} einfügen",
-    "tileHint": "Ziehen Sie ein Bild auf die Kachel oder fügen Sie ein kopiertes mit {keys} ein."
+    "choose": "Datei wählen",
+    "replace": "Datei ersetzen"
   },
   "grid": {
     "clearFilters": "Filter zurücksetzen",
@@ -643,9 +643,6 @@
         "titleHint": "So heißt dieses Dokument überall, wo es aufgeführt wird.",
         "datePlaceholder": "Datum wählen…",
         "file": "Datei",
-        "dropHint": "Datei hier ablegen",
-        "choose": "oder eine Datei wählen",
-        "replace": "Datei ersetzen",
         "open": "Öffnen",
         "removeFile": "Datei entfernen",
         "fileHint": "PDF oder ein Bild, bis 20 MB. Die Datei wird genau so gespeichert, wie sie hochgeladen wurde.",
@@ -862,10 +859,8 @@
         "accountHeading": "Konto",
         "companyDocument": {
           "label": "Firmendokument",
-          "attach": "Datei anhängen",
           "hint": "Der Kunde kann es nicht selbst ändern. Hängen Sie ein neueres an, das er Ihnen schickt. PDF, JPEG oder PNG, bis {size} MB.",
           "open": "Datei öffnen",
-          "replace": "Datei ersetzen",
           "remove": "Datei entfernen",
           "removeConfirm": {
             "heading": "Firmendokument entfernen",
@@ -1254,9 +1249,6 @@
       "advanced": "Erweiterte Optionen",
       "file": "Katalogdatei (CSV)",
       "fileHint": "Spalten: sourceId (Pflicht), name, categorySourceId, categoryName, price, stock, taxRate. Preise sind ganze Zahlen in Cent; der Bestand ist eine ganze Stückzahl und darf negativ sein; taxRate ist ein Prozentwert wie 7 oder 5,5, und eine leere Zelle bedeutet den Regelsatz. Die Preisliste einer Kundengruppe ist eine eigene Spalte, geschrieben als „price:“ plus der Abgleichschlüssel der Gruppe – siehe Kundengruppen.",
-      "dropHint": "CSV-Datei hier ablegen",
-      "browse": "oder eine Datei wählen",
-      "changeFile": "Andere Datei ablegen oder zum Wechseln klicken",
       "preview": "Änderungen anzeigen",
       "previewing": "Datei wird gelesen…",
       "previewError": "Diese Datei konnte nicht gelesen werden.",

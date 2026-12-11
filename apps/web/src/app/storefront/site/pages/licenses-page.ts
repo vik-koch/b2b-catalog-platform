@@ -10,10 +10,10 @@ import {
 import { PageIntro } from '@b2b-catalog-platform/ui/content/page-intro';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { DetailsSummary } from '@b2b-catalog-platform/ui/disclosure/details-summary';
 
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { usePageSeo } from '../../../platform/page-seo';
 import { STOREFRONT_SITE_TEXT } from '../site-text';
 import { LicenseNotice, parseLicenseNotices } from './license-notice';

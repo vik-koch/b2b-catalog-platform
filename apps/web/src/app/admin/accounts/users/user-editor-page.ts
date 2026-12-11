@@ -19,6 +19,7 @@ import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { StatusBadge } from '@b2b-catalog-platform/ui/content/status-badge';
 import { WarningNote } from '@b2b-catalog-platform/ui/content/warning-note';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FORM_FIELDS } from '@b2b-catalog-platform/ui/fields/form-fields';
 import { submitAttempt } from '@b2b-catalog-platform/ui/fields/submit-attempt';
@@ -40,7 +41,6 @@ import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { DEPLOYMENT_CONFIG } from '../../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { canonicalPhone, typedPhone } from '../../../platform/contact-fields';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { injectEditorReturn } from '../../../platform/edit-mode/editor-return';
 import {
   completeMask,

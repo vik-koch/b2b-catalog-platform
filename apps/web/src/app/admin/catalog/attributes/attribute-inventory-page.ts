@@ -17,6 +17,7 @@ import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import { HintBadge } from '@b2b-catalog-platform/ui/content/hint-badge';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { chevronDownIcon } from '@b2b-catalog-platform/ui/icons/glyphs/chevron-down';
 import { chevronRightIcon } from '@b2b-catalog-platform/ui/icons/glyphs/chevron-right';
@@ -30,7 +31,6 @@ import { ConfirmService } from '@b2b-catalog-platform/ui/overlay/confirm.service
 
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { usePageSeo } from '../../../platform/page-seo';
 import { useRowAnchor } from '../../platform/row-anchor';
 import { CancelButton } from '../../platform/ui/cancel-button';

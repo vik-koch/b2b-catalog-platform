@@ -37,6 +37,8 @@ export class FileTarget {
   readonly accept = input('', { alias: 'uiFileTarget' });
   /** Hand over every file, not only the first. */
   readonly fileTargetMultiple = input(false);
+  /** For a host that has no `disabled` of its own. */
+  readonly fileTargetDisabled = input(false);
   readonly filesReceived = output<File[]>();
 
   /** Whether a file is being dragged over it. */
@@ -77,6 +79,7 @@ export class FileTarget {
 
   /** Disabled while it uploads, or not on screen (a folded section). */
   private disabled(): boolean {
+    if (this.fileTargetDisabled()) return true;
     if ((this.el as HTMLButtonElement).disabled) return true;
     // Absent in the test DOM, which lays nothing out.
     return typeof this.el.checkVisibility === 'function'
@@ -125,10 +128,4 @@ export function accepts(accept: string, file: File): boolean {
     if (token.endsWith('/*')) return type.startsWith(token.slice(0, -1));
     return type === token;
   });
-}
-
-/** The paste shortcut as this machine's keyboard writes it. */
-export function pasteKeys(): string {
-  const platform = typeof navigator === 'undefined' ? '' : navigator.userAgent;
-  return /Mac|iPhone|iPad/.test(platform) ? '⌘V' : 'Ctrl+V';
 }

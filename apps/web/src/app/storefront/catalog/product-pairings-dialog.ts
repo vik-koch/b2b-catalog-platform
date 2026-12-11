@@ -16,6 +16,7 @@ import { ProductListItem } from '@b2b-catalog-platform/shared/core/catalog';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { WarningNote } from '@b2b-catalog-platform/ui/content/warning-note';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { DialogActions } from '@b2b-catalog-platform/ui/overlay/dialog-actions';
 import { DialogPanel } from '@b2b-catalog-platform/ui/overlay/dialog-panel';
 import { DialogTitle } from '@b2b-catalog-platform/ui/overlay/dialog-title';
@@ -23,7 +24,6 @@ import { DialogTitle } from '@b2b-catalog-platform/ui/overlay/dialog-title';
 import { PairingsService } from '../../core/catalog/buying/pairings.service';
 import { SHARED_CATALOG_TEXT } from '../../core/catalog/catalog-text';
 import { SHARED_TEXT } from '../../platform/config/shared-text';
-import { delayedLoading } from '../../platform/delayed-loading';
 import { CatalogService } from './catalog.service';
 import { PRODUCT_ROWS, ProductRow } from './ui/product-row';
 

@@ -5,13 +5,13 @@ import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { Card } from '@b2b-catalog-platform/ui/content/card';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { SummaryLayout } from '@b2b-catalog-platform/ui/content/summary-layout';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 
 import { OrderReadBack } from '../../../core/ordering/ui/order-read-back';
 import { OrderSummary } from '../../../core/ordering/ui/order-summary';
 import { AuthService } from '../../../platform/auth/auth.service';
 import { STOREFRONT_TEXT } from '../../../platform/config/storefront-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { usePageSeo } from '../../../platform/page-seo';
 import { STOREFRONT_ACCOUNTS_TEXT } from '../../accounts/accounts-text';
 import { NotFoundView } from '../../platform/not-found-view';

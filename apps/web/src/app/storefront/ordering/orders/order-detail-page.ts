@@ -17,6 +17,7 @@ import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { SummaryLayout } from '@b2b-catalog-platform/ui/content/summary-layout';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import {
   confirmRequest,
@@ -26,7 +27,6 @@ import {
 import { OrderReadBack } from '../../../core/ordering/ui/order-read-back';
 import { OrderSummary } from '../../../core/ordering/ui/order-summary';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { usePageSeo } from '../../../platform/page-seo';
 import { NotFoundView } from '../../platform/not-found-view';
 import { STOREFRONT_ORDERING_TEXT } from '../ordering-text';

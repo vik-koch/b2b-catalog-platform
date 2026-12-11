@@ -11,16 +11,13 @@ import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { Hint } from '@b2b-catalog-platform/ui/fields/hint';
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
-import { uploadIcon } from '@b2b-catalog-platform/ui/icons/glyphs/upload';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
-import { DropZone } from '@b2b-catalog-platform/ui/inputs/drop-zone';
-import { FileTarget } from '@b2b-catalog-platform/ui/inputs/file-target';
+import { FileSlot } from '@b2b-catalog-platform/ui/inputs/file-slot';
 
 import { SHARED_TEXT } from '../../platform/config/shared-text';
 import { STOREFRONT_TEXT } from '../../platform/config/storefront-text';
 import type { StorefrontText } from '../../platform/config/storefront-text.type';
 import { documentFileCaption } from '../../platform/document-file';
-import { VisitorFileRow } from '../../platform/visitor-file-row';
 import { StageFailure, VisitorFilesService } from './visitor-files.service';
 
 const MAX_MB = Math.round(VISITOR_FILE_MAX_UPLOAD_BYTES / 1024 / 1024);
@@ -49,63 +46,34 @@ function stageFailureText(
   selector: 'app-visitor-file-field',
   // Block, so a form's spacing between fields reaches it.
   host: { class: 'block' },
-  imports: [
-    IconButton,
-    FieldLabel,
-    ErrorText,
-    Hint,
-    Icon,
-    DropZone,
-    FileTarget,
-    VisitorFileRow,
-  ],
+  imports: [IconButton, FieldLabel, ErrorText, FileSlot, Hint, Icon],
   template: `
     <div>
       <label uiFieldLabel [for]="controlId()">
         {{ label() }}
         <span class="font-normal text-ink-subtle">({{ optional }})</span>
       </label>
-      <input
-        #picker
-        type="file"
-        class="hidden"
-        tabindex="-1"
-        aria-hidden="true"
+      <ui-file-slot
         [accept]="accept"
-        (change)="onPicked($event)"
-      />
-      @if (file(); as staged) {
-        <app-visitor-file-row
-          [fileName]="staged.fileName"
-          [caption]="caption(staged)"
-        >
-          <button
-            uiIconButton
-            type="button"
-            [attr.aria-label]="text.remove"
-            [title]="text.remove"
-            (click)="file.set(null)"
-          >
-            <ui-icon [glyph]="trash2Icon" />
-          </button>
-        </app-visitor-file-row>
-      } @else {
-        <!-- The height of a staged file's row, so picking one moves nothing. -->
+        [fileName]="file()?.fileName ?? null"
+        [caption]="caption()"
+        [chooseLabel]="text.choose"
+        [busyLabel]="text.checking"
+        [busy]="checking()"
+        [controlId]="controlId()"
+        [describedBy]="hintId()"
+        (picked)="stage($event)"
+      >
         <button
+          uiIconButton
           type="button"
-          uiDropZone
-          class="h-15.5 w-full flex-row gap-2 text-sm font-medium"
-          [id]="controlId()"
-          [uiFileTarget]="accept"
-          [disabled]="checking()"
-          [attr.aria-describedby]="hintId()"
-          (click)="picker.click()"
-          (filesReceived)="stage($event[0])"
+          [attr.aria-label]="text.remove"
+          [title]="text.remove"
+          (click)="file.set(null)"
         >
-          <ui-icon [glyph]="uploadIcon" class="size-4" />
-          {{ checking() ? text.checking : text.choose }}
+          <ui-icon [glyph]="trash2Icon" />
         </button>
-      }
+      </ui-file-slot>
       @if (refusal(); as reason) {
         <p uiErrorText role="alert" class="mt-1">{{ refusalText(reason) }}</p>
       }
@@ -134,18 +102,8 @@ export class VisitorFileField {
   protected readonly formats = acceptedFilesText(this.text);
   protected readonly hintId = computed(() => `${this.controlId()}-hint`);
   protected readonly trash2Icon = trash2Icon;
-  protected readonly uploadIcon = uploadIcon;
 
-  protected onPicked(event: Event): void {
-    const picker = event.target as HTMLInputElement;
-    const picked = picker.files?.[0];
-    // So the same file can be picked again after a refusal.
-    picker.value = '';
-    if (picked) void this.stage(picked);
-  }
-
-  protected async stage(picked: File | undefined): Promise<void> {
-    if (!picked || this.checking()) return;
+  protected async stage(picked: File): Promise<void> {
     this.checking.set(true);
     this.refusal.set(null);
     const result = await this.files.stage(picked);
@@ -157,9 +115,10 @@ export class VisitorFileField {
     this.file.set(result);
   }
 
-  protected caption(staged: StagedVisitorFile): string {
-    return documentFileCaption(staged, this.shared.fileSize);
-  }
+  protected readonly caption = computed(() => {
+    const staged = this.file();
+    return staged ? documentFileCaption(staged, this.shared.fileSize) : '';
+  });
 
   protected refusalText(reason: StageFailure): string {
     return stageFailureText(this.text, reason);

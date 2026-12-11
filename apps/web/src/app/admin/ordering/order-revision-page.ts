@@ -16,6 +16,7 @@ import {
   StatusTone,
 } from '@b2b-catalog-platform/ui/content/status-badge';
 import { SummaryLayout } from '@b2b-catalog-platform/ui/content/summary-layout';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 
 import { ACCOUNTS_CONFIG } from '../../core/accounts/accounts-config';
 import { useTaxStatement } from '../../core/catalog/tax-statement';
@@ -40,7 +41,6 @@ import {
 import { OrderSummary } from '../../core/ordering/ui/order-summary';
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../platform/config/shared-text';
-import { delayedLoading } from '../../platform/delayed-loading';
 import { usePageSeo } from '../../platform/page-seo';
 import { OwnershipService } from '../platform/ownership/ownership.service';
 import { OrderDocumentsPanel } from './order-documents-panel';

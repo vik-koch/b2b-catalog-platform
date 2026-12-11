@@ -171,10 +171,8 @@ export const adminAccountsTextShape = {
           companyDocument: z
             .object({
               label: z.string(),
-              attach: z.string(),
               hint: z.string(),
               open: z.string(),
-              replace: z.string(),
               remove: z.string(),
               removeConfirm: confirmText,
               error: z.string(),

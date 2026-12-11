@@ -3,13 +3,13 @@ import { Component, inject, input } from '@angular/core';
 import { CompanyDocument } from '@b2b-catalog-platform/shared/core/accounts';
 import { ACCOUNT_COMPANY_DOCUMENT_PATH } from '@b2b-catalog-platform/shared/storefront/accounts';
 import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
+import { FileRow } from '@b2b-catalog-platform/ui/content/file-row';
 import { Hint } from '@b2b-catalog-platform/ui/fields/hint';
 import { externalLinkIcon } from '@b2b-catalog-platform/ui/icons/glyphs/external-link';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { documentFileCaption } from '../../../platform/document-file';
-import { VisitorFileRow } from '../../../platform/visitor-file-row';
 import { STOREFRONT_ACCOUNTS_TEXT } from '../accounts-text';
 
 /**
@@ -19,12 +19,9 @@ import { STOREFRONT_ACCOUNTS_TEXT } from '../accounts-text';
  */
 @Component({
   selector: 'app-company-document-panel',
-  imports: [IconButton, Hint, Icon, VisitorFileRow],
+  imports: [IconButton, FileRow, Hint, Icon],
   template: `
-    <app-visitor-file-row
-      [fileName]="document().fileName"
-      [caption]="caption()"
-    >
+    <ui-file-row [fileName]="document().fileName" [caption]="caption()">
       <a
         uiIconButton
         [href]="openUrl"
@@ -35,7 +32,7 @@ import { STOREFRONT_ACCOUNTS_TEXT } from '../accounts-text';
       >
         <ui-icon [glyph]="externalLinkIcon" />
       </a>
-    </app-visitor-file-row>
+    </ui-file-row>
     <p uiHint class="mt-1">{{ text.hint }}</p>
   `,
 })

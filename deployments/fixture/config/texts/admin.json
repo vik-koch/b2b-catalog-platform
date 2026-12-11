@@ -16,8 +16,8 @@
   "upload": {
     "progress": "Uploading…",
     "error": "That image could not be uploaded. Use a PNG, JPEG, WebP or GIF under 5 MB.",
-    "pasteHint": "or paste a copied file with {keys}",
-    "tileHint": "Drop a picture on the tile, or paste a copied one with {keys}."
+    "choose": "Choose a file",
+    "replace": "Replace the file"
   },
   "grid": {
     "clearFilters": "Clear filters",
@@ -643,9 +643,6 @@
         "titleHint": "What this document is called wherever it is listed.",
         "datePlaceholder": "Select a date…",
         "file": "File",
-        "dropHint": "Drop the file here",
-        "choose": "or choose a file",
-        "replace": "Replace file",
         "open": "Open",
         "removeFile": "Remove the file",
         "fileHint": "PDF or an image, up to 20 MB. The file is stored exactly as uploaded.",
@@ -862,10 +859,8 @@
         "accountHeading": "Account",
         "companyDocument": {
           "label": "Company document",
-          "attach": "Attach a file",
           "hint": "The customer cannot change it. Attach a newer one they send you. PDF, JPEG or PNG, up to {size} MB.",
           "open": "Open the file",
-          "replace": "Replace the file",
           "remove": "Remove the file",
           "removeConfirm": {
             "heading": "Remove company document",
@@ -1254,9 +1249,6 @@
       "advanced": "Advanced options",
       "file": "Catalog file (CSV)",
       "fileHint": "Columns: sourceId (required), name, categorySourceId, categoryName, price, stock, taxRate. Prices are whole numbers in cents; stock is a whole number of pieces and may be negative; taxRate is a percent such as 7 or 5,5, and an empty cell means the standard rate. A customer tier's price list is its own column, written “price:” plus the tier's sync key — see Customer tiers.",
-      "dropHint": "Drop the CSV file here",
-      "browse": "or choose a file",
-      "changeFile": "Drop another file, or click to change",
       "preview": "Preview changes",
       "previewing": "Reading the file…",
       "previewError": "That file could not be read.",

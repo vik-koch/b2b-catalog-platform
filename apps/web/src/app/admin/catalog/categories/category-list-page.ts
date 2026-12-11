@@ -26,6 +26,7 @@ import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { funnelIcon } from '@b2b-catalog-platform/ui/icons/glyphs/funnel';
 import { pencilIcon } from '@b2b-catalog-platform/ui/icons/glyphs/pencil';
@@ -36,7 +37,6 @@ import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { RecordRow } from '@b2b-catalog-platform/ui/lists/record-row';
 
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
-import { delayedLoading } from '../../../platform/delayed-loading';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
 import { usePageSeo } from '../../../platform/page-seo';
 import { ADMIN_CATALOG_TEXT } from '../catalog-text';

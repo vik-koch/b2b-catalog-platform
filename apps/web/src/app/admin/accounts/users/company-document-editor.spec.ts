@@ -102,7 +102,7 @@ describe('CompanyDocumentEditor (FR-AUTH-14)', () => {
 
   it('attaches one where the account had none', async () => {
     const view = await render(null);
-    expect(view.el.textContent).toContain(text.attach);
+    expect(view.el.textContent).toContain(defaultAdminText.upload.choose);
 
     await view.pick();
 
@@ -125,7 +125,7 @@ describe('CompanyDocumentEditor (FR-AUTH-14)', () => {
     await view.clickRemove();
 
     expect(view.removeCompanyDocument).toHaveBeenCalledWith('u1');
-    expect(view.el.textContent).toContain(text.attach);
+    expect(view.el.textContent).toContain(defaultAdminText.upload.choose);
   });
 
   it('keeps it when the removal is not confirmed', async () => {

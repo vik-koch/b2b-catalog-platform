@@ -22,8 +22,7 @@ import { externalLinkIcon } from '@b2b-catalog-platform/ui/icons/glyphs/external
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
 import { uploadIcon } from '@b2b-catalog-platform/ui/icons/glyphs/upload';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
-import { DropZone } from '@b2b-catalog-platform/ui/inputs/drop-zone';
-import { FileTarget } from '@b2b-catalog-platform/ui/inputs/file-target';
+import { FileSlot } from '@b2b-catalog-platform/ui/inputs/file-slot';
 import {
   confirmRequest,
   ConfirmService,
@@ -32,7 +31,6 @@ import {
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { documentFileCaption } from '../../../platform/document-file';
-import { VisitorFileRow } from '../../../platform/visitor-file-row';
 import { ADMIN_ACCOUNTS_TEXT } from '../accounts-text';
 import { StaffUsersService } from './users.service';
 
@@ -45,83 +43,52 @@ const MAX_MB = Math.round(VISITOR_FILE_MAX_UPLOAD_BYTES / 1024 / 1024);
  */
 @Component({
   selector: 'app-company-document-editor',
-  imports: [
-    IconButton,
-    ErrorText,
-    FieldLabel,
-    Hint,
-    Icon,
-    DropZone,
-    FileTarget,
-    VisitorFileRow,
-  ],
+  imports: [IconButton, ErrorText, FieldLabel, FileSlot, Hint, Icon],
   template: `
     <span uiFieldLabel [id]="labelId">{{ text.label }}</span>
-    <input
-      #picker
-      type="file"
-      class="hidden"
-      tabindex="-1"
-      aria-hidden="true"
+    <ui-file-slot
+      #slot
+      replaceable
       [accept]="accept"
-      (change)="onPicked($event)"
-    />
-    @if (document(); as current) {
-      <!-- While a file is sent, the caption says so: the buttons carry no
-           words to change. -->
-      <app-visitor-file-row
-        [fileName]="current.fileName"
-        [caption]="busy() ? uploading : caption(current)"
+      [fileName]="document()?.fileName ?? null"
+      [caption]="caption()"
+      [chooseLabel]="upload.choose"
+      [busyLabel]="upload.progress"
+      [busy]="busy()"
+      [labelledBy]="labelId"
+      (picked)="replace($event)"
+    >
+      <a
+        uiIconButton
+        [href]="openUrl()"
+        target="_blank"
+        rel="noopener"
+        [attr.aria-label]="text.open"
+        [title]="text.open"
       >
-        <a
-          uiIconButton
-          [href]="openUrl()"
-          target="_blank"
-          rel="noopener"
-          [attr.aria-label]="text.open"
-          [title]="text.open"
-        >
-          <ui-icon [glyph]="externalLinkIcon" />
-        </a>
-        <button
-          uiIconButton
-          type="button"
-          [uiFileTarget]="accept"
-          [disabled]="busy()"
-          [attr.aria-label]="text.replace"
-          [title]="text.replace"
-          (click)="picker.click()"
-          (filesReceived)="upload($event[0])"
-        >
-          <ui-icon [glyph]="uploadIcon" />
-        </button>
-        <button
-          uiIconButton
-          type="button"
-          [disabled]="busy()"
-          [attr.aria-label]="text.remove"
-          [title]="text.remove"
-          (click)="remove(current)"
-        >
-          <ui-icon [glyph]="trash2Icon" />
-        </button>
-      </app-visitor-file-row>
-    } @else {
-      <!-- The height of the row above, so attaching moves nothing. -->
+        <ui-icon [glyph]="externalLinkIcon" />
+      </a>
       <button
+        uiIconButton
         type="button"
-        uiDropZone
-        class="h-15.5 w-full flex-row gap-2 text-sm font-medium"
-        [attr.aria-labelledby]="labelId"
-        [uiFileTarget]="accept"
         [disabled]="busy()"
-        (click)="picker.click()"
-        (filesReceived)="upload($event[0])"
+        [attr.aria-label]="upload.replace"
+        [title]="upload.replace"
+        (click)="slot.open()"
       >
-        <ui-icon [glyph]="uploadIcon" class="size-4" />
-        {{ busy() ? uploading : text.attach }}
+        <ui-icon [glyph]="uploadIcon" />
       </button>
-    }
+      <button
+        uiIconButton
+        type="button"
+        [disabled]="busy()"
+        [attr.aria-label]="text.remove"
+        [title]="text.remove"
+        (click)="remove()"
+      >
+        <ui-icon [glyph]="trash2Icon" />
+      </button>
+    </ui-file-slot>
     @if (failed()) {
       <p uiErrorText role="alert" class="mt-1">{{ error }}</p>
     }
@@ -134,7 +101,7 @@ export class CompanyDocumentEditor {
   private readonly shared = inject(SHARED_TEXT);
   protected readonly text =
     inject(ADMIN_ACCOUNTS_TEXT).users.detail.companyDocument;
-  protected readonly uploading = inject(ADMIN_TEXT).upload.progress;
+  protected readonly upload = inject(ADMIN_TEXT).upload;
 
   readonly userId = input.required<string>();
   /** As the account was last read. */
@@ -155,20 +122,12 @@ export class CompanyDocumentEditor {
   protected readonly trash2Icon = trash2Icon;
   protected readonly uploadIcon = uploadIcon;
 
-  protected caption(document: CompanyDocument): string {
-    return documentFileCaption(document, this.shared.fileSize);
-  }
+  protected readonly caption = computed(() => {
+    const current = this.document();
+    return current ? documentFileCaption(current, this.shared.fileSize) : '';
+  });
 
-  protected onPicked(event: Event): void {
-    const picker = event.target as HTMLInputElement;
-    const picked = picker.files?.[0];
-    // So the same file can be picked again after a refusal.
-    picker.value = '';
-    if (picked) void this.upload(picked);
-  }
-
-  protected async upload(picked: File | undefined): Promise<void> {
-    if (!picked || this.busy()) return;
+  protected async replace(picked: File): Promise<void> {
     this.busy.set(true);
     this.failed.set(false);
     try {
@@ -182,7 +141,9 @@ export class CompanyDocumentEditor {
     }
   }
 
-  protected async remove(current: CompanyDocument): Promise<void> {
+  protected async remove(): Promise<void> {
+    const current = this.document();
+    if (!current) return;
     const confirmed = await this.confirm.ask({
       ...confirmRequest(this.text.removeConfirm, this.shared.actions.cancel),
       message: fillText(this.text.removeConfirm.message, {

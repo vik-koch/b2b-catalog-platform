@@ -31,6 +31,7 @@ import {
   StatusTone,
 } from '@b2b-catalog-platform/ui/content/status-badge';
 import { SummaryLayout } from '@b2b-catalog-platform/ui/content/summary-layout';
+import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { circleCheckIcon } from '@b2b-catalog-platform/ui/icons/glyphs/circle-check';
 import { pencilIcon } from '@b2b-catalog-platform/ui/icons/glyphs/pencil';
@@ -60,7 +61,6 @@ import { OrderSummary } from '../../core/ordering/ui/order-summary';
 import { AuthService } from '../../platform/auth/auth.service';
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
 import { SHARED_TEXT } from '../../platform/config/shared-text';
-import { delayedLoading } from '../../platform/delayed-loading';
 import { usePageSeo } from '../../platform/page-seo';
 import { OwnershipService } from '../platform/ownership/ownership.service';
 import { LockedNote } from '../platform/ownership/ui/locked-note';
