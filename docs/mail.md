@@ -41,7 +41,7 @@ Sent on sign-up. Deliberately actionless: the account cannot sign in until staff
 
 ### New registration (to the shop)
 
-Everything the applicant submitted, for a manager deciding whether they are a customer the shop knows.
+Everything the applicant submitted, for a manager deciding whether they are a customer the shop knows. A company’s own document, where it sent one, travels as an attachment: the applicant’s confirmation never carries it.
 
 **Subject:** New registration  
 **Preheader:** Someone requested a customer account.
@@ -166,7 +166,7 @@ The same receipt without a capability link: they can open the order signed in.
 
 ### New order (to the shop)
 
-The staff notification, linking into the admin order view.
+The staff notification, linking into the admin order view. The named company’s own document, where the order carries one, travels as an attachment; the customer’s receipt never carries it.
 
 **Subject:** New order request · CK-260826-4831  
 **Preheader:** A customer has sent an order request.
