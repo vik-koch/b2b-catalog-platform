@@ -269,6 +269,9 @@ export const adminOrderingTextShape = {
               heading: z.string(),
               summary: z.string(),
               paymentInstructions: z.string(),
+              /** The invoiced company's own, sent with the order
+               * (FR-CART-12): read only, as it is the customer's. */
+              companyDocument: z.string(),
               /** Said of the summary nobody has replaced. */
               generated: z.string(),
               /** `{date}` a file was supplied. */

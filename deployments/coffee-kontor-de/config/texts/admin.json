@@ -1141,6 +1141,7 @@
           "heading": "Dokumente",
           "summary": "Bestellübersicht",
           "paymentInstructions": "Zahlungsinformationen",
+          "companyDocument": "Firmendokument",
           "generated": "Vom Shopsystem erstellt",
           "supplied": "Hochgeladen am {date}",
           "outdated": "Zu Fassung {number} hochgeladen; diese Bestellung steht bei {current}.",

@@ -165,6 +165,10 @@ export const storefrontOrderingTextShape = {
            * because the price group belongs to the account. Said where the
            * choice is made, not buried in the preview. */
           otherNotice: z.string(),
+          /** The named company's own document (FR-CART-12), and why to send
+           * one; also the read-back's label for it. */
+          companyDocument: z.string(),
+          companyDocumentHint: z.string(),
         })
         .strict(),
       /**
@@ -317,6 +321,9 @@ export const storefrontOrderingTextShape = {
           /** The day was on offer when chosen and is not now: a checkout left
            * open past midnight. The field marks it. */
           preferredDateUnavailable: z.string(),
+          /** The company document was staged too long ago; the field asks
+           * for it again. */
+          companyDocumentExpired: z.string(),
           /** Anything else at all. */
           generic: z.string(),
         })
@@ -404,6 +411,9 @@ export const storefrontOrderingTextShape = {
               heading: z.string(),
               summary: z.string(),
               paymentInstructions: z.string(),
+              /** The invoiced company's own, sent with the order
+               * (FR-CART-12). */
+              companyDocument: z.string(),
             })
             .strict(),
           /**

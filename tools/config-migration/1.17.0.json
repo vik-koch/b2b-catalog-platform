@@ -137,6 +137,21 @@
     },
     "texts/mail.json:ordering.newOrder.documentLabel": {
       "new": "Company document (attached)"
+    },
+    "texts/storefront.json:ordering.checkout.party.companyDocument": {
+      "new": "Company document"
+    },
+    "texts/storefront.json:ordering.checkout.party.companyDocumentHint": {
+      "new": "For a company we have not invoiced before: a company profile or register extract with its address and details."
+    },
+    "texts/storefront.json:ordering.checkout.errors.companyDocumentExpired": {
+      "new": "The company document is no longer with us. Choose it again, then send the order."
+    },
+    "texts/storefront.json:ordering.orders.detail.documents.companyDocument": {
+      "new": "Company document"
+    },
+    "texts/admin.json:ordering.orders.detail.documents.companyDocument": {
+      "new": "Company document"
     }
   },
   "drop": [],

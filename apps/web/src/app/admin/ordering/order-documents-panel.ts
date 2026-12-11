@@ -7,9 +7,11 @@ import {
   signal,
 } from '@angular/core';
 
+import { CompanyDocument } from '@b2b-catalog-platform/shared/core/accounts';
 import {
   AdminOrderDetail,
   AdminOrderDocument,
+  orderCompanyDocumentPath,
   OrderDocumentKind,
   orderDocumentPath,
 } from '@b2b-catalog-platform/shared/core/ordering';
@@ -177,6 +179,35 @@ interface DocumentRow {
           </div>
         </li>
       }
+      <!-- The customer's, not the shop's (FR-CART-12): opened, never
+           replaced here. -->
+      @if (order().companyDocument; as company) {
+        <li class="py-2 first:pt-0">
+          <div class="flex items-center gap-x-3">
+            <ui-icon
+              [glyph]="fileTextIcon"
+              class="size-4 shrink-0 text-ink-subtle"
+            />
+            <span class="min-w-36 flex-1">
+              <span class="block truncate">{{ text.companyDocument }}</span>
+              <span class="block truncate text-xs text-ink-subtle">{{
+                companyCaption(company)
+              }}</span>
+            </span>
+            <a
+              uiIconButton
+              class="shrink-0"
+              [href]="companyDocumentUrl()"
+              target="_blank"
+              rel="noopener"
+              [attr.aria-label]="text.open"
+              [title]="text.open"
+            >
+              <ui-icon [glyph]="externalLinkIcon" />
+            </a>
+          </div>
+        </li>
+      }
     </ul>
 
     @if (failed()) {
@@ -203,6 +234,15 @@ export class OrderDocumentsPanel {
   );
 
   readonly order = input.required<AdminOrderDetail>();
+
+  protected readonly companyDocumentUrl = computed(() =>
+    orderCompanyDocumentPath({ reference: this.order().reference }),
+  );
+
+  /** Its own name too: the customer chose it. */
+  protected companyCaption(document: CompanyDocument): string {
+    return `${document.fileName} · ${documentFileCaption(document, this.sizes)}`;
+  }
   /** Read-only, on the version screen: acting on the order from a superseded
    * version is refused there as with transitions. The staleness marker reads
    * against the version shown. */

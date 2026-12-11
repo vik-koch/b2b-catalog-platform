@@ -5,6 +5,7 @@ import {
   OrderContact,
   OrderSubmission,
 } from '@b2b-catalog-platform/shared/core/ordering';
+import { StagedVisitorFile } from '@b2b-catalog-platform/shared/platform';
 import { AccountProfile } from '@b2b-catalog-platform/shared/storefront/accounts';
 
 import { AddressForm } from '../../../core/accounts/addresses/address-form';
@@ -31,6 +32,10 @@ export interface SubmissionDeps {
   /** The account's registered name, resolved the way the server resolves it. */
   accountName: Signal<string | null>;
   addressFor: (id: string | null, form: AddressForm) => AddressInput | null;
+  /** The named company's staged document (FR-CART-12), and whether one is
+   * still being checked: an order does not leave without it. */
+  companyDocument: Signal<StagedVisitorFile | null>;
+  companyDocumentChecking: Signal<boolean>;
 }
 
 /** The answers as the contract's order, and the server's refusals as sentences.
@@ -77,6 +82,7 @@ export function createCheckoutSubmission(deps: SubmissionDeps) {
       }
       if (deps.isPickup() && !draft.pickupLocationKey) return null;
       if (deps.preferredDateInvalid()) return null;
+      if (deps.companyDocumentChecking()) return null;
 
       const delivery = deps.isPickup()
         ? null
@@ -123,6 +129,10 @@ export function createCheckoutSubmission(deps: SubmissionDeps) {
         preferredDate: draft.preferredDate,
         customerNote: draft.customerNote,
         expectedTotalMinor: cart.totalMinor(),
+        // Only for the company the order names: kept across a change of
+        // mind, never sent for anybody else.
+        companyDocument:
+          draft.party === 'company' ? deps.companyDocument()?.token : undefined,
       };
     },
 
@@ -158,6 +168,8 @@ export function createCheckoutSubmission(deps: SubmissionDeps) {
           return errors.pairingUnsatisfied;
         case 'preferred-date-unavailable':
           return errors.preferredDateUnavailable;
+        case 'file-expired':
+          return errors.companyDocumentExpired;
         default:
           // A 400 the contract does not name: rejected before any rule ran.
           return errors.generic;

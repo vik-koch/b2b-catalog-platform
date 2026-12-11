@@ -414,7 +414,9 @@
         "other": "An jemand anderen",
         "personName": "Name des Rechnungsempfängers",
         "nameRequired": "Bitte nennen Sie den Namen für die Rechnung.",
-        "otherNotice": "Den Preis bestätigen wir mit Ihnen – Ihre vereinbarten Preise gelten nur für Ihr eigenes Konto."
+        "otherNotice": "Den Preis bestätigen wir mit Ihnen – Ihre vereinbarten Preise gelten nur für Ihr eigenes Konto.",
+        "companyDocument": "Firmendokument",
+        "companyDocumentHint": "Für eine Firma, die wir noch nicht beliefert haben: ein Firmenprofil oder Registerauszug mit Anschrift und Angaben."
       },
       "addresses": {
         "deliveryHeading": "Wohin sollen wir liefern?",
@@ -476,6 +478,7 @@
         "cartChanged": "Preise oder Mengen in Ihrem Warenkorb haben sich geändert, während Sie das Formular ausgefüllt haben – bitte prüfen Sie Ihre Bestellung und senden Sie sie erneut ab.",
         "pairingUnsatisfied": "Einigen Produkten in Ihrem Warenkorb fehlt, womit sie zusammen verkauft werden.",
         "preferredDateUnavailable": "Der gewünschte Tag ist nicht mehr möglich. Bitte wählen Sie unten einen anderen.",
+        "companyDocumentExpired": "Das Firmendokument liegt uns nicht mehr vor. Wählen Sie es erneut aus und senden Sie die Bestellung dann ab.",
         "generic": "Beim Absenden Ihrer Bestellung ist etwas schiefgegangen. Bitte versuchen Sie es noch einmal.",
         "staffAccount": "Mit einem Mitarbeiterkonto lassen sich keine Bestellanfragen senden – eine Bestellung braucht ein Kundenkonto, denn daran hängen die vereinbarten Preise und die Lieferadresse. Melden Sie sich als Kunde an, um die Kasse auszuprobieren."
       },
@@ -529,7 +532,8 @@
         "documents": {
           "heading": "Dokumente",
           "summary": "Ihre Bestellung als PDF",
-          "paymentInstructions": "So bezahlen Sie"
+          "paymentInstructions": "So bezahlen Sie",
+          "companyDocument": "Firmendokument"
         }
       },
       "public": {

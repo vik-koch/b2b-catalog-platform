@@ -173,7 +173,7 @@ flowchart TB
   exchange -->|8| accounts
   exchange -->|13| catalog
   ordering -->|8| site
-  ordering -->|31| accounts
+  ordering -->|33| accounts
   ordering -->|32| catalog
   accounts -->|15| site
   accounts -->|5| catalog
@@ -184,7 +184,7 @@ flowchart TB
 | accounts  | catalog  |   2 |         0 |   3 |      |
 | accounts  | site     |   7 |         2 |   6 |      |
 | ordering  | catalog  |  13 |         4 |  15 |      |
-| ordering  | accounts |  10 |         4 |  17 |      |
+| ordering  | accounts |  10 |         4 |  19 |      |
 | ordering  | site     |   5 |         0 |   3 |      |
 | exchange  | catalog  |   8 |         4 |   1 |      |
 | exchange  | accounts |   5 |         2 |   1 |      |

@@ -65,10 +65,11 @@ import { OrderHeading } from './ui/order-heading';
             [taxBasis]="order.taxBasis"
           />
 
-          @if (order.documents.length) {
+          @if (order.documents.length || order.companyDocument) {
             <app-order-documents-list
               class="mt-5"
               [documents]="order.documents"
+              [companyDocument]="order.companyDocument"
               [by]="{ token: token() }"
             />
           }
