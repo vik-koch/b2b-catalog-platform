@@ -126,6 +126,13 @@ export const deploymentConfigShape = {
         })
         .strict(),
       /**
+       * A PNG or JPEG in the assets mount, the picture of a shared link to a
+       * page with none of its own (NFR-SEO-06). Messengers ignore SVG. Best at
+       * 1200×630 with what matters in the centre square, which a square
+       * preview keeps.
+       */
+      shareImage: z.string().min(1).optional(),
+      /**
        * `family` is a CSS font-family list; left out, the system stack.
        * `stylesheet` is a file in the assets mount with the @font-face
        * rules, self-hosted so no visitor is announced to a font CDN.

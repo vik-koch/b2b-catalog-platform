@@ -20,6 +20,7 @@ import { injectFontHead } from './app/platform/config/font.server';
 import { injectSessionShell } from './app/storefront/accounts/auth/session-shell.server';
 import { injectCartShell } from './app/storefront/ordering/cart/cart-shell.server';
 import {
+  absolutizeShareImage,
   injectCanonicalLink,
   injectNoindexMeta,
   renderRobots,
@@ -267,9 +268,11 @@ app.use(async (req, res, next) => {
     }
     const html = injectNoindexMeta(
       injectCanonicalLink(
-        injectSessionShell(
-          injectCartShell(
-            injectFontHead(injectShellState(await response.text())),
+        absolutizeShareImage(
+          injectSessionShell(
+            injectCartShell(
+              injectFontHead(injectShellState(await response.text())),
+            ),
           ),
         ),
         req.path,

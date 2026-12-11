@@ -123,8 +123,9 @@ export async function renderSitemap(): Promise<SitemapResult> {
 /**
  * `<link rel="canonical">` for the path without its query (NFR-SEO-04): sort,
  * page and filters are lenses on one category. Here, as only SSR knows the
- * public origin. None for a page marked `noindex` (run before
- * `injectNoindexMeta`, so that is the page's own tag) or a session route.
+ * public origin; the link preview's `og:url` names the same (NFR-SEO-06).
+ * None for a page marked `noindex` (run before `injectNoindexMeta`, so that is
+ * the page's own tag) or a session route.
  */
 export function injectCanonicalLink(html: string, path: string): string {
   if (html.includes('name="robots"')) return html;
@@ -134,7 +135,17 @@ export function injectCanonicalLink(html: string, path: string): string {
   const href = escapeMarkup(`${publicOrigin()}${path}`);
   return html.replace(
     '</head>',
-    `<link rel="canonical" href="${href}"></head>`,
+    `<link rel="canonical" href="${href}">` +
+      `<meta property="og:url" content="${href}"></head>`,
+  );
+}
+
+const OG_IMAGE_TAG = /<meta[^>]*\bproperty="og:image"[^>]*>/i;
+
+/** A preview's picture must be absolute, and the page names it from the root. */
+export function absolutizeShareImage(html: string): string {
+  return html.replace(OG_IMAGE_TAG, (tag) =>
+    tag.replace(/\bcontent="\//, `content="${escapeMarkup(publicOrigin())}/`),
   );
 }
 

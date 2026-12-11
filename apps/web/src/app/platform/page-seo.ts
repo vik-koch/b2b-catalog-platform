@@ -1,6 +1,8 @@
 import { DestroyRef, effect, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
+import { DeploymentConfig } from '@b2b-catalog-platform/shared/platform';
+
 import { DEPLOYMENT_CONFIG } from './config/deployment-config';
 
 /** The shop's own document title, for a page that has no name of its own. */
@@ -11,12 +13,28 @@ export function shopTitle(branding: {
   return `${branding.name} — ${branding.tagline}`;
 }
 
+/** A description from rich text, cut to what a result or preview shows. */
+export function textExcerpt(
+  html: string | null | undefined,
+): string | undefined {
+  if (!html) return undefined;
+  const text = html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!text) return undefined;
+  return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
+}
+
 /** The `<title>` as `"<page> — <shop>"` and the meta description, for SSR and
  * navigation alike (NFR-SEO-01); the shop's own title while the name is null.
- * Call in an injection context. */
+ * The link preview (NFR-SEO-06) says the same, with the shop's tagline and
+ * picture for what the page lacks. Call in an injection context. */
 export function usePageSeo(opts: {
   name: () => string | null | undefined;
   description?: () => string | null | undefined;
+  /** The preview's picture, root-relative or absolute; SSR makes it absolute. */
+  image?: () => string | null | undefined;
   /** Out of the index (NFR-SEO-04); a function for a page that learns it late. */
   noindex?: boolean | (() => boolean);
   /** For a page whose URL is the credential, so a link off it cannot pass the
@@ -33,6 +51,10 @@ export function usePageSeo(opts: {
   });
 
   const noindex = opts.noindex;
+  const hidden = () =>
+    noindex === true || (typeof noindex === 'function' && noindex());
+  usePreview(meta, branding, hidden, opts);
+
   if (noindex) {
     // Only its own tag: a non-indexable deployment's stays.
     let added = false;
@@ -41,7 +63,7 @@ export function usePageSeo(opts: {
       added = false;
     };
     effect(() => {
-      const wanted = noindex === true || noindex();
+      const wanted = hidden();
       if (wanted && !meta.getTag('name="robots"')) {
         meta.addTag({ name: 'robots', content: 'noindex' });
         added = true;
@@ -69,4 +91,59 @@ export function usePageSeo(opts: {
       }
     });
   }
+}
+
+type Branding = DeploymentConfig['branding'];
+
+/** Removed with the page, so the next page never inherits a picture. */
+const PREVIEW_TAGS = [
+  'property="og:title"',
+  'property="og:description"',
+  'property="og:image"',
+  'property="og:type"',
+  'property="og:site_name"',
+  'name="twitter:card"',
+];
+
+/**
+ * Open Graph, which messengers and networks read, and X's card type. A page
+ * out of the index says no more than the shop's name: a link to it may carry
+ * what is not public. `og:url` is the server's, beside the canonical link.
+ */
+function usePreview(
+  meta: Meta,
+  branding: Branding,
+  hidden: () => boolean,
+  opts: Parameters<typeof usePageSeo>[0],
+): void {
+  const shopImage = branding.shareImage ? `/${branding.shareImage}` : null;
+  effect(() => {
+    const name = opts.name();
+    const shown = !hidden();
+    const title = shown && name ? name : branding.name;
+    const description = shown ? opts.description?.() || branding.tagline : null;
+    const image = shown ? opts.image?.() || shopImage : null;
+
+    meta.updateTag({ property: 'og:site_name', content: branding.name });
+    meta.updateTag({ property: 'og:type', content: 'website' });
+    meta.updateTag({ property: 'og:title', content: title });
+    setOrRemove(meta, 'og:description', description);
+    setOrRemove(meta, 'og:image', image);
+    meta.updateTag({
+      name: 'twitter:card',
+      content: image ? 'summary_large_image' : 'summary',
+    });
+  });
+  inject(DestroyRef).onDestroy(() => {
+    for (const tag of PREVIEW_TAGS) meta.removeTag(tag);
+  });
+}
+
+function setOrRemove(
+  meta: Meta,
+  property: string,
+  content: string | null | undefined,
+): void {
+  if (content) meta.updateTag({ property, content });
+  else meta.removeTag(`property="${property}"`);
 }

@@ -13,6 +13,7 @@ import {
 import { Params } from '@angular/router';
 
 import {
+  CatalogImage,
   CategoryCrumb,
   categoryDisplayName,
   PRODUCT_SORTS,
@@ -95,6 +96,7 @@ interface Listing {
     slug: string;
     name: string;
     shortName: string | null;
+    mark: CatalogImage | null;
     ancestors: CategoryCrumb[];
   } | null;
   subcategories: SubcategoryLink[];
@@ -477,6 +479,10 @@ export class CategoryGrid {
           ? this.products.value()?.category?.name
           : undefined;
       },
+      image: () =>
+        this.products.hasValue()
+          ? this.products.value()?.category?.mark?.full
+          : undefined,
     });
     // Re-armed when edit mode turns off, so re-entering waits for a fresh load.
     effect(() => {

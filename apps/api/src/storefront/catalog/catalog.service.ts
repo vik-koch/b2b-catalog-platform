@@ -4,6 +4,7 @@ import { PgColumn } from 'drizzle-orm/pg-core';
 
 import {
   AttributeSelection,
+  CatalogImage,
   CategoryCrumb,
   ProductDetail,
   ProductListItem,
@@ -83,6 +84,7 @@ interface CategoryProductsResult {
     slug: string;
     name: string;
     shortName: string | null;
+    mark: CatalogImage | null;
     ancestors: CategoryCrumb[];
     subcategories: SubcategoryLink[];
   };
@@ -187,6 +189,7 @@ export class CatalogService {
         slug: category.slug,
         name: category.name,
         shortName: category.shortName,
+        mark: category.mark,
         ancestors: ancestorsOf(category.id, rows),
         subcategories,
       },

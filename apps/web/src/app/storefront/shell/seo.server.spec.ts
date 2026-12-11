@@ -139,6 +139,40 @@ describe('injectCanonicalLink (NFR-SEO-04)', () => {
   });
 });
 
+describe('the link preview (NFR-SEO-06)', () => {
+  it('names the canonical address as og:url', async () => {
+    const { injectCanonicalLink } = await load();
+    expect(injectCanonicalLink('<head></head>', '/product/espresso')).toContain(
+      '<meta property="og:url" content="https://shop.example/product/espresso">',
+    );
+  });
+
+  it('gives a root-relative picture the public origin', async () => {
+    const { absolutizeShareImage } = await load();
+    const html =
+      '<head><meta property="og:image" content="/media/a.webp"></head>';
+    expect(absolutizeShareImage(html)).toContain(
+      'content="https://shop.example/media/a.webp"',
+    );
+  });
+
+  it('reads the tag whatever order its attributes come in', async () => {
+    const { absolutizeShareImage } = await load();
+    const html = '<meta content="/share.png" property="og:image">';
+    expect(absolutizeShareImage(html)).toBe(
+      '<meta content="https://shop.example/share.png" property="og:image">',
+    );
+  });
+
+  it('leaves an absolute picture and every other tag alone', async () => {
+    const { absolutizeShareImage } = await load();
+    const html =
+      '<meta property="og:image" content="https://cdn.example/a.png">' +
+      '<meta property="og:title" content="/not-a-picture">';
+    expect(absolutizeShareImage(html)).toBe(html);
+  });
+});
+
 describe('renderRobots', () => {
   it('disallows everything when the deployment is not indexable', async () => {
     process.env['SEO_INDEXABLE'] = 'false';

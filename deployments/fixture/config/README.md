@@ -115,7 +115,7 @@ parts that are about one shop, and a new deployment rewrites all of them:
   `ordering.delivery`, and `site.locations`, `site.mapProvider` and `site.elsewhere`.
 - `texts/storefront.json`: `home` and `footer`, first in the file, and
   `site.map` and `site.consent`.
-- `assets/`: the logo and the favicon (below).
+- `assets/`: the logo, the favicon and the picture of a shared link (below).
 - The static pages — about, conditions, terms, privacy, imprint, withdrawal and
   the contact page's text — are written in the admin, not here. The privacy
   policy names the map provider too, so a change of provider changes it as
@@ -510,6 +510,7 @@ config/
     logo.svg
     favicon.svg
     favicon.png
+    share.png          # optional: the picture of a shared link
     marktplatz.svg     # optional: one per "elsewhere" or "contact" icon
     fonts/             # optional: @font-face css + woff2 files
 ```
@@ -531,6 +532,20 @@ logo 40px high, so these are not a display size — they are what lets the brows
 keep the logo's space before the file has arrived, instead of letting the search
 field beside it take the width and hand it straight back. Replace the logo with
 one of another shape and these two go with it.
+
+A link to the shop pasted into a messenger shows a preview with a picture
+(NFR-SEO-06). A product brings its first picture and a category its own; every
+other page shows the file `branding.shareImage` names:
+
+```json
+"shareImage": "share.png"
+```
+
+Messengers ignore SVG, so this one is a **PNG or JPEG**, best at **1200×630**.
+One file serves every preview: a wide one shows it whole, and a square one, as
+a compact chat preview draws, keeps only the centre, so the logo and anything
+else that must be seen belong in the middle 630×630. Leave the key out and those
+pages are shared without a picture.
 
 The **places the shop also exists** (FR-NAV-07) bring one icon each, beside the
 logo and on the same terms — a single-colour mark, painted as a mask so the row
