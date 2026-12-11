@@ -94,5 +94,6 @@ The index below is generated from each record's heading and status line
 | 0075 | [Serve a document kept for signed-in visitors through the API](0075-serve-a-kept-document-through-the-api.md) | 2026-12-10 | accepted |
 | 0076 | [Rebuild a file a visitor sends, never pass it on](0076-rebuild-a-file-a-visitor-sends.md) | 2026-12-10 | accepted |
 | 0077 | [Announce changed pages from the API, gathered in memory](0077-announce-changed-pages-from-the-api-in-memory.md) | 2026-12-11 | accepted |
+| 0078 | [Count visits into daily totals, reported by the page](0078-count-visits-into-daily-totals.md) | 2026-12-11 | accepted |
 
 <!-- /generated:adr-index -->

@@ -706,7 +706,7 @@ An admin can delete an account on the person's request. Such a request can reach
 
 #### <a id="fr-adm-24"></a>FR-ADM-24 — Shop statistics
 
-The admin panel has one page that answers how the shop is found and used, for a period the admin picks, by week. It shows:
+The admin panel has one page that answers how the shop is found and used, for a period the admin picks from today up to a year: day by day for a month or less, week by week beyond. It shows:
 
 - **Arrivals by channel:** how many visits began from a search engine, a map or an advertisement, a social network, another website, or directly, and within each channel which source. A search engine is known by the address the visitor came from; a map listing or an advertisement only by a campaign tag on the link the shop placed there, since its address cannot be told from the search engine's. The page says how to tag such a link.
 - **What visitors search for:** the most frequent queries, and apart from them the most frequent queries that found nothing, which is what the catalog or its wording is missing.

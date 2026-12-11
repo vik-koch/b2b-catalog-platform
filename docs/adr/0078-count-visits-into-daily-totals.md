@@ -1,0 +1,60 @@
+# 0078 — Count visits into daily totals, reported by the page
+
+**Status:** accepted · **Date:** 2026-12-11
+
+## Context
+
+The owner wants to know how the shop is found and what visitors look for (FR-ADM-24). Asking a
+visitor's consent for that is a banner on every first visit, which the shop has avoided so far:
+its only consent is for the contact page's map (NFR-LEGAL-03). Counting needs no consent when
+nothing is stored on or read from the device and nobody is identified (NFR-LEGAL-15).
+
+Where a visit began is known only in the browser: `document.referrer` and the address's campaign
+tag. The server sees the first request, but so do crawlers, link previews and every reload.
+
+Alternatives considered: a hosted analytics service, which brings a third party and a consent;
+a self-hosted one (Matomo, Plausible, Umami), which is a service and a database more on the VM;
+reading the web tier's access log, which keeps addresses and cannot tell a reload from a visit;
+and a table of events, one row per visit, rolled up later.
+
+## Decision
+
+- **The page reports, once it came alive.** After hydration the browser sends the referrer's
+  host and the link's `utm_source` and `utm_medium`, nothing else. A reload or a step back is not
+  a new visit (the navigation timing's type), and neither is a load from the shop's own pages.
+  A page the browser prerendered (an address still being typed) reports when it is shown, and a
+  page never shown never reports.
+- **The API keeps a total per day, never an event.** One platform table, `daily_counts`, keyed
+  by shop day, kind and key, takes one more on each report. It knows no kind; the statistics
+  area names them. Staff sessions are read off the cookie and left out, with the same answer.
+- **The channel is decided in the API.** A campaign medium names a map listing or an
+  advertisement, since both arrive from the search engine's own address; otherwise a known host
+  names a search engine or a social network, any other host is another website, and nothing to
+  go by is a direct visit.
+- **The report reads days in the shop's time zone**, one by one for a period of up to 31 days
+  and in whole weeks beyond, drawn in the admin's own chart.
+
+## Rationale
+
+**A total cannot be traced back.** Nothing in a day's count says which visit added to it, so there
+is nothing to erase on an account's deletion and nothing to disclose on request. An event table
+would need a sweep to become that, and would hold events in between.
+
+**Only a page that runs counts.** Crawlers and previews fetch the server-rendered page and never
+hydrate, so they report nothing, without a list of bots to keep.
+
+**The host and not the address.** A referrer's path can carry what was searched elsewhere. The
+host is all the channel needs.
+
+**No new service.** One table and two routes fit the VM; an analytics product would be a second
+application to run, update and back up for a page of counts.
+
+## Consequences
+
+- (+) No consent, no third party, no cookie: the privacy policy says what is counted.
+- (+) A crawler or a link preview is never counted.
+- (−) The beacon is public and its figures cannot be checked; a rate limit per address keeps one
+  client from filling the totals.
+- (−) A visitor whose browser sends no referrer is direct, as are links from apps; a campaign tag
+  is the only way to tell those apart.
+- (−) A count is of visits begun, not of people: one person on two days is two.
