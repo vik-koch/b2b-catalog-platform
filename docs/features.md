@@ -283,11 +283,12 @@ compared in [exchange-areas.md](exchange-areas.md).
   with a bottom tab bar and a search overlay on narrow screens.
   [NFR-SEO-03](requirements.md#nfr-seo-03)
 - **Search-engine friendly** — server-side rendering with full content in the first HTML, a
-  sitemap and robots.txt, and listing variants kept out of the index.
-  [NFR-SEO-01…04](requirements.md#nfr-seo)
+  sitemap and robots.txt, and listing variants kept out of the index; link previews for
+  messengers, structured data for products and the business, and changed pages announced
+  through IndexNow. [NFR-SEO-01…08](requirements.md#nfr-seo)
 - **Security** — HTTPS everywhere, hashed passwords, server-side access control, validated
-  request payloads, rate limits on sign-in, orders and search, and credentials kept out of logs.
-  [NFR-SEC-01…10](requirements.md#nfr-sec)
+  request payloads, rate limits on sign-in, orders and search, credentials kept out of logs, and
+  every file a visitor sends rebuilt before staff see it. [NFR-SEC-01…11](requirements.md#nfr-sec)
 - **Operations** — CI/CD to separate dev and prod stacks, central logs with alerts, scheduled
   backups with an encrypted copy off the host, and releases with bounded downtime.
   [NFR-OPS-01…07](requirements.md#nfr-ops)

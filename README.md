@@ -77,7 +77,8 @@ The full list, linked to the requirements, is in [docs/features.md](docs/feature
   agreement and move forward, with every change kept as a version and payment recorded apart;
   a marker whenever something waits for them.
 - **Admins:** in-place catalog editing with a publication gate, product documents with expiry
-  dates, static pages, maintenance mode, file imports with a preview.
+  dates, static pages, maintenance mode, file imports with a preview, and the shop's statistics
+  counted without tracking anyone.
 - **A back office:** catalog, customer and order exchanges over a machine API, each handed over
   separately, applying themselves only within set limits, logged, with mail when a feed breaks.
 - **Operators:** one image for every shop, configured per deployment in its own language;
