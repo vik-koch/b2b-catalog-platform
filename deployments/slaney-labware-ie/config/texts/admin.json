@@ -1621,13 +1621,19 @@
   "statistics": {
     "page": {
       "title": "Statistics",
-      "intro": "How visitors find the shop. Every figure counts page loads, not people: nothing is stored about who loaded them."
+      "intro": "How the shop is doing, how visitors find it and what they look at. Visits, page openings and searches count page loads, not people: nothing is stored about who loaded them."
     },
     "period": {
       "label": "Period",
       "today": "Today",
       "lastDays": "Last {count} days",
       "lastWeeks": "Last {count} weeks"
+    },
+    "views": {
+      "label": "Statistics views",
+      "overview": "Overview",
+      "arrivals": "Visits",
+      "searches": "Searches"
     },
     "loadError": "The statistics could not be loaded. Please reload the page.",
     "more": "Show {count} more",

@@ -13,12 +13,10 @@ import { OptionalAuthGuard } from '../../platform/auth/optional-auth.guard';
 import { DailyTally } from '../../platform/tally/daily-tally';
 import { BeaconThrottle } from '../../platform/throttling/throttle-presets';
 import { arrivalSource } from './arrival-channel';
+import { countedVisitor } from './counted-visitor';
 
-/**
- * A visit that began (FR-ADM-24), counted into the day's total for its
- * channel and source. Staff are read off the session and left out; the
- * answer is the same, so a page cannot tell.
- */
+/** A visit that began (FR-ADM-24), counted into the day's total for its
+ * channel and source. */
 @Controller()
 export class ArrivalController {
   constructor(private readonly tally: DailyTally) {}
@@ -29,7 +27,7 @@ export class ArrivalController {
   record(@CurrentUserOptional() user: AuthUser | null) {
     return implement(arrivalContract.record).handler(
       async ({ input: { body } }) => {
-        if (user?.role !== 'admin' && user?.role !== 'manager') {
+        if (countedVisitor(user)) {
           await this.tally.add(ARRIVAL_KIND, arrivalKey(arrivalSource(body)));
         }
         return { ok: true as const };

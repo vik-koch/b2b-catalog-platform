@@ -3,8 +3,8 @@ import { DOCUMENT, inject, Injectable, PLATFORM_ID } from '@angular/core';
 
 import { SearchCounter, SearchEnd } from '../../core/catalog/search-counter';
 import { createOrpcClient } from '../../platform/orpc-client';
-import { whenShown } from './arrival-beacon';
 import { searchReportContract } from './contract-routes.generated';
+import { whenShown } from './page-load';
 
 /**
  * Tells the shop what a visitor searched for and whether it found anything

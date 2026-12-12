@@ -7,8 +7,8 @@ import {
   OpeningCounter,
 } from '../../core/catalog/opening-counter';
 import { createOrpcClient } from '../../platform/orpc-client';
-import { whenShown } from './arrival-beacon';
 import { openingContract } from './contract-routes.generated';
+import { loadRepeated, whenShown } from './page-load';
 
 /**
  * Tells the shop that a product or category page was opened (FR-ADM-24),
@@ -41,9 +41,6 @@ export class OpeningBeacon extends OpeningCounter {
     const navigation = this.router.lastSuccessfulNavigation();
     if (navigation?.trigger === 'popstate') return true;
     if (navigation && navigation.id !== 1) return false;
-    const load = this.document.defaultView?.performance.getEntriesByType(
-      'navigation',
-    )[0] as PerformanceNavigationTiming | undefined;
-    return load?.type === 'reload' || load?.type === 'back_forward';
+    return loadRepeated(this.document);
   }
 }

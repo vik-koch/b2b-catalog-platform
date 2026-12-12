@@ -14,11 +14,11 @@ import { Database } from '../../platform/db/database';
 import { DRIZZLE } from '../../platform/db/database.module';
 import { DailyTally } from '../../platform/tally/daily-tally';
 import { BeaconThrottle } from '../../platform/throttling/throttle-presets';
+import { countedVisitor } from './counted-visitor';
 
 /**
  * A product or category page opened (FR-ADM-24), counted under the record the
- * slug names now; a slug that names none counts nothing. Staff are left out,
- * as for arrivals.
+ * slug names now; a slug that names none counts nothing.
  */
 @Controller()
 export class OpeningController {
@@ -33,7 +33,7 @@ export class OpeningController {
   record(@CurrentUserOptional() user: AuthUser | null) {
     return implement(openingContract.record).handler(
       async ({ input: { body } }) => {
-        if (user?.role !== 'admin' && user?.role !== 'manager') {
+        if (countedVisitor(user)) {
           const id = await this.idOf(body.page, body.slug);
           if (id) await this.tally.add(OPENED_KINDS[body.page], id);
         }

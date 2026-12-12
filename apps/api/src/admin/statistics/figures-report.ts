@@ -6,13 +6,13 @@ import {
   StatisticsPeriod,
 } from '@b2b-catalog-platform/shared/admin/statistics';
 
-import { placedOn, ReportDays } from '../../core/statistics/orders-placed';
+import { placedOn } from '../../core/statistics/orders-placed';
 import { SHOP_EVENT_KINDS } from '../../core/statistics/statistics-kinds';
 import { periodSeries } from '../../core/statistics/statistics-series';
 import { SHOP_TIME_ZONE } from '../../platform/config/deployment-config';
 import { Database } from '../../platform/db/database';
 import { DRIZZLE } from '../../platform/db/database.module';
-import { DailyTally } from '../../platform/tally/daily-tally';
+import { DailyTally, TallyDays } from '../../platform/tally/daily-tally';
 
 /**
  * The shop's own figures over a period (FR-ADM-24): the orders placed, read
@@ -28,13 +28,11 @@ export class FiguresReporter {
   ) {}
 
   async report({ from, to }: StatisticsPeriod): Promise<FiguresReport> {
-    // The same days the arrivals read, so all answer for one period.
-    const { starts, end } = periodSeries(from, to);
-    const days = { from: starts[0], end };
+    const { days } = periodSeries(from, to);
     const [orders, registrations, inquiries, countedSince] = await Promise.all([
       this.orders(days),
-      this.tally.summary(SHOP_EVENT_KINDS.registration, days.from, end),
-      this.tally.summary(SHOP_EVENT_KINDS.inquiry, days.from, end),
+      this.tally.summary(SHOP_EVENT_KINDS.registration, days),
+      this.tally.summary(SHOP_EVENT_KINDS.inquiry, days),
       this.tally.firstDay(),
     ]);
     return {
@@ -45,7 +43,7 @@ export class FiguresReporter {
     };
   }
 
-  private async orders(days: ReportDays): Promise<number> {
+  private async orders(days: TallyDays): Promise<number> {
     const { rows } = await this.db.execute<{ placed: number }>(sql`
       SELECT count(*)::int AS placed FROM orders o
       WHERE ${placedOn(this.timeZone, days)}`);

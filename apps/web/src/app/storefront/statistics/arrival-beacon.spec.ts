@@ -1,10 +1,10 @@
-import { arrivalOf, whenShown } from './arrival-beacon';
+import { arrivalOf } from './arrival-beacon';
 
 describe('arrivalOf', () => {
-  const load = (url: string, referrer = '', type = 'navigate') => ({
+  const load = (url: string, referrer = '', repeated = false) => ({
     url: `https://shop.example${url}`,
     referrer,
-    type,
+    repeated,
   });
 
   it('sends the host a visit came from, never the address', () => {
@@ -51,12 +51,9 @@ describe('arrivalOf', () => {
     expect(JSON.stringify(arrival)).not.toContain('secret');
   });
 
-  it.each(['reload', 'back_forward'])(
-    'counts no %s, which keeps the first load’s referrer',
-    (type) => {
-      expect(arrivalOf(load('/', 'https://www.bing.com/', type))).toBeNull();
-    },
-  );
+  it('counts no repeated load, which keeps the first load’s referrer', () => {
+    expect(arrivalOf(load('/', 'https://www.bing.com/', true))).toBeNull();
+  });
 
   it('counts no load from the shop’s own pages', () => {
     expect(arrivalOf(load('/catalog', 'https://shop.example/cart'))).toBeNull();
@@ -70,27 +67,5 @@ describe('arrivalOf', () => {
     expect(
       arrivalOf(load('/', 'http://partner.example:8080/x'))?.referrerHost,
     ).toBe('partner.example');
-  });
-});
-
-describe('whenShown', () => {
-  it('runs at once on a page that is shown', () => {
-    const run = vi.fn();
-
-    whenShown(Object.assign(new EventTarget(), { prerendering: false }), run);
-
-    expect(run).toHaveBeenCalledOnce();
-  });
-
-  it('waits until a prerendered page is opened, and runs once', () => {
-    const page = Object.assign(new EventTarget(), { prerendering: true });
-    const run = vi.fn();
-
-    whenShown(page, run);
-    expect(run).not.toHaveBeenCalled();
-
-    page.dispatchEvent(new Event('prerenderingchange'));
-    page.dispatchEvent(new Event('prerenderingchange'));
-    expect(run).toHaveBeenCalledOnce();
   });
 });

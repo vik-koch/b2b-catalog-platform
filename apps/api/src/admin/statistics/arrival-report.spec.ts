@@ -28,8 +28,7 @@ describe('ArrivalReporter', () => {
 
     expect(tally.series).toHaveBeenCalledWith(
       'arrival',
-      '2026-12-08',
-      '2026-12-10',
+      { from: '2026-12-08', end: '2026-12-10' },
       'day',
     );
     expect(report.unit).toBe('day');
@@ -48,8 +47,7 @@ describe('ArrivalReporter', () => {
 
     expect(tally.series).toHaveBeenCalledWith(
       'arrival',
-      '2026-09-14',
-      '2026-12-13',
+      { from: '2026-09-14', end: '2026-12-13' },
       'week',
     );
     expect(report.unit).toBe('week');

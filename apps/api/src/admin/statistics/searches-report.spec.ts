@@ -35,8 +35,7 @@ describe('SearchesReporter', () => {
 
     expect(tally.top).toHaveBeenCalledWith(
       'search',
-      '2026-09-14',
-      '2026-12-13',
+      { from: '2026-09-14', end: '2026-12-13' },
       20,
     );
   });
@@ -46,14 +45,12 @@ describe('SearchesReporter', () => {
 
     expect(tally.top).toHaveBeenCalledWith(
       'search',
-      '2026-12-04',
-      '2026-12-10',
+      { from: '2026-12-04', end: '2026-12-10' },
       70,
     );
     expect(tally.top).toHaveBeenCalledWith(
       'search-empty',
-      '2026-12-04',
-      '2026-12-10',
+      { from: '2026-12-04', end: '2026-12-10' },
       20,
     );
   });

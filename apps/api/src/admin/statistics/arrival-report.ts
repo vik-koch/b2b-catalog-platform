@@ -23,10 +23,10 @@ export class ArrivalReporter {
   constructor(private readonly tally: DailyTally) {}
 
   async report({ from, to }: StatisticsPeriod): Promise<ArrivalReport> {
-    const { unit, starts, end } = periodSeries(from, to);
+    const { unit, starts, days } = periodSeries(from, to);
     const [perStep, perKey] = await Promise.all([
-      this.tally.series(ARRIVAL_KIND, starts[0], end, unit),
-      this.tally.totals(ARRIVAL_KIND, starts[0], end),
+      this.tally.series(ARRIVAL_KIND, days, unit),
+      this.tally.totals(ARRIVAL_KIND, days),
     ]);
 
     const byStart = new Map(perStep.map(({ start, count }) => [start, count]));

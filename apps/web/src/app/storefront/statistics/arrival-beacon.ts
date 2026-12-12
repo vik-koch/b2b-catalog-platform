@@ -12,6 +12,7 @@ import { Arrival } from '@b2b-catalog-platform/shared/storefront/statistics';
 
 import { createOrpcClient } from '../../platform/orpc-client';
 import { arrivalContract } from './contract-routes.generated';
+import { loadRepeated, whenShown } from './page-load';
 
 /** What the browser says about the load that opened the page. */
 export interface PageLoad {
@@ -19,8 +20,8 @@ export interface PageLoad {
   readonly url: string;
   /** `document.referrer`: empty when the link sent none. */
   readonly referrer: string;
-  /** The navigation timing's type: `navigate`, `reload`, `back_forward`. */
-  readonly type: string | undefined;
+  /** A reload or a step back or forward, not a new load. */
+  readonly repeated: boolean;
 }
 
 /**
@@ -30,8 +31,12 @@ export interface PageLoad {
  * when that visit began. Only the referrer's host, the campaign tag and which
  * ad network's click id the address carries leave the page, never the id.
  */
-export function arrivalOf({ url, referrer, type }: PageLoad): Arrival | null {
-  if (type === 'reload' || type === 'back_forward') return null;
+export function arrivalOf({
+  url,
+  referrer,
+  repeated,
+}: PageLoad): Arrival | null {
+  if (repeated) return null;
   const page = new URL(url);
   if (page.pathname === '/admin' || page.pathname.startsWith('/admin/')) {
     return null;
@@ -59,25 +64,6 @@ function hostOf(address: string): string | undefined {
   }
 }
 
-/** A document as far as prerendering goes; `prerendering` is newer than
- * some DOM typings. */
-type Prerenderable = Pick<Document, 'addEventListener'> & {
-  readonly prerendering?: boolean;
-};
-
-/**
- * Runs `run` once the page is shown. A browser may load and run a page before
- * anyone opens it, from an address still being typed: such a page waits until
- * it is opened, which may be never.
- */
-export function whenShown(document: Prerenderable, run: () => void): void {
-  if (!document.prerendering) {
-    run();
-    return;
-  }
-  document.addEventListener('prerenderingchange', () => run(), { once: true });
-}
-
 /**
  * Tells the shop that a visit began (FR-ADM-24), once per page load and only
  * after the page came alive, so a visitor that runs no script (a crawler, a
@@ -95,13 +81,10 @@ export class ArrivalBeacon {
   }
 
   private report(): void {
-    const view = this.document.defaultView;
-    const navigation = view?.performance.getEntriesByType('navigation')[0] as
-      PerformanceNavigationTiming | undefined;
     const arrival = arrivalOf({
       url: this.document.location.href,
       referrer: this.document.referrer,
-      type: navigation?.type,
+      repeated: loadRepeated(this.document),
     });
     // Nothing a visitor could act on when the count is lost.
     if (arrival) this.client.record({ body: arrival }).catch(() => undefined);
