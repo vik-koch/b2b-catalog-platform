@@ -4,6 +4,8 @@ import {
   OpenedPage,
 } from '@b2b-catalog-platform/shared/core/statistics';
 
+import { ShopEvent } from '../../platform/shop-events';
+
 /** Where one visit began, as the day's totals keep it. */
 export interface ArrivalSource {
   readonly channel: ArrivalChannel;
@@ -45,3 +47,10 @@ export const OPENED_KINDS = {
   product: 'product-opened',
   category: 'category-opened',
 } as const satisfies Record<OpenedPage, string>;
+
+/** The tally kinds for what an area reports having happened; the key is
+ * empty, as only the day's number is kept. */
+export const SHOP_EVENT_KINDS = {
+  registration: 'registration',
+  inquiry: 'inquiry',
+} as const satisfies Record<ShopEvent, string>;

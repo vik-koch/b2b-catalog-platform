@@ -24,9 +24,12 @@ import {
   demoSharedText,
 } from '../../platform/mail/mail-text.fixture';
 import { MailAttachment } from '../../platform/mail/mailer';
+import { SHOP_EVENTS } from '../../platform/shop-events';
 import { VisitorFileRefused } from '../../platform/visitor-files/visitor-file';
 import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { RegistrationService } from './registration.service';
+
+const events = { happened: vi.fn(async () => undefined) };
 
 /** No caller can tell whether an address has an account: each test varies
  * what was written and mailed, never the answer. */
@@ -87,6 +90,7 @@ describe('RegistrationService', () => {
       bytes: Buffer.from('pdf'),
     });
     files.remove.mockReset().mockResolvedValue(1);
+    events.happened.mockClear();
 
     const moduleRef = await Test.createTestingModule({
       providers: [
@@ -105,6 +109,7 @@ describe('RegistrationService', () => {
         },
         { provide: ConsentService, useValue: consents },
         { provide: VisitorFiles, useValue: files },
+        { provide: SHOP_EVENTS, useValue: events },
         {
           provide: PasswordService,
           useValue: { unusableHash },
@@ -229,6 +234,21 @@ describe('RegistrationService', () => {
     expect(createPending).toHaveBeenCalledWith(
       expect.objectContaining({ email: 'jane@example.com' }),
     );
+  });
+
+  it('counts a new account as a registration (FR-ADM-24)', async () => {
+    await service.register(person);
+
+    expect(events.happened).toHaveBeenCalledExactlyOnceWith('registration');
+  });
+
+  it('counts no registration for a known address or a honeypot hit', async () => {
+    findByEmail.mockResolvedValue({ id: 'existing' });
+    await service.register(person);
+    findByEmail.mockResolvedValue(null);
+    await service.register({ ...person, website: 'http://spam.example' });
+
+    expect(events.happened).not.toHaveBeenCalled();
   });
 
   it('writes nothing and mails nobody when the honeypot is filled', async () => {

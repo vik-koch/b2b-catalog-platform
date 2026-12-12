@@ -11,6 +11,7 @@ import {
 } from '../../platform/config/deployment-config';
 import { TallyModule } from '../../platform/tally/tally.module';
 import { ArrivalReporter } from './arrival-report';
+import { FiguresReporter } from './figures-report';
 import { InterestReporter } from './interest-report';
 import { SearchesReporter } from './searches-report';
 import { AdminStatisticsController } from './statistics.controller';
@@ -23,6 +24,7 @@ import { AdminStatisticsController } from './statistics.controller';
     ArrivalReporter,
     SearchesReporter,
     InterestReporter,
+    FiguresReporter,
     { provide: SEARCH_DAYS, useFactory: loadSearchDays },
     { provide: SHOP_TIME_ZONE, useFactory: loadShopTimeZone },
   ],

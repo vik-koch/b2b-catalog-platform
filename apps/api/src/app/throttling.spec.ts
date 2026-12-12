@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { Global, INestApplication, Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 
 import { ConsentService } from '../core/site/consent.service';
@@ -11,9 +11,20 @@ import {
   demoPhoneInput,
 } from '../platform/mail/mail-text.fixture';
 import { MAILER, Mailer } from '../platform/mail/mailer';
+import { SHOP_EVENTS } from '../platform/shop-events';
 import { ThrottlingModule } from '../platform/throttling/throttling.module';
 import { InquiryModule } from '../storefront/site/inquiry.module';
 import { TextsModule } from './texts.module';
+
+/** The root binds the counter; this spec mounts no root. */
+@Global()
+@Module({
+  providers: [
+    { provide: SHOP_EVENTS, useValue: { happened: async () => undefined } },
+  ],
+  exports: [SHOP_EVENTS],
+})
+class ShopEventsStub {}
 
 // Proves the shared limiter actually blocks a flood, exercised
 // through the real inquiry route (PublicFormThrottle = 10/min) with the mailer
@@ -33,7 +44,7 @@ describe('Throttling', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      imports: [TextsModule, ThrottlingModule, InquiryModule],
+      imports: [TextsModule, ThrottlingModule, ShopEventsStub, InquiryModule],
     })
       .overrideProvider(MAILER)
       .useValue({ send } satisfies Mailer)

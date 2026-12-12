@@ -10,10 +10,13 @@ import { ApiTokenLookup } from '../core/exchange/api-token-lookup';
 import { OrderCounts } from '../core/ordering/order-counts';
 import { ProductOrderLines } from '../core/ordering/product-order-lines';
 import { PageSitemap } from '../core/site/page-sitemap';
+import { TalliedShopEvents } from '../core/statistics/tallied-shop-events';
 import { ACTOR_EMAILS } from '../platform/actor-emails';
 import { MACHINE_TOKENS } from '../platform/auth/machine-tokens';
 import { SESSION_USERS } from '../platform/auth/session-users';
+import { SHOP_EVENTS } from '../platform/shop-events';
 import { SITEMAP_PAGES } from '../platform/sitemap-pages';
+import { TallyModule } from '../platform/tally/tally.module';
 
 /**
  * What platform and an area ask of an area they may not import, answered by
@@ -22,6 +25,7 @@ import { SITEMAP_PAGES } from '../platform/sitemap-pages';
  */
 @Global()
 @Module({
+  imports: [TallyModule],
   providers: [
     { provide: SESSION_USERS, useClass: SessionAccounts },
     { provide: MACHINE_TOKENS, useClass: ApiTokenLookup },
@@ -30,6 +34,7 @@ import { SITEMAP_PAGES } from '../platform/sitemap-pages';
     { provide: PRODUCT_ORDERS, useClass: ProductOrderLines },
     { provide: TIER_ACCOUNTS, useClass: TierAccountCounts },
     { provide: ACCOUNT_ORDERS, useClass: OrderCounts },
+    { provide: SHOP_EVENTS, useClass: TalliedShopEvents },
   ],
   exports: [
     SESSION_USERS,
@@ -39,6 +44,7 @@ import { SITEMAP_PAGES } from '../platform/sitemap-pages';
     PRODUCT_ORDERS,
     TIER_ACCOUNTS,
     ACCOUNT_ORDERS,
+    SHOP_EVENTS,
   ],
 })
 export class AreaPortsModule {}

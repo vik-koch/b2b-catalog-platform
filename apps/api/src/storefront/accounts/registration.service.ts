@@ -32,6 +32,7 @@ import { env } from '../../platform/env';
 import { MailDispatcher } from '../../platform/mail/mail-dispatcher';
 import { MAIL_TEXT, MailText } from '../../platform/mail/mail-text';
 import { MailAttachment } from '../../platform/mail/mailer';
+import { SHOP_EVENTS, ShopEvents } from '../../platform/shop-events';
 import { VisitorFileRefused } from '../../platform/visitor-files/visitor-file';
 import {
   VisitorFileInfo,
@@ -63,6 +64,7 @@ export class RegistrationService {
     @Inject(ACCEPTED_CUSTOMER_TYPES)
     private readonly customerTypes: readonly CustomerType[],
     private readonly visitorFiles: VisitorFiles,
+    @Inject(SHOP_EVENTS) private readonly events: ShopEvents,
   ) {}
 
   async register(request: RegisterRequest): Promise<void> {
@@ -142,6 +144,8 @@ export class RegistrationService {
       await this.consents.record(consent, { userId: created.id, email });
     }
     await this.seedBillingAddress(created.id, request);
+    // Only a new account: a known address or a honeypot hit is no registration.
+    await this.events.happened('registration');
     await this.notify(
       email,
       { ...request, phone },

@@ -2,11 +2,13 @@ import { hash } from '@node-rs/argon2';
 import axios from 'axios';
 import { Client } from 'pg';
 
+import { consentVersion } from '../support/consent';
 import { requireEnv } from '../support/env';
 
 const ADMIN_EMAIL = 'e2e-statistics-admin@example.com';
 const MANAGER_EMAIL = 'e2e-statistics-manager@example.com';
 const PASSWORD = 'e2e-statistics-password';
+const REGISTRANT_EMAIL = `e2e-statistics-registrant-${Date.now()}@example.com`;
 
 async function login(email: string): Promise<string> {
   const res = await axios.post('/auth/login', { email, password: PASSWORD });
@@ -56,7 +58,7 @@ describe('statistics (FR-ADM-24)', () => {
       `DELETE FROM daily_counts WHERE kind IN ('arrival', 'search', 'search-empty', 'search-suggested')`,
     );
     await client.query('DELETE FROM users WHERE email = ANY($1)', [
-      [ADMIN_EMAIL, MANAGER_EMAIL],
+      [ADMIN_EMAIL, MANAGER_EMAIL, REGISTRANT_EMAIL],
     ]);
     await client.end();
   });
@@ -188,6 +190,43 @@ describe('statistics (FR-ADM-24)', () => {
     });
 
     expect(res.status).toBe(400);
+  });
+
+  it('counts registrations and inquiries as they arrive, beside the orders', async () => {
+    const figures = async () =>
+      (
+        await axios.get('/admin/statistics/figures', {
+          params: aroundToday(),
+          headers: { Cookie: adminCookie },
+        })
+      ).data;
+    // Other suites register and write in at the same time, so by how much
+    // each grew at least, never to what.
+    const before = await figures();
+
+    await axios.post('/auth/register', {
+      consentVersion: await consentVersion('account'),
+      email: REGISTRANT_EMAIL,
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      phone: '+494076543210',
+      customerType: 'person',
+    });
+    await axios.post('/inquiry', {
+      consentVersion: await consentVersion('contact'),
+      name: 'Jane Doe',
+      email: 'jane@example.com',
+      preferredContact: 'email',
+      message: 'Do you deliver to Altona?',
+    });
+    const after = await figures();
+
+    expect(after.registrations - before.registrations).toBeGreaterThanOrEqual(
+      1,
+    );
+    expect(after.inquiries - before.inquiries).toBeGreaterThanOrEqual(1);
+    expect(after.orders).toBeGreaterThanOrEqual(before.orders);
+    expect(after.countedSince).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
   it('refuses the report to a manager', async () => {
