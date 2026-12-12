@@ -7,6 +7,7 @@ import {
   PLATFORM_ID,
 } from '@angular/core';
 
+import { AD_CLICK_IDS } from '@b2b-catalog-platform/shared/core/statistics';
 import { Arrival } from '@b2b-catalog-platform/shared/storefront/statistics';
 
 import { createOrpcClient } from '../../platform/orpc-client';
@@ -26,8 +27,8 @@ export interface PageLoad {
  * The arrival a page load reports, or null when it is no new visit
  * (NFR-LEGAL-15): a reload or a step back keeps the first load's referrer, and
  * a load from the shop's own pages (a link opened in a new tab) was counted
- * when that visit began. Only the referrer's host and the campaign tag leave
- * the page.
+ * when that visit began. Only the referrer's host, the campaign tag and which
+ * ad network's click id the address carries leave the page, never the id.
  */
 export function arrivalOf({ url, referrer, type }: PageLoad): Arrival | null {
   if (type === 'reload' || type === 'back_forward') return null;
@@ -39,10 +40,14 @@ export function arrivalOf({ url, referrer, type }: PageLoad): Arrival | null {
   if (from === page.host) return null;
   const tag = (name: string) =>
     page.searchParams.get(`utm_${name}`)?.trim() || undefined;
+  const clicked = Object.entries(AD_CLICK_IDS).find(([param]) =>
+    page.searchParams.has(param),
+  );
   return {
     referrerHost: from?.replace(/:\d+$/, ''),
     source: tag('source'),
     medium: tag('medium'),
+    adNetwork: clicked?.[1],
   };
 }
 

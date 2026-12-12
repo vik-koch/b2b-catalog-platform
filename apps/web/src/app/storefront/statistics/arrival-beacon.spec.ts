@@ -14,13 +14,19 @@ describe('arrivalOf', () => {
       referrerHost: 'www.google.de',
       source: undefined,
       medium: undefined,
+      adNetwork: undefined,
     });
   });
 
   it('sends the link’s campaign tag', () => {
     expect(
       arrivalOf(load('/?utm_source=google&utm_medium=maps&utm_campaign=x')),
-    ).toEqual({ referrerHost: undefined, source: 'google', medium: 'maps' });
+    ).toEqual({
+      referrerHost: undefined,
+      source: 'google',
+      medium: 'maps',
+      adNetwork: undefined,
+    });
   });
 
   it('reports a visit with nothing to go by, which is a direct one', () => {
@@ -28,7 +34,21 @@ describe('arrivalOf', () => {
       referrerHost: undefined,
       source: undefined,
       medium: undefined,
+      adNetwork: undefined,
     });
+  });
+
+  it.each([
+    ['gclid', 'google'],
+    ['gbraid', 'google'],
+    ['msclkid', 'microsoft'],
+  ])('names the ad network a %s belongs to, never the id', (param, network) => {
+    const arrival = arrivalOf(
+      load(`/?${param}=Cj0KCQiA-secret`, 'https://www.google.com/'),
+    );
+
+    expect(arrival?.adNetwork).toBe(network);
+    expect(JSON.stringify(arrival)).not.toContain('secret');
   });
 
   it.each(['reload', 'back_forward'])(

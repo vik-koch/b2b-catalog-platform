@@ -46,7 +46,8 @@ const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 /**
  * Sorts a visit into a channel (FR-ADM-24). A campaign tag decides first, as
  * it is the only thing that tells a map listing or an advertisement from the
- * search engine that shows it; then the host the visit came from; with
+ * search engine that shows it; then an ad network's click id; then the host
+ * the visit came from; with
  * neither, the visitor typed the address or followed a link that sends none.
  */
 export function arrivalSource(arrival: Arrival): ArrivalSource {
@@ -59,6 +60,11 @@ export function arrivalSource(arrival: Arrival): ArrivalSource {
   }
   if (medium && AD_MEDIUMS.has(medium)) {
     return { channel: 'ad', source: tagged ?? host ?? '' };
+  }
+  // An ad network tags its own links with a click id unless told otherwise,
+  // which comes from the search engine's address like a search does.
+  if (arrival.adNetwork) {
+    return { channel: 'ad', source: tagged ?? arrival.adNetwork };
   }
   if (medium && SOCIAL_MEDIUMS.has(medium)) {
     return {

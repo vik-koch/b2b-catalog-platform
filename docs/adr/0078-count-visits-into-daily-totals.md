@@ -28,9 +28,11 @@ and a table of events, one row per visit, rolled up later.
   by shop day, kind and key, takes one more on each report. It knows no kind; the statistics
   area names them. Staff sessions are read off the cookie and left out, with the same answer.
 - **The channel is decided in the API.** A campaign medium names a map listing or an
-  advertisement, since both arrive from the search engine's own address; otherwise a known host
-  names a search engine or a social network, any other host is another website, and nothing to
-  go by is a direct visit.
+  advertisement, since both arrive from the search engine's own address. An ad network's click id
+  (`gclid`, `msclkid`) names an advertisement too, as the networks tag their links with it
+  instead; the page sends which network, never the id. Otherwise a known host names a search
+  engine or a social network, any other host is another website, and nothing to go by is a
+  direct visit.
 - **The report reads days in the shop's time zone**, one by one for a period of up to 31 days
   and in whole weeks beyond, drawn in the admin's own chart.
 

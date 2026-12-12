@@ -126,6 +126,18 @@ describe('statistics (FR-ADM-24)', () => {
     expect(weekly).toBe(4);
   });
 
+  it('counts an ad network’s click as an ad', async () => {
+    await axios.post('/statistics/arrival', {
+      referrerHost: 'www.google.com',
+      adNetwork: 'google',
+    });
+
+    const rows = await client.query(
+      `SELECT count::int FROM daily_counts WHERE kind = 'arrival' AND key = 'ad:google'`,
+    );
+    expect(rows.rows).toEqual([{ count: 1 }]);
+  });
+
   it('refuses the report to a manager', async () => {
     const res = await axios.get('/admin/statistics/arrivals', {
       params: aroundToday(),

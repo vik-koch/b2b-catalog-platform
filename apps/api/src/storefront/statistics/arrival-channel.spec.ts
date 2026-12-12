@@ -54,6 +54,24 @@ describe('arrivalSource', () => {
     ).toEqual({ channel: 'ad', source: 'google.com' });
   });
 
+  it.each([
+    ['google', 'google'],
+    ['microsoft', 'microsoft'],
+  ] as const)(
+    'counts a %s ad click by its click id, from the engine’s address',
+    (adNetwork, source) => {
+      expect(
+        arrivalSource({ referrerHost: 'www.bing.com', adNetwork }),
+      ).toEqual({ channel: 'ad', source });
+    },
+  );
+
+  it('lets a campaign tag decide over a click id', () => {
+    expect(
+      arrivalSource({ adNetwork: 'google', source: 'google', medium: 'maps' }),
+    ).toEqual({ channel: 'map', source: 'google' });
+  });
+
   it('counts a tagged link that sent no address as another website', () => {
     expect(arrivalSource({ source: 'newsletter', medium: 'email' })).toEqual({
       channel: 'website',

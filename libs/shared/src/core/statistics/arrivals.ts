@@ -10,6 +10,23 @@ export const ARRIVAL_CHANNELS = [
 ] as const;
 export type ArrivalChannel = (typeof ARRIVAL_CHANNELS)[number];
 
+/**
+ * The ad networks whose links carry a click id in place of a campaign tag, by
+ * the parameter each adds. The page sends only which one is present, never
+ * the id, which names the click.
+ */
+export const AD_CLICK_IDS = {
+  gclid: 'google',
+  gbraid: 'google',
+  wbraid: 'google',
+  msclkid: 'microsoft',
+} as const;
+export type AdNetwork = (typeof AD_CLICK_IDS)[keyof typeof AD_CLICK_IDS];
+export const AD_NETWORKS = [
+  'google',
+  'microsoft',
+] as const satisfies readonly AdNetwork[];
+
 /** A host name's longest legal form. */
 export const ARRIVAL_HOST_MAX_LENGTH = 253;
 

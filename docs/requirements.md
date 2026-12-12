@@ -1026,7 +1026,7 @@ Each removal is recorded as a destruction ([NFR-LEGAL-12](#nfr-legal-12)), namin
 
 #### <a id="nfr-legal-15"></a>NFR-LEGAL-15 — Counting visits without tracking visitors
 
-The shop's statistics ([FR-ADM-24](#fr-adm-24)) are gathered without storing or reading anything on the visitor's device and without recording who the visitor is: no cookie, no browser storage, no address, no device fingerprint. What a page sends is where the visit came from, the campaign tag of the link it arrived by, and which page it is; the server adds it to a total for the day and keeps nothing else. Nothing about it needs a visitor's consent, so it asks for none and adds nothing to the cookie consent ([NFR-LEGAL-03](#nfr-legal-03)). The privacy policy says what is counted. A search's query is counted only as a total for that query, with nothing that ties it to the visitor who typed it.
+The shop's statistics ([FR-ADM-24](#fr-adm-24)) are gathered without storing or reading anything on the visitor's device and without recording who the visitor is: no cookie, no browser storage, no address, no device fingerprint. What a page sends is where the visit came from, the campaign tag of the link it arrived by or which ad network's link it was (never the click's own code), and which page it is; the server adds it to a total for the day and keeps nothing else. Nothing about it needs a visitor's consent, so it asks for none and adds nothing to the cookie consent ([NFR-LEGAL-03](#nfr-legal-03)). The privacy policy says what is counted. A search's query is counted only as a total for that query, with nothing that ties it to the visitor who typed it.
 
 ---
 
