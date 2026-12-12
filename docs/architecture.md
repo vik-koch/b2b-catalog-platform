@@ -155,8 +155,8 @@ Between areas, imports run one way, in the domain's direction:
 | ordering | cart, checkout, orders and their versions, order documents and PDFs |
 | exchange | runs, cursors, machine tokens, the ownership switch, and each area's engine for uploads and the back office |
 | work | the staff's and the customers' queues |
-| retention | the retention sweeps over orders and consents |
-| statistics | the visits counted into daily totals and the admin's report on them ([ADR 0078](adr/0078-count-visits-into-daily-totals.md)) |
+| retention | the retention sweeps over orders, consents and search counts |
+| statistics | the visits and searches counted into daily totals and the admin's report on them ([ADR 0078](adr/0078-count-visits-into-daily-totals.md)) |
 
 The graph is counted from the code: each number is the files that import across that edge,
 broken down by layer in the table below it. A dotted edge would be a permission nothing uses.
@@ -167,6 +167,8 @@ crosses no edge ([ADR 0074](adr/0074-anchor-actor-references-on-a-platform-ident
 
 ```mermaid
 flowchart TB
+  statistics -->|2| catalog
+  retention -->|2| statistics
   retention -->|2| ordering
   retention -->|1| site
   work -->|1| exchange
@@ -183,22 +185,24 @@ flowchart TB
   accounts -->|5| catalog
 ```
 
-| From      | To       | API | contracts | web | Note |
-| --------- | -------- | --: | --------: | --: | ---- |
-| accounts  | catalog  |   2 |         0 |   3 |      |
-| accounts  | site     |   7 |         2 |   6 |      |
-| ordering  | catalog  |  13 |         4 |  15 |      |
-| ordering  | accounts |  10 |         4 |  19 |      |
-| ordering  | site     |   5 |         0 |   3 |      |
-| exchange  | catalog  |   8 |         4 |   1 |      |
-| exchange  | accounts |   5 |         2 |   1 |      |
-| exchange  | ordering |   5 |         3 |   0 |      |
-| work      | catalog  |   1 |         0 |   0 |      |
-| work      | accounts |   1 |         0 |   0 |      |
-| work      | ordering |   1 |         0 |   0 |      |
-| work      | exchange |   1 |         0 |   0 |      |
-| retention | site     |   1 |         0 |   0 |      |
-| retention | ordering |   2 |         0 |   0 |      |
+| From       | To         | API | contracts | web | Note |
+| ---------- | ---------- | --: | --------: | --: | ---- |
+| accounts   | catalog    |   2 |         0 |   3 |      |
+| accounts   | site       |   7 |         2 |   6 |      |
+| ordering   | catalog    |  13 |         4 |  15 |      |
+| ordering   | accounts   |  10 |         4 |  19 |      |
+| ordering   | site       |   5 |         0 |   3 |      |
+| exchange   | catalog    |   8 |         4 |   1 |      |
+| exchange   | accounts   |   5 |         2 |   1 |      |
+| exchange   | ordering   |   5 |         3 |   0 |      |
+| work       | catalog    |   1 |         0 |   0 |      |
+| work       | accounts   |   1 |         0 |   0 |      |
+| work       | ordering   |   1 |         0 |   0 |      |
+| work       | exchange   |   1 |         0 |   0 |      |
+| retention  | site       |   1 |         0 |   0 |      |
+| retention  | ordering   |   2 |         0 |   0 |      |
+| retention  | statistics |   2 |         0 |   0 |      |
+| statistics | catalog    |   1 |         0 |   1 |      |
 
 <!-- /generated:area-graph -->
 

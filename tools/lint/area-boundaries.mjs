@@ -26,8 +26,8 @@ export const AREA_EDGES = {
   ordering: ['catalog', 'accounts', 'site'],
   exchange: ['catalog', 'accounts', 'ordering'],
   work: ['catalog', 'accounts', 'ordering', 'exchange'],
-  retention: ['ordering', 'site'],
-  statistics: [],
+  retention: ['ordering', 'site', 'statistics'],
+  statistics: ['catalog'],
 };
 
 const AREAS = Object.keys(AREA_EDGES);

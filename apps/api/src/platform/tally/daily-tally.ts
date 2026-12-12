@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, between, eq, sql } from 'drizzle-orm';
+import { and, between, eq, inArray, lt, sql } from 'drizzle-orm';
 
 import { shopToday } from '@b2b-catalog-platform/shared/platform';
 
@@ -31,10 +31,15 @@ export class DailyTally {
     @Inject(SHOP_TIME_ZONE) private readonly timeZone: string,
   ) {}
 
+  /** The shop's day, as the counts are kept by it. */
+  today(now: Date = new Date()): string {
+    return shopToday(this.timeZone, now);
+  }
+
   async add(kind: string, key: string, now: Date = new Date()): Promise<void> {
     await this.db
       .insert(dailyCounts)
-      .values({ day: shopToday(this.timeZone, now), kind, key, count: 1 })
+      .values({ day: this.today(now), kind, key, count: 1 })
       .onConflictDoUpdate({
         target: [dailyCounts.kind, dailyCounts.day, dailyCounts.key],
         set: { count: sql`${dailyCounts.count} + 1` },
@@ -72,5 +77,15 @@ export class DailyTally {
         and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, to)),
       )
       .groupBy(start);
+  }
+
+  /** Deletes the kinds' counts of the days before `day`; returns how many. */
+  async removeBefore(kinds: readonly string[], day: string): Promise<number> {
+    const removed = await this.db
+      .delete(dailyCounts)
+      .where(
+        and(inArray(dailyCounts.kind, [...kinds]), lt(dailyCounts.day, day)),
+      );
+    return removed.rowCount ?? 0;
   }
 }

@@ -25,3 +25,9 @@ export function readArrivalKey(key: string): ArrivalSource | null {
     ? { channel: channel as ArrivalChannel, source: key.slice(colon + 1) }
     : null;
 }
+
+/** The tally kinds for a search: every one, and those that found nothing.
+ * The key is the query as the search ran it. */
+export const SEARCH_KIND = 'search';
+export const EMPTY_SEARCH_KIND = 'search-empty';
+export const SEARCH_KINDS = [SEARCH_KIND, EMPTY_SEARCH_KIND];

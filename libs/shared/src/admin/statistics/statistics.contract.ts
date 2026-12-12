@@ -43,6 +43,20 @@ export const arrivalReportSchema = z
   .strict();
 export type ArrivalReport = z.infer<typeof arrivalReportSchema>;
 
+const ranked = z.array(z.object({ query: z.string(), count }).strict());
+
+export const searchesReportSchema = z
+  .object({
+    /** How many days back search counts are kept; earlier ones are gone. */
+    keptDays: z.number().int().positive(),
+    /** The most frequent queries, most first. */
+    queries: ranked,
+    /** The most frequent queries that found nothing, most first. */
+    empty: ranked,
+  })
+  .strict();
+export type SearchesReport = z.infer<typeof searchesReportSchema>;
+
 export const adminStatisticsContract = {
   arrivals: oc
     .errors(commonAuthErrors)
@@ -55,4 +69,15 @@ export const adminStatisticsContract = {
     })
     .input(z.object({ query: statisticsPeriodSchema }))
     .output(arrivalReportSchema),
+
+  searches: oc
+    .errors(commonAuthErrors)
+    .route({
+      method: 'GET',
+      path: '/admin/statistics/searches',
+      inputStructure: 'detailed',
+      summary: 'What visitors searched for (FR-ADM-24, admin only)',
+    })
+    .input(z.object({ query: statisticsPeriodSchema }))
+    .output(searchesReportSchema),
 };

@@ -15,6 +15,7 @@ import { OrderDocumentFiles } from '../ordering/order-document-files';
 import { ORDER_REMOVAL_CATEGORIES, scrubOrders } from '../ordering/order-scrub';
 import { orders } from '../ordering/ordering-schema';
 import { consents, consentWithdrawals } from '../site/site-schema';
+import { SearchCountSweep } from '../statistics/search-count-sweep';
 import { RetentionConfig } from './retention-api-config';
 import { RETENTION } from './retention-config';
 
@@ -35,6 +36,7 @@ export class RetentionSweep {
     @Inject(RETENTION) private readonly retention: RetentionConfig,
     private readonly orderDocuments: OrderDocumentFiles,
     private readonly visitorFiles: VisitorFiles,
+    private readonly searchCounts: SearchCountSweep,
   ) {}
 
   /**
@@ -160,11 +162,13 @@ export class RetentionSweep {
         const cleared = await this.sweepOrders();
         const result = await this.sweep();
         const unclaimed = await this.visitorFiles.sweepUnclaimed();
+        const searches = await this.searchCounts.sweep();
         this.logger.log(
           `retention sweep complete: cleared ${cleared} order(s), deleted ` +
             `${result.consentRecords} consent record(s), ` +
             `${result.destructionRecords} destruction record(s), ` +
-            `${unclaimed} unclaimed visitor file(s)`,
+            `${unclaimed} unclaimed visitor file(s), ` +
+            `${searches} search count(s)`,
         );
       } catch (error) {
         this.logger.error(

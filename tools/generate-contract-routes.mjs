@@ -34,7 +34,7 @@ const ENTRIES = {
   'storefront/catalog': ['catalogContract'],
   'storefront/ordering': ['cartContract', 'ordersContract'],
   'storefront/site': ['inquiryContract'],
-  'storefront/statistics': ['arrivalContract'],
+  'storefront/statistics': ['arrivalContract', 'searchReportContract'],
   'admin/accounts': ['consentsContract', 'usersContract'],
   'admin/catalog': [
     'adminCategoriesContract',
