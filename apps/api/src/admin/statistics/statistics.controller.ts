@@ -5,6 +5,7 @@ import { adminStatisticsContract } from '@b2b-catalog-platform/shared/admin/stat
 
 import { Auth } from '../../platform/auth/auth.decorator';
 import { ArrivalReporter } from './arrival-report';
+import { InterestReporter } from './interest-report';
 import { SearchesReporter } from './searches-report';
 
 /** The shop's statistics, an admin's alone (FR-ADM-24). */
@@ -13,6 +14,7 @@ export class AdminStatisticsController {
   constructor(
     private readonly arrivals: ArrivalReporter,
     private readonly searches: SearchesReporter,
+    private readonly interest: InterestReporter,
   ) {}
 
   @Auth('admin')
@@ -28,6 +30,14 @@ export class AdminStatisticsController {
   searchReport() {
     return implement(adminStatisticsContract.searches).handler(
       ({ input: { query } }) => this.searches.report(query),
+    );
+  }
+
+  @Auth('admin')
+  @Implement(adminStatisticsContract.interest)
+  interestReport() {
+    return implement(adminStatisticsContract.interest).handler(
+      ({ input: { query } }) => this.interest.report(query),
     );
   }
 }

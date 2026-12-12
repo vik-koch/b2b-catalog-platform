@@ -1,6 +1,7 @@
 import {
   ARRIVAL_CHANNELS,
   ArrivalChannel,
+  OpenedPage,
 } from '@b2b-catalog-platform/shared/core/statistics';
 
 /** Where one visit began, as the day's totals keep it. */
@@ -37,3 +38,10 @@ export const SEARCH_KINDS = [
   EMPTY_SEARCH_KIND,
   SUGGESTED_SEARCH_KIND,
 ];
+
+/** The tally kinds for an opened page, by its kind; the key is the record's
+ * id, so a changed slug keeps its count. */
+export const OPENED_KINDS = {
+  product: 'product-opened',
+  category: 'category-opened',
+} as const satisfies Record<OpenedPage, string>;
