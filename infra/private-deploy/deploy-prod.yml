@@ -113,6 +113,10 @@ jobs:
           # rehearsal). Pre-launch, maintenance mode already keeps crawlers out
           # (503 + robots disallow), so true is safe from day one.
           SEO_INDEXABLE: ${{ vars.SEO_INDEXABLE }}
+          # Optional; with SEO_INDEXABLE, changed catalog pages are announced
+          # through IndexNow. A variable, not a secret: the web serves it at
+          # /<key>.txt for the search engines to check.
+          INDEXNOW_KEY: ${{ vars.INDEXNOW_KEY }}
         run: |
           : "${DEPLOY_HOST:?variable DEPLOY_HOST is not set}"
           : "${APP_DOMAIN:?variable APP_DOMAIN is not set}"
@@ -127,6 +131,9 @@ jobs:
           # container behind an opaque smoke-check timeout.
           [ ${#JWT_SECRET} -ge 32 ] || { echo "JWT_SECRET must be >= 32 chars" >&2; exit 1; }
           [ ${#ADMIN_PASSWORD} -ge 8 ] || { echo "ADMIN_PASSWORD must be >= 8 chars" >&2; exit 1; }
+          if [ -n "$INDEXNOW_KEY" ] && ! printf '%s' "$INDEXNOW_KEY" | grep -Eqx '[A-Za-z0-9-]{8,128}'; then
+            echo "INDEXNOW_KEY must be 8-128 letters, digits or dashes" >&2; exit 1
+          fi
           version="${{ inputs.version }}"
           image_base="ghcr.io/vik-koch/b2b-catalog-platform"
 
@@ -161,6 +168,7 @@ jobs:
           MAIL_PASSWORD=$MAIL_PASSWORD
           MAIL_SECURE=${MAIL_SECURE:-false}
           SEO_INDEXABLE=${SEO_INDEXABLE:-true}
+          INDEXNOW_KEY=$INDEXNOW_KEY
           EOF
           printf 'ACME_EMAIL=%s\n' "$ACME_EMAIL" > "$RUNNER_TEMP/traefik.env"
 
