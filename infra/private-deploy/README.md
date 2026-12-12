@@ -52,6 +52,7 @@ lives in `infra/` so this public repo's Actions tab stays clean.
    | `MAIL_SECURE` | `true` for implicit TLS (465), else `false` |
    | `STACK_NAME` | Optional; defaults to `prod`. Set a distinct name only if the VM already runs another `prod` stack |
    | `SEO_INDEXABLE` | Optional; defaults to `true` (a real shop is a search target). Set `false` for a noindex stack. |
+   | `INDEXNOW_KEY` | Optional; 8–128 letters, digits or dashes (`openssl rand -hex 16`). With `SEO_INDEXABLE`, changed catalog pages are announced through IndexNow. Public by design: the shop serves it at `/<key>.txt` |
    | `GRAFANA_DOMAIN` | Optional; set with `GRAFANA_ADMIN_PASSWORD` to turn on central logs |
    | `MAIL_OPS_TO` | Optional; where ops alerts go (disk, backup failures, error spikes) and a second copy of the sync failure mails. The operator — **not** `MAIL_STAFF_TO`, which is where customer enquiries land, and not instead of `MAIL_ADMIN_TO`, which gets those failures either way. Alerts reuse the `MAIL_*` SMTP account, so no second provider is needed. Renamed from `ALERT_EMAIL` in v1.10.0 |
 
