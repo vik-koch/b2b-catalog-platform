@@ -64,6 +64,12 @@ async function render(
             queries: { ranked: [], distinct: 0 },
             empty: { ranked: [], distinct: 0 },
           }),
+          interest: async () => ({
+            productOpenings: 0,
+            categoryOpenings: 0,
+            products: { ranked: [], distinct: 0 },
+            categories: { ranked: [], distinct: 0 },
+          }),
         },
       },
     ],

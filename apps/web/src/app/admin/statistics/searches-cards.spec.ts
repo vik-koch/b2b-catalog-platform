@@ -5,8 +5,8 @@ import {
   StatisticsPeriod,
 } from '@b2b-catalog-platform/shared/admin/statistics';
 import {
-  SEARCHES_LISTED,
-  SEARCHES_MORE,
+  RANKED_LISTED,
+  RANKED_MORE,
 } from '@b2b-catalog-platform/shared/core/statistics';
 
 import { SearchesCards } from './searches-cards';
@@ -87,8 +87,8 @@ describe('SearchesCards', () => {
     expect(searches).toHaveBeenCalledWith({
       from: '2026-11-13',
       to: '2026-12-10',
-      queries: SEARCHES_LISTED,
-      empty: SEARCHES_LISTED,
+      queries: RANKED_LISTED,
+      empty: RANKED_LISTED,
     });
   });
 
@@ -115,7 +115,10 @@ describe('SearchesCards', () => {
 
     const [more] = moreButtons(el);
     expect(more.textContent?.trim()).toBe(
-      text.more.replace('{count}', String(30 - SEARCHES_LISTED)),
+      defaultAdminStatisticsText.more.replace(
+        '{count}',
+        String(30 - RANKED_LISTED),
+      ),
     );
     more.click();
     await settle();
@@ -123,8 +126,8 @@ describe('SearchesCards', () => {
     expect(searches).toHaveBeenLastCalledWith({
       from: '2026-11-13',
       to: '2026-12-10',
-      queries: SEARCHES_LISTED + SEARCHES_MORE,
-      empty: SEARCHES_LISTED,
+      queries: RANKED_LISTED + RANKED_MORE,
+      empty: RANKED_LISTED,
     });
     const [all] = el.querySelectorAll('app-ranked-list');
     expect(listed(all)).toHaveLength(30);
@@ -149,8 +152,8 @@ describe('SearchesCards', () => {
     expect(searches).toHaveBeenLastCalledWith({
       from: '2026-12-04',
       to: '2026-12-10',
-      queries: SEARCHES_LISTED,
-      empty: SEARCHES_LISTED,
+      queries: RANKED_LISTED,
+      empty: RANKED_LISTED,
     });
   });
 

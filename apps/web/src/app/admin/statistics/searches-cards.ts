@@ -1,33 +1,21 @@
-import {
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-  resource,
-  WritableSignal,
-} from '@angular/core';
+import { Component, computed, inject, input, resource } from '@angular/core';
 
 import {
   SearchesReport,
   StatisticsPeriod,
 } from '@b2b-catalog-platform/shared/admin/statistics';
-import {
-  SEARCHES_LISTED,
-  SEARCHES_MAX_LISTED,
-  SEARCHES_MORE,
-} from '@b2b-catalog-platform/shared/core/statistics';
 import { fillText } from '@b2b-catalog-platform/shared/platform';
-import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { Card } from '@b2b-catalog-platform/ui/content/card';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 
 import { stableValue } from '../../platform/stable-value';
+import { listDepth, moreToRead } from './list-depth';
 import { ADMIN_STATISTICS_TEXT } from './statistics-text';
 import { StatisticsService } from './statistics.service';
-import { RankedLine, RankedList } from './ui/ranked-list';
+import { RankedCard } from './ui/ranked-card';
+import { RankedLine } from './ui/ranked-list';
 
 const DAY_MS = 86_400_000;
 
@@ -42,7 +30,7 @@ type RankedReport = SearchesReport['queries'];
 @Component({
   selector: 'app-searches-cards',
   host: { class: 'block' },
-  imports: [Card, Skeleton, ErrorText, RankedList, Button],
+  imports: [Card, Skeleton, ErrorText, RankedCard],
   template: `
     <!-- The summary on its own card, each list on another: the two lists
          answer different questions and are read apart. -->
@@ -77,48 +65,22 @@ type RankedReport = SearchesReport['queries'];
           [class.opacity-50]="dimmed()"
           [attr.aria-busy]="report.isLoading()"
         >
-          <section uiCard>
-            <h3 class="mb-4 text-base font-medium">
-              {{ text.mostFrequent }}
-            </h3>
-            <app-ranked-list [lines]="lines(searches.queries)" />
-            @if (more(searches.queries); as count) {
-              <button
-                uiButton
-                variant="secondary"
-                size="sm"
-                type="button"
-                class="mt-4"
-                [disabled]="report.isLoading()"
-                (click)="deepen(queriesDepth)"
-              >
-                {{ moreLabel(count) }}
-              </button>
-            }
-          </section>
-          <section uiCard>
-            <h3 class="mb-4 text-base font-medium">
-              {{ text.foundNothing }}
-            </h3>
-            @if (searches.empty.ranked.length) {
-              <app-ranked-list [lines]="lines(searches.empty)" />
-              @if (more(searches.empty); as count) {
-                <button
-                  uiButton
-                  variant="secondary"
-                  size="sm"
-                  type="button"
-                  class="mt-4"
-                  [disabled]="report.isLoading()"
-                  (click)="deepen(emptyDepth)"
-                >
-                  {{ moreLabel(count) }}
-                </button>
-              }
-            } @else {
-              <p class="text-sm">{{ text.allFound }}</p>
-            }
-          </section>
+          <app-ranked-card
+            [heading]="text.mostFrequent"
+            [lines]="lines(searches.queries)"
+            [empty]="text.none"
+            [moreLabel]="moreLabel(searches.queries)"
+            [busy]="report.isLoading()"
+            (more)="queries.deepen()"
+          />
+          <app-ranked-card
+            [heading]="text.foundNothing"
+            [lines]="lines(searches.empty)"
+            [empty]="text.allFound"
+            [moreLabel]="moreLabel(searches.empty)"
+            [busy]="report.isLoading()"
+            (more)="empty.deepen()"
+          />
         </div>
       }
     }
@@ -133,20 +95,14 @@ export class SearchesCards {
   protected readonly loadError = this.allText.loadError;
 
   /** How deep each list is read; a new period starts both from the top. */
-  protected readonly queriesDepth = linkedSignal(() => {
-    this.period();
-    return SEARCHES_LISTED;
-  });
-  protected readonly emptyDepth = linkedSignal(() => {
-    this.period();
-    return SEARCHES_LISTED;
-  });
+  protected readonly queries = listDepth(this.period);
+  protected readonly empty = listDepth(this.period);
 
   protected readonly report = resource({
     params: () => ({
       ...this.period(),
-      queries: this.queriesDepth(),
-      empty: this.emptyDepth(),
+      queries: this.queries.depth(),
+      empty: this.empty.depth(),
     }),
     loader: ({ params }) => this.statistics.searches(params),
   });
@@ -167,19 +123,9 @@ export class SearchesCards {
     return ranked.map(({ query, count }) => ({ label: query, count }));
   }
 
-  /** How many more a further read would add; 0 at the list's end or at the
-   * deepest read allowed. */
-  protected more({ ranked, distinct }: RankedReport): number {
-    const room = Math.min(distinct, SEARCHES_MAX_LISTED) - ranked.length;
-    return Math.max(0, Math.min(SEARCHES_MORE, room));
-  }
-
-  protected deepen(depth: WritableSignal<number>): void {
-    depth.update((d) => Math.min(d + SEARCHES_MORE, SEARCHES_MAX_LISTED));
-  }
-
-  protected moreLabel(count: number): string {
-    return fillText(this.text.more, { count });
+  protected moreLabel(list: RankedReport): string | null {
+    const count = moreToRead(list);
+    return count ? fillText(this.allText.more, { count }) : null;
   }
 
   protected split({ searches, suggested }: SearchesReport): string {

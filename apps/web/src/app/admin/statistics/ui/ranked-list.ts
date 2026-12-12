@@ -1,9 +1,11 @@
 import { Component, computed, input } from '@angular/core';
 
-/** One line: its name, total and, for a channel, the sources inside it. */
+/** One line: its name, total, a fact beside it and, for a channel, the
+ * sources inside it. */
 export interface RankedLine {
   readonly label: string;
   readonly count: number;
+  readonly detail?: string;
   readonly sources?: readonly {
     readonly source: string;
     readonly count: number;
@@ -34,6 +36,9 @@ export interface RankedLine {
               [style.width.%]="line.share"
             ></div>
           </div>
+          @if (line.detail) {
+            <p class="mt-1.5 text-xs text-ink-subtle">{{ line.detail }}</p>
+          }
           @if (line.sources?.length) {
             <ul
               class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs

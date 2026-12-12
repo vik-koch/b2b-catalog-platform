@@ -20,6 +20,7 @@ import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
 import { usePageSeo } from '../../platform/page-seo';
 import { stableValue } from '../../platform/stable-value';
 import { adminCalendarDayFormat } from '../platform/dates/admin-date';
+import { InterestCards } from './interest-cards';
 import { SearchesCards } from './searches-cards';
 import { ADMIN_STATISTICS_TEXT } from './statistics-text';
 import { StatisticsService } from './statistics.service';
@@ -55,6 +56,7 @@ const DEFAULT_PERIOD: Period = PERIODS[2];
     SelectInput,
     SeriesBars,
     SearchesCards,
+    InterestCards,
     RankedList,
   ],
   template: `
@@ -114,6 +116,8 @@ const DEFAULT_PERIOD: Period = PERIODS[2];
       </section>
 
       <app-searches-cards class="mt-6" [period]="range()" />
+
+      <app-interest-cards class="mt-6" [period]="range()" />
 
       <section class="mt-8 text-sm">
         <h2 class="mb-1 text-base font-medium">

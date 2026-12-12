@@ -1630,6 +1630,7 @@
       "lastWeeks": "Last {count} weeks"
     },
     "loadError": "The statistics could not be loaded. Please reload the page.",
+    "more": "Show {count} more",
     "arrivals": {
       "heading": "Where visits come from",
       "total": "Visits in this period: {count}",
@@ -1659,9 +1660,18 @@
       "foundNothing": "Found nothing",
       "none": "No searches have been counted in this period.",
       "split": "Searches in this period: {count}. Ended on a suggestion: {share}%",
-      "more": "Show {count} more",
       "allFound": "Every search found something.",
       "kept": "Searches are kept for {count} days, so the earlier part of this period shows none."
+    },
+    "interest": {
+      "heading": "What visitors look at",
+      "total": "Product pages opened: {products}. Category pages opened: {categories}.",
+      "none": "No product or category page has been opened in this period.",
+      "products": "Products opened most",
+      "categories": "Categories opened most",
+      "noProducts": "No product page has been opened in this period.",
+      "noCategories": "No category page has been opened in this period.",
+      "ordered": "Ordered in this period: {count}"
     }
   }
 }

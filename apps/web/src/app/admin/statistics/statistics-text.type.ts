@@ -17,6 +17,8 @@ export const adminStatisticsTextShape = {
     })
     .strict(),
   loadError: z.string(),
+  /** `{count}` substituted: how many a further read adds to a list. */
+  more: z.string(),
   arrivals: z
     .object({
       heading: z.string(),
@@ -58,13 +60,29 @@ export const adminStatisticsTextShape = {
       /** `{count}` and `{share}` substituted: the period's searches, and the
        * percentage of them that ended on a suggestion. */
       split: z.string(),
-      /** `{count}` substituted: how many a further read adds to a list. */
-      more: z.string(),
       /** Searches counted, none of them empty. */
       allFound: z.string(),
       /** `{count}` substituted: the days search counts are kept, shown when
        * the period reaches further back. */
       kept: z.string(),
+    })
+    .strict(),
+  /** The products and categories opened most, beside their orders. */
+  interest: z
+    .object({
+      heading: z.string(),
+      /** `{products}` and `{categories}` substituted: the openings counted
+       * in the period, by kind of page. */
+      total: z.string(),
+      /** No page of either kind opened in the period. */
+      none: z.string(),
+      products: z.string(),
+      categories: z.string(),
+      /** A list with nothing in it while the other has. */
+      noProducts: z.string(),
+      noCategories: z.string(),
+      /** `{count}` substituted: the orders in the period holding the line. */
+      ordered: z.string(),
     })
     .strict(),
 };

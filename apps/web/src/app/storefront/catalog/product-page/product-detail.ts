@@ -1,4 +1,12 @@
-import { Component, computed, inject, input, resource } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  resource,
+  untracked,
+} from '@angular/core';
 
 import {
   formatAttributeValue,
@@ -15,6 +23,7 @@ import {
 import { CATALOG_CONFIG } from '../../../core/catalog/catalog-config';
 import { SHARED_CATALOG_TEXT } from '../../../core/catalog/catalog-text';
 import { EDIT_MODE_CATALOG } from '../../../core/catalog/edit-mode-catalog';
+import { OpeningCounter } from '../../../core/catalog/opening-counter';
 import {
   PRODUCT_PAGE_COLUMNS,
   PRODUCT_PAGE_SECTION_CELL,
@@ -234,12 +243,24 @@ export class ProductDetail {
     this.product.hasValue() ? this.product.value()?.item : undefined,
   );
 
+  /** The product a visitor was shown: a hidden one is an admin's, who is
+   * not counted (FR-ADM-24). */
+  private readonly opened = computed(() => {
+    const value = this.product.hasValue() ? this.product.value() : undefined;
+    return value && !value.hidden ? value.item.slug : undefined;
+  });
+  private readonly openings = inject(OpeningCounter);
+
   private readonly origin = inject(PUBLIC_ORIGIN);
   private readonly money = moneyFormat(inject(DEPLOYMENT_CONFIG));
   private readonly tax = inject(CATALOG_CONFIG).tax;
   private readonly catalogText = inject(SHARED_CATALOG_TEXT);
 
   constructor() {
+    effect(() => {
+      const slug = this.opened();
+      if (slug) untracked(() => this.openings.opened('product', slug));
+    });
     // A hidden page is an admin's only; crawlers have no session to see one,
     // so the tag is the second line.
     usePageSeo({
