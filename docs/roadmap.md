@@ -1102,10 +1102,10 @@ Notes:
   owner wants to know where visitors come from and what they look for, which so far only the
   search log and outside services knew. A page reports its arrival to the shop, which adds it to
   a day's total: nothing is stored on the device and nobody is identified, so no consent is
-  needed and no third party is involved. One admin page brings together arrivals by channel,
-  searches with and without results, the most viewed products beside how often they are ordered,
-  and the shop's own counts of orders, registrations and inquiries. It is drawn in the
-  application's own charts, since one kind of chart needs no library.
+  needed and no third party is involved. One admin page brings together the shop's own counts
+  of orders, registrations and inquiries, the most viewed products beside how often they are
+  ordered, arrivals by channel, and searches with and without results, in three views over one
+  period. It is drawn in the application's own charts, since one kind of chart needs no library.
 
 ## Explicitly out of scope for now
 

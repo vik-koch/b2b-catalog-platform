@@ -42,11 +42,16 @@ is copied to or a recipient updates this page in the same change.
 | **Consent records** ([NFR-LEGAL-09](requirements.md#nfr-legal-09)): purpose, text version, time, the account's id, and the email address or phone number given | Account holders, people who write in | Proving that consent was given, and when it ended. | ⚙ `retention.consentRecordDays` after the withdrawal, or after it was given for a contact consent. The record keeps the address after the account is deleted. |
 | **Destruction records** ([NFR-LEGAL-12](requirements.md#nfr-legal-12)): the id of whose data it was, the categories, the reason, who did it, and when | Account holders, people who write in, staff (as the one who did it) | Proving a destruction. | ⚙ `retention.destructionRecordDays`. |
 | **Customer sync runs** ([FR-ADM-11](requirements.md#fr-adm-11)/[12](requirements.md#fr-adm-12)): what a run carried and what it changed, including names, addresses and contact details | Account holders | Reviewing and applying a run. | The carried and changed rows are dropped a day after the run. The run and its counts stay. |
+| **Search counts** ([FR-ADM-24](requirements.md#fr-adm-24)): each query typed into the shop's search, as a total per day, with nothing that ties it to who typed it. A query may hold a name someone typed in. | Whoever a query names | Showing the shop what visitors look for and what found nothing. | ⚙ `statistics.searchDays` days (90 unless set), then removed by the retention sweep. |
 | **Staff trails:** the staff member's id, and their email address copied in beside it, on page versions, sync runs, machine credentials, setting changes, consent withdrawals and destruction records. The same id appears on catalog edits and order versions. | Staff | Accountability: who changed a text, who ran an import, who issued a credential. | As long as the record they are part of. A copied address **stays when the staff account is deleted**, because a trail that names nobody proves nothing. |
 
 **Inquiries** are not stored. A contact-form message (name, email, phone, the
 preferred way to reply, and the text) is mailed to the shop and kept nowhere else.
-The only thing stored is the consent record, where the deployment asks for one.
+The only thing stored is the consent record, where the deployment asks for one,
+and one more in the day's count of inquiries.
+
+**The other statistics** (arrivals, page openings, orders, registrations and
+inquiries) are totals per day by channel, page or kind, about nobody.
 
 **Order summaries** are generated when someone opens or downloads one, and are not
 stored. The same goes for the terms attached to an order confirmation.
