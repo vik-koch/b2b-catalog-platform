@@ -18,6 +18,7 @@ import {
   MailText,
   mailTextBlock,
 } from '../../platform/mail/mail-text';
+import { SHOP_EVENTS, ShopEvents } from '../../platform/shop-events';
 import { inquiryMail } from './inquiry.template';
 import { SiteMailText } from './site-mail-text';
 
@@ -31,6 +32,7 @@ export class InquiryService {
     @Inject(SHARED_TEXT) private readonly common: SharedText,
     @Inject(PHONE_INPUT) private readonly phoneInput: PhoneConfig | undefined,
     private readonly consents: ConsentService,
+    @Inject(SHOP_EVENTS) private readonly events: ShopEvents,
   ) {}
 
   /**
@@ -82,5 +84,6 @@ export class InquiryService {
       },
       'inquiry',
     );
+    await this.events.happened('inquiry');
   }
 }

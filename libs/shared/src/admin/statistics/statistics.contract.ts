@@ -123,6 +123,19 @@ export const interestReportSchema = z
   .strict();
 export type InterestReport = z.infer<typeof interestReportSchema>;
 
+export const figuresReportSchema = z
+  .object({
+    /** Read from the orders, so the period's whole history. */
+    orders: count,
+    /** Counted as they arrived, so none before `countedSince`. */
+    registrations: count,
+    inquiries: count,
+    /** The first day the shop counted anything; null before then. */
+    countedSince: isoDay.nullable(),
+  })
+  .strict();
+export type FiguresReport = z.infer<typeof figuresReportSchema>;
+
 export const adminStatisticsContract = {
   arrivals: oc
     .errors(commonAuthErrors)
@@ -158,4 +171,16 @@ export const adminStatisticsContract = {
     })
     .input(z.object({ query: interestQuerySchema }))
     .output(interestReportSchema),
+
+  figures: oc
+    .errors(commonAuthErrors)
+    .route({
+      method: 'GET',
+      path: '/admin/statistics/figures',
+      inputStructure: 'detailed',
+      summary:
+        'Orders placed, registrations received and inquiries sent (FR-ADM-24, admin only)',
+    })
+    .input(z.object({ query: statisticsPeriodSchema }))
+    .output(figuresReportSchema),
 };

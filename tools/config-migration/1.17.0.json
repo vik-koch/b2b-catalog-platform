@@ -268,6 +268,21 @@
     },
     "texts/admin.json:statistics.interest.ordered": {
       "new": "Ordered in this period: {count}"
+    },
+    "texts/admin.json:statistics.figures.heading": {
+      "new": "The shop’s own figures"
+    },
+    "texts/admin.json:statistics.figures.orders": {
+      "new": "Orders placed"
+    },
+    "texts/admin.json:statistics.figures.registrations": {
+      "new": "Registrations received"
+    },
+    "texts/admin.json:statistics.figures.inquiries": {
+      "new": "Inquiries sent"
+    },
+    "texts/admin.json:statistics.figures.countedSince": {
+      "new": "Registrations and inquiries are counted from {date}, so the earlier part of this period shows none."
     }
   },
   "drop": [

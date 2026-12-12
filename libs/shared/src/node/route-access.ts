@@ -178,6 +178,7 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'GET /api/admin/statistics/arrivals': 'admin',
   'GET /api/admin/statistics/searches': 'admin',
   'GET /api/admin/statistics/interest': 'admin',
+  'GET /api/admin/statistics/figures': 'admin',
   'GET /api/settings/maintenance': 'admin',
   'GET /api/settings/ownership': 'admin',
   'GET /api/settings/changes': 'admin',

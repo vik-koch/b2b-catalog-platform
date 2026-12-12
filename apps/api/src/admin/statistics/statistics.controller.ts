@@ -5,6 +5,7 @@ import { adminStatisticsContract } from '@b2b-catalog-platform/shared/admin/stat
 
 import { Auth } from '../../platform/auth/auth.decorator';
 import { ArrivalReporter } from './arrival-report';
+import { FiguresReporter } from './figures-report';
 import { InterestReporter } from './interest-report';
 import { SearchesReporter } from './searches-report';
 
@@ -15,6 +16,7 @@ export class AdminStatisticsController {
     private readonly arrivals: ArrivalReporter,
     private readonly searches: SearchesReporter,
     private readonly interest: InterestReporter,
+    private readonly figures: FiguresReporter,
   ) {}
 
   @Auth('admin')
@@ -38,6 +40,14 @@ export class AdminStatisticsController {
   interestReport() {
     return implement(adminStatisticsContract.interest).handler(
       ({ input: { query } }) => this.interest.report(query),
+    );
+  }
+
+  @Auth('admin')
+  @Implement(adminStatisticsContract.figures)
+  figuresReport() {
+    return implement(adminStatisticsContract.figures).handler(
+      ({ input: { query } }) => this.figures.report(query),
     );
   }
 }

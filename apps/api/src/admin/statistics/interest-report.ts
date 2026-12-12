@@ -7,6 +7,7 @@ import {
 } from '@b2b-catalog-platform/shared/admin/statistics';
 import { OpenedPage } from '@b2b-catalog-platform/shared/core/statistics';
 
+import { placedOn, ReportDays } from '../../core/statistics/orders-placed';
 import { OPENED_KINDS } from '../../core/statistics/statistics-kinds';
 import { periodSeries } from '../../core/statistics/statistics-series';
 import { SHOP_TIME_ZONE } from '../../platform/config/deployment-config';
@@ -37,9 +38,8 @@ const TABLES: Record<OpenedPage, SQL> = {
 /**
  * The products and categories whose pages were opened most over a period,
  * each beside the orders placed in it that held it (FR-ADM-24): for a
- * category, a product in it or below it. Read from the orders, whatever
- * became of them, so an order from an external system counts too. A record
- * gone from the catalog has no name left to show, and is in no list.
+ * category, a product in it or below it. A record gone from the catalog has
+ * no name left to show, and is in no list.
  */
 @Injectable()
 export class InterestReporter {
@@ -68,7 +68,7 @@ export class InterestReporter {
     };
   }
 
-  private async list(page: OpenedPage, days: Days, limit: number) {
+  private async list(page: OpenedPage, days: ReportDays, limit: number) {
     const [opened, distinct] = await Promise.all([
       this.opened(page, days, limit),
       this.distinct(page, days),
@@ -93,7 +93,7 @@ export class InterestReporter {
    * order of a shallower one. */
   private async opened(
     page: OpenedPage,
-    { from, end }: Days,
+    { from, end }: ReportDays,
     limit: number,
   ): Promise<Opened[]> {
     const { rows } = await this.db.execute<Opened>(sql`
@@ -107,7 +107,7 @@ export class InterestReporter {
     return rows;
   }
 
-  private async distinct(page: OpenedPage, { from, end }: Days) {
+  private async distinct(page: OpenedPage, { from, end }: ReportDays) {
     const { rows } = await this.db.execute<{ held: number }>(sql`
       SELECT count(DISTINCT r.id)::int AS held
       FROM daily_counts dc
@@ -116,18 +116,18 @@ export class InterestReporter {
     return rows[0]?.held ?? 0;
   }
 
-  private async productOrders(ids: readonly string[], days: Days) {
+  private async productOrders(ids: readonly string[], days: ReportDays) {
     if (!ids.length) return new Map<string, number>();
     const { rows } = await this.db.execute<{ id: string; ordered: number }>(sql`
       SELECT i."productId" AS id, count(DISTINCT o.id)::int AS ordered
       FROM orders o
       JOIN order_items i ON i."revisionId" = o."currentRevisionId"
-      WHERE i."productId" IN (${listOf(ids)}) AND ${this.placedIn(days)}
+      WHERE i."productId" IN (${listOf(ids)}) AND ${placedOn(this.timeZone, days)}
       GROUP BY i."productId"`);
     return new Map(rows.map(({ id, ordered }) => [id, ordered]));
   }
 
-  private async categoryOrders(ids: readonly string[], days: Days) {
+  private async categoryOrders(ids: readonly string[], days: ReportDays) {
     if (!ids.length) return new Map<string, number>();
     const { rows } = await this.db.execute<{ id: string; ordered: number }>(sql`
       WITH RECURSIVE tree (root, id) AS (
@@ -140,20 +140,10 @@ export class InterestReporter {
       JOIN products p ON p."categoryId" = t.id
       JOIN order_items i ON i."productId" = p.id
       JOIN orders o ON o."currentRevisionId" = i."revisionId"
-      WHERE ${this.placedIn(days)}
+      WHERE ${placedOn(this.timeZone, days)}
       GROUP BY t.root`);
     return new Map(rows.map(({ id, ordered }) => [id, ordered]));
   }
-
-  /** An order placed on one of the days, as the shop's calendar has them. */
-  private placedIn({ from, end }: Days): SQL {
-    return sql`(o."createdAt" AT TIME ZONE ${this.timeZone})::date BETWEEN ${from}::date AND ${end}::date`;
-  }
-}
-
-interface Days {
-  readonly from: string;
-  readonly end: string;
 }
 
 function listOf(ids: readonly string[]): SQL {

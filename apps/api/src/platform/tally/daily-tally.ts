@@ -119,6 +119,16 @@ export class DailyTally {
       .groupBy(start);
   }
 
+  /** The first day anything was counted, of any kind; null before then. */
+  async firstDay(): Promise<string | null> {
+    const [row] = await this.db
+      .select({
+        day: sql<string | null>`to_char(min(${dailyCounts.day}), 'YYYY-MM-DD')`,
+      })
+      .from(dailyCounts);
+    return row?.day ?? null;
+  }
+
   /** Deletes the kinds' counts of the days before `day`; returns how many. */
   async removeBefore(kinds: readonly string[], day: string): Promise<number> {
     const removed = await this.db

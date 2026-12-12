@@ -53,6 +53,10 @@ and a table of events, one row per visit, rolled up later.
   of the page last reported, as a filter or a page of the listing is no new opening. How often
   each was ordered is read from the orders, not counted, so an order from an external system is
   in it too.
+- **Registrations and inquiries are counted as they arrive**, through a platform port the
+  statistics answer, as neither is kept to be counted later: an account can be deleted, and an
+  inquiry is only mailed. Orders are read from the orders. The first day anything was counted is
+  where the report says these figures begin.
 - **The report reads days in the shop's time zone**, one by one for a period of up to 31 days
   and in whole weeks beyond, drawn in the admin's own chart.
 

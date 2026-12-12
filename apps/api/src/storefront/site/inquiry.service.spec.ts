@@ -16,7 +16,10 @@ import {
 } from '../../platform/mail/mail-text.fixture';
 import { MailService } from '../../platform/mail/mail.service';
 import { MAILER, Mailer } from '../../platform/mail/mailer';
+import { SHOP_EVENTS } from '../../platform/shop-events';
 import { InquiryService } from './inquiry.service';
+
+const events = { happened: vi.fn(async () => undefined) };
 
 describe('InquiryService', () => {
   const send = vi.fn<(mail: unknown) => Promise<void>>();
@@ -41,6 +44,7 @@ describe('InquiryService', () => {
     send.mockReset().mockResolvedValue(undefined);
     consents.check.mockReset().mockResolvedValue(null);
     consents.record.mockReset().mockResolvedValue(undefined);
+    events.happened.mockClear();
     const moduleRef = await Test.createTestingModule({
       providers: [
         InquiryService,
@@ -52,6 +56,7 @@ describe('InquiryService', () => {
         { provide: MAIL_BRANDING, useValue: demoMailBranding },
         { provide: PHONE_INPUT, useValue: demoPhoneInput },
         { provide: ConsentService, useValue: consents },
+        { provide: SHOP_EVENTS, useValue: events },
       ],
     }).compile();
     service = moduleRef.get(InquiryService);
@@ -73,6 +78,13 @@ describe('InquiryService', () => {
     await settle();
 
     expect(send).not.toHaveBeenCalled();
+    expect(events.happened).not.toHaveBeenCalled();
+  });
+
+  it('counts a sent inquiry (FR-ADM-24)', async () => {
+    await service.submit(base);
+
+    expect(events.happened).toHaveBeenCalledExactlyOnceWith('inquiry');
   });
 
   it('treats a blank honeypot as absent and still sends', async () => {
