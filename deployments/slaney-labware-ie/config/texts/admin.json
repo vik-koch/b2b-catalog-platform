@@ -1617,5 +1617,41 @@
       "error": "Something went wrong changing this. Please try again.",
       "runStranded": "This file was uploaded before the area was handed to an external system, so it can no longer be applied. Discard it, or take the area back under Data ownership in the admin panel."
     }
+  },
+  "statistics": {
+    "page": {
+      "title": "Statistics",
+      "intro": "How visitors find the shop. Every figure counts page loads, not people: nothing is stored about who loaded them."
+    },
+    "period": {
+      "label": "Period",
+      "today": "Today",
+      "lastDays": "Last {count} days",
+      "lastWeeks": "Last {count} weeks"
+    },
+    "loadError": "The statistics could not be loaded. Please reload the page.",
+    "arrivals": {
+      "heading": "Where visits come from",
+      "total": "Visits in this period: {count}",
+      "perDay": "Visits per day",
+      "perWeek": "Visits per week",
+      "weekOf": "Week of {date}",
+      "empty": "No visits have been counted in this period.",
+      "channels": {
+        "search": "Search engines",
+        "map": "Map listings",
+        "ad": "Advertisements",
+        "social": "Social networks",
+        "website": "Other websites",
+        "direct": "Direct or unknown"
+      },
+      "tagging": {
+        "heading": "Counting map listings and advertisements",
+        "intro": "A visit from a map listing or an advertisement comes from the search engine’s own address, so the shop can tell it apart only by a tag on the link you place there. Add the tag to the end of that link:",
+        "map": "Map listing: ?utm_source=google&utm_medium=maps",
+        "ad": "Advertisement: ?utm_source=google&utm_medium=cpc",
+        "note": "Name the source after where the link is placed, such as google or bing. If the link already contains a ?, join the tag with & instead."
+      }
+    }
   }
 }

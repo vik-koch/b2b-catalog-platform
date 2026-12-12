@@ -43,6 +43,9 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'GET /api/pages/:slug': pub('static pages'),
   'GET /api/maintenance': pub('the gate itself; read by SSR and deploys'),
   'POST /api/inquiry': pub('contact form'),
+  'POST /api/statistics/arrival': pub(
+    'counts a visit that began; staff are left out, nobody is identified',
+  ),
   'GET /api/addresses/suggestions': pub('checkout and registration forms'),
   'GET /api/companies/suggestions': pub('checkout and registration forms'),
   'POST /api/visitor-files': pub(
@@ -166,6 +169,7 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'GET /api/admin/api-tokens': 'admin',
   'POST /api/admin/api-tokens': 'admin',
   'POST /api/admin/api-tokens/:id/revoke': 'admin',
+  'GET /api/admin/statistics/arrivals': 'admin',
   'GET /api/settings/maintenance': 'admin',
   'GET /api/settings/ownership': 'admin',
   'GET /api/settings/changes': 'admin',

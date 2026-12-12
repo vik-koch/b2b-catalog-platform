@@ -145,6 +145,78 @@
     },
     "texts/storefront.json:footer.elsewhereHeading": {
       "new": "Also find us on"
+    },
+    "texts/admin.json:statistics.page.title": {
+      "new": "Statistics"
+    },
+    "texts/admin.json:statistics.page.intro": {
+      "new": "How visitors find the shop. Every figure counts page loads, not people: nothing is stored about who loaded them."
+    },
+    "texts/admin.json:statistics.period.label": {
+      "new": "Period"
+    },
+    "texts/admin.json:statistics.period.lastWeeks": {
+      "new": "Last {count} weeks"
+    },
+    "texts/admin.json:statistics.arrivals.heading": {
+      "new": "Where visits come from"
+    },
+    "texts/admin.json:statistics.arrivals.total": {
+      "new": "Visits in this period: {count}"
+    },
+    "texts/admin.json:statistics.arrivals.perWeek": {
+      "new": "Visits per week"
+    },
+    "texts/admin.json:statistics.arrivals.weekOf": {
+      "new": "Week of {date}"
+    },
+    "texts/admin.json:statistics.arrivals.empty": {
+      "new": "No visits have been counted in this period."
+    },
+    "texts/admin.json:statistics.arrivals.channels.search": {
+      "new": "Search engines"
+    },
+    "texts/admin.json:statistics.arrivals.channels.map": {
+      "new": "Map listings"
+    },
+    "texts/admin.json:statistics.arrivals.channels.ad": {
+      "new": "Advertisements"
+    },
+    "texts/admin.json:statistics.arrivals.channels.social": {
+      "new": "Social networks"
+    },
+    "texts/admin.json:statistics.arrivals.channels.website": {
+      "new": "Other websites"
+    },
+    "texts/admin.json:statistics.arrivals.channels.direct": {
+      "new": "Direct or unknown"
+    },
+    "texts/admin.json:statistics.arrivals.tagging.heading": {
+      "new": "Counting map listings and advertisements"
+    },
+    "texts/admin.json:statistics.arrivals.tagging.intro": {
+      "new": "A visit from a map listing or an advertisement comes from the search engine’s own address, so the shop can tell it apart only by a tag on the link you place there. Add the tag to the end of that link:"
+    },
+    "texts/admin.json:statistics.arrivals.tagging.map": {
+      "new": "Map listing: ?utm_source=google&utm_medium=maps"
+    },
+    "texts/admin.json:statistics.arrivals.tagging.ad": {
+      "new": "Advertisement: ?utm_source=google&utm_medium=cpc"
+    },
+    "texts/admin.json:statistics.arrivals.tagging.note": {
+      "new": "Name the source after where the link is placed, such as google or bing. If the link already contains a ?, join the tag with & instead."
+    },
+    "texts/admin.json:statistics.loadError": {
+      "new": "The statistics could not be loaded. Please reload the page."
+    },
+    "texts/admin.json:statistics.period.today": {
+      "new": "Today"
+    },
+    "texts/admin.json:statistics.period.lastDays": {
+      "new": "Last {count} days"
+    },
+    "texts/admin.json:statistics.arrivals.perDay": {
+      "new": "Visits per day"
     }
   },
   "drop": [

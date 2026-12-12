@@ -26,6 +26,10 @@ export const SuggestionThrottle = () => perMinute(180);
  * third party, so the limit is a billing control too. */
 export const SidecarSuggestionThrottle = () => perMinute(60);
 
+/** The statistics' beacons (FR-ADM-24): one or a few per page, so above any
+ * honest visitor, and low enough that one client cannot fill the totals. */
+export const BeaconThrottle = () => perMinute(60);
+
 /** Sign-in, against credential stuffing (NFR-SEC-02). */
 export const AuthThrottle = () => perMinute(env.AUTH_RATE_LIMIT);
 

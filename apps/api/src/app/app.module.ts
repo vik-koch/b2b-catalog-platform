@@ -8,6 +8,7 @@ import { AdminExchangeModule } from '../admin/exchange/admin-exchange.module';
 import { AdminOrderingModule } from '../admin/ordering/admin-ordering.module';
 import { AdminPlatformModule } from '../admin/platform/admin-platform.module';
 import { AdminSiteModule } from '../admin/site/admin-site.module';
+import { AdminStatisticsModule } from '../admin/statistics/admin-statistics.module';
 import { RetentionModule } from '../core/retention/retention.module';
 import { SiteCoreModule } from '../core/site/site-core.module';
 import { WorkModule } from '../core/work/work.module';
@@ -27,6 +28,7 @@ import { OrderingModule } from '../storefront/ordering/ordering.module';
 import { StorefrontPlatformModule } from '../storefront/platform/storefront-platform.module';
 import { InquiryModule } from '../storefront/site/inquiry.module';
 import { SiteModule } from '../storefront/site/site.module';
+import { StorefrontStatisticsModule } from '../storefront/statistics/storefront-statistics.module';
 import { AccountErasureModule } from './account-erasure.module';
 import { AreaPortsModule } from './area-ports.module';
 import { TextsModule } from './texts.module';
@@ -61,6 +63,8 @@ import { TextsModule } from './texts.module';
     PartiesModule,
     StorefrontPlatformModule,
     WorkModule,
+    StorefrontStatisticsModule,
+    AdminStatisticsModule,
   ],
   // Global, because the refusals it restates come from the guards, which run
   // ahead of every route rather than inside any one module.

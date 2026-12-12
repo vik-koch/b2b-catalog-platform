@@ -43,6 +43,7 @@ import { BuildInfoService } from '../platform/build-info.service';
 import { adminMomentFormat } from '../platform/dates/admin-date';
 import { OwnershipService } from '../platform/ownership/ownership.service';
 import { MaintenanceSwitchService } from '../site/maintenance-switch.service';
+import { ADMIN_STATISTICS_TEXT } from '../statistics/statistics-text';
 import { PanelCard } from './ui/panel-card';
 import { PanelRow } from './ui/panel-row';
 
@@ -317,6 +318,10 @@ import { PanelRow } from './ui/panel-row';
               [heading]="panelText.operations"
               [glyph]="wrenchIcon"
             >
+              <app-panel-row
+                [label]="statisticsText.page.title"
+                link="/admin/statistics"
+              />
               <!-- The two states an admin can forget they left on, only while
                    true: the panel opens every admin session. -->
               <app-panel-row
@@ -377,6 +382,7 @@ export class AdminPanelPage {
   protected readonly tierText = inject(ADMIN_CATALOG_TEXT).tiers;
   protected readonly apiTokenText = inject(ADMIN_EXCHANGE_TEXT).apiTokens;
   protected readonly operationsText = inject(ADMIN_TEXT).operations;
+  protected readonly statisticsText = inject(ADMIN_STATISTICS_TEXT);
   protected readonly userText = inject(ADMIN_ACCOUNTS_TEXT).users.list;
   protected readonly consentText = inject(ADMIN_ACCOUNTS_TEXT).consents;
   protected readonly orderText = inject(ADMIN_ORDERING_TEXT).orders.list;

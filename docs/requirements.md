@@ -706,7 +706,7 @@ An admin can delete an account on the person's request. Such a request can reach
 
 #### <a id="fr-adm-24"></a>FR-ADM-24 — Shop statistics
 
-The admin panel has one page that answers how the shop is found and used, for a period the admin picks, by week. It shows:
+The admin panel has one page that answers how the shop is found and used, for a period the admin picks from today up to a year: day by day for a month or less, week by week beyond. It shows:
 
 - **Arrivals by channel:** how many visits began from a search engine, a map or an advertisement, a social network, another website, or directly, and within each channel which source. A search engine is known by the address the visitor came from; a map listing or an advertisement only by a campaign tag on the link the shop placed there, since its address cannot be told from the search engine's. The page says how to tag such a link.
 - **What visitors search for:** the most frequent queries, and apart from them the most frequent queries that found nothing, which is what the catalog or its wording is missing.
@@ -1026,7 +1026,7 @@ Each removal is recorded as a destruction ([NFR-LEGAL-12](#nfr-legal-12)), namin
 
 #### <a id="nfr-legal-15"></a>NFR-LEGAL-15 — Counting visits without tracking visitors
 
-The shop's statistics ([FR-ADM-24](#fr-adm-24)) are gathered without storing or reading anything on the visitor's device and without recording who the visitor is: no cookie, no browser storage, no address, no device fingerprint. What a page sends is where the visit came from, the campaign tag of the link it arrived by, and which page it is; the server adds it to a total for the day and keeps nothing else. Nothing about it needs a visitor's consent, so it asks for none and adds nothing to the cookie consent ([NFR-LEGAL-03](#nfr-legal-03)). The privacy policy says what is counted. A search's query is counted only as a total for that query, with nothing that ties it to the visitor who typed it.
+The shop's statistics ([FR-ADM-24](#fr-adm-24)) are gathered without storing or reading anything on the visitor's device and without recording who the visitor is: no cookie, no browser storage, no address, no device fingerprint. What a page sends is where the visit came from, the campaign tag of the link it arrived by or which ad network's link it was (never the click's own code), and which page it is; the server adds it to a total for the day and keeps nothing else. Nothing about it needs a visitor's consent, so it asks for none and adds nothing to the cookie consent ([NFR-LEGAL-03](#nfr-legal-03)). The privacy policy says what is counted. A search's query is counted only as a total for that query, with nothing that ties it to the visitor who typed it.
 
 ---
 

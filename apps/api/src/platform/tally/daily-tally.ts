@@ -1,0 +1,76 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { and, between, eq, sql } from 'drizzle-orm';
+
+import { shopToday } from '@b2b-catalog-platform/shared/platform';
+
+import { SHOP_TIME_ZONE } from '../config/deployment-config';
+import { Database } from '../db/database';
+import { DRIZZLE } from '../db/database.module';
+import { dailyCounts } from '../db/schema';
+
+/** One kind's total for a key over a run of days. */
+export interface TallyTotal {
+  readonly key: string;
+  readonly count: number;
+}
+
+/** One kind's total for a day or a week, named by its first day. */
+export interface TallyStep {
+  readonly start: string;
+  readonly count: number;
+}
+
+/**
+ * Counts per shop day (FR-ADM-24): one more for a kind and key today, and the
+ * totals back over a period. Knows no kind; the counting area names them.
+ */
+@Injectable()
+export class DailyTally {
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    @Inject(SHOP_TIME_ZONE) private readonly timeZone: string,
+  ) {}
+
+  async add(kind: string, key: string, now: Date = new Date()): Promise<void> {
+    await this.db
+      .insert(dailyCounts)
+      .values({ day: shopToday(this.timeZone, now), kind, key, count: 1 })
+      .onConflictDoUpdate({
+        target: [dailyCounts.kind, dailyCounts.day, dailyCounts.key],
+        set: { count: sql`${dailyCounts.count} + 1` },
+      });
+  }
+
+  /** Per key over the days from `from` to `to`, both included. */
+  async totals(kind: string, from: string, to: string): Promise<TallyTotal[]> {
+    const total = sql<number>`sum(${dailyCounts.count})::int`;
+    return this.db
+      .select({ key: dailyCounts.key, count: total })
+      .from(dailyCounts)
+      .where(
+        and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, to)),
+      )
+      .groupBy(dailyCounts.key);
+  }
+
+  /** Per day or per week (Monday first) over the same days; one with
+   * nothing counted is absent. */
+  async series(
+    kind: string,
+    from: string,
+    to: string,
+    unit: 'day' | 'week',
+  ): Promise<TallyStep[]> {
+    // Written in, not bound: a parameter in the select and another in the
+    // GROUP BY are two expressions to Postgres, and the query is refused.
+    const field = sql.raw(unit === 'week' ? `'week'` : `'day'`);
+    const start = sql<string>`to_char(date_trunc(${field}, ${dailyCounts.day}), 'YYYY-MM-DD')`;
+    return this.db
+      .select({ start, count: sql<number>`sum(${dailyCounts.count})::int` })
+      .from(dailyCounts)
+      .where(
+        and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, to)),
+      )
+      .groupBy(start);
+  }
+}

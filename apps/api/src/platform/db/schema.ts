@@ -3,10 +3,12 @@ import {
   bigint,
   boolean,
   check,
+  date,
   index,
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   timestamp,
   uuid,
   varchar,
@@ -171,4 +173,21 @@ export const visitorFiles = pgTable(
       .on(t.createdAt)
       .where(sql`${t.claimedAt} is null`),
   ],
+);
+
+/**
+ * A count per shop day, kind and key (FR-ADM-24): what the statistics keep in
+ * place of events, so nothing ties a count to a visitor (NFR-LEGAL-15). The
+ * kinds and their keys are the counting area's; a row is added to, never
+ * read back one by one.
+ */
+export const dailyCounts = pgTable(
+  'daily_counts',
+  {
+    day: date('day', { mode: 'string' }).notNull(),
+    kind: varchar('kind', { length: 32 }).notNull(),
+    key: varchar('key', { length: 320 }).notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.day, t.key] })],
 );
