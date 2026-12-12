@@ -12,6 +12,7 @@ import type { DeploymentConfigFile } from '@b2b-catalog-platform/shared/deployme
 import { provideFakeProductCart } from '../../../core/catalog/buying/product-cart.fixture';
 import { defaultSharedCatalogText } from '../../../core/catalog/catalog-text.fixture';
 import { EDIT_MODE_CATALOG } from '../../../core/catalog/edit-mode-catalog';
+import { OpeningCounter } from '../../../core/catalog/opening-counter';
 import {
   plainPrices,
   productDetail,
@@ -28,6 +29,9 @@ import { defaultStorefrontText } from '../../../platform/config/storefront-text.
 import { defaultStorefrontCatalogText } from '../catalog-text.fixture';
 import { CatalogService } from '../catalog.service';
 import { ProductDetail } from './product-detail';
+
+/** What the page reported as opened (FR-ADM-24). */
+const opened = vi.fn();
 
 type Product = NonNullable<Awaited<ReturnType<CatalogService['getProduct']>>>;
 
@@ -69,6 +73,7 @@ async function render(
     imports: [ProductDetail],
     providers: [
       provideFakeProductCart(),
+      { provide: OpeningCounter, useValue: { opened } },
       provideRouter([]),
       { provide: STOREFRONT_TEXT, useValue: defaultStorefrontText },
       { provide: SHARED_TEXT, useValue: defaultSharedText },
@@ -99,6 +104,19 @@ const el = (f: ComponentFixture<ProductDetail>) =>
   f.nativeElement as HTMLElement;
 
 describe('ProductDetail', () => {
+  beforeEach(() => opened.mockClear());
+
+  it('reports the product shown as opened (FR-ADM-24)', async () => {
+    await render(product);
+
+    expect(opened).toHaveBeenCalledExactlyOnceWith('product', product.slug);
+  });
+
+  it('reports nothing for a product there is none of', async () => {
+    await render(null);
+
+    expect(opened).not.toHaveBeenCalled();
+  });
   it('renders name, price, description and a breadcrumb into the category', async () => {
     const f = await render(product);
     const root = el(f);
@@ -280,6 +298,8 @@ describe('ProductDetail', () => {
       expect(TestBed.inject(Meta).getTag('name="robots"')?.content).toBe(
         'noindex',
       );
+      // An admin's view, and staff are not counted.
+      expect(opened).not.toHaveBeenCalled();
     });
 
     it('says beside the name why it is hidden, drawn with the page', async () => {

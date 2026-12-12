@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import { provideFakeProductCart } from '../../../core/catalog/buying/product-cart.fixture';
 import { defaultSharedCatalogText } from '../../../core/catalog/catalog-text.fixture';
+import { OpeningCounter } from '../../../core/catalog/opening-counter';
 import {
   plainPrices,
   productListItem,
@@ -19,6 +20,9 @@ import { defaultStorefrontText } from '../../../platform/config/storefront-text.
 import { defaultStorefrontCatalogText } from '../catalog-text.fixture';
 import { CatalogService } from '../catalog.service';
 import { CategoryGrid } from './category-grid';
+
+/** What the page reported as opened (FR-ADM-24). */
+const opened = vi.fn();
 
 type Products = NonNullable<
   Awaited<ReturnType<CatalogService['getCategoryProducts']>>
@@ -76,6 +80,7 @@ async function render(
     imports: [CategoryGrid],
     providers: [
       provideFakeProductCart(),
+      { provide: OpeningCounter, useValue: { opened } },
       provideUiText(),
       provideRouter([]),
       { provide: STOREFRONT_TEXT, useValue: defaultStorefrontText },
@@ -111,6 +116,23 @@ const el = (f: ComponentFixture<CategoryGrid>) =>
   f.nativeElement as HTMLElement;
 
 describe('CategoryGrid', () => {
+  beforeEach(() => opened.mockClear());
+
+  it('reports the category shown as opened, once for its filters too (FR-ADM-24)', async () => {
+    const f = await render(response());
+    expect(opened).toHaveBeenCalledExactlyOnceWith('category', 'coffee-beans');
+
+    f.componentRef.setInput('sort', 'price');
+    await f.whenStable();
+
+    expect(opened).toHaveBeenCalledOnce();
+  });
+
+  it('reports nothing for a category there is none of', async () => {
+    await render(null);
+
+    expect(opened).not.toHaveBeenCalled();
+  });
   it('renders the heading and a product tile with formatted price', async () => {
     const f = await render(response());
     const root = el(f);
@@ -622,6 +644,7 @@ describe('CategoryGrid as the catalogue index (FR-CAT-02)', () => {
       imports: [CategoryGrid],
       providers: [
         provideFakeProductCart(),
+        { provide: OpeningCounter, useValue: { opened } },
         provideUiText(),
         provideRouter([]),
         { provide: STOREFRONT_TEXT, useValue: defaultStorefrontText },

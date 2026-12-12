@@ -1630,6 +1630,7 @@
       "lastWeeks": "Letzte {count} Wochen"
     },
     "loadError": "Die Statistik konnte nicht geladen werden. Bitte laden Sie die Seite neu.",
+    "more": "{count} weitere zeigen",
     "arrivals": {
       "heading": "Woher die Besuche kommen",
       "total": "Besuche im Zeitraum: {count}",
@@ -1659,9 +1660,18 @@
       "foundNothing": "Ohne Treffer",
       "none": "In diesem Zeitraum wurden keine Suchen gezählt.",
       "split": "Suchen in diesem Zeitraum: {count}. Davon über einen Vorschlag: {share} %",
-      "more": "{count} weitere zeigen",
       "allFound": "Jede Suche hat etwas gefunden.",
       "kept": "Suchen werden {count} Tage aufbewahrt; für den früheren Teil dieses Zeitraums gibt es keine."
+    },
+    "interest": {
+      "heading": "Was Besucher ansehen",
+      "total": "Geöffnete Produktseiten: {products}. Geöffnete Kategorieseiten: {categories}.",
+      "none": "In diesem Zeitraum wurde keine Produkt- oder Kategorieseite geöffnet.",
+      "products": "Am häufigsten geöffnete Produkte",
+      "categories": "Am häufigsten geöffnete Kategorien",
+      "noProducts": "In diesem Zeitraum wurde keine Produktseite geöffnet.",
+      "noCategories": "In diesem Zeitraum wurde keine Kategorieseite geöffnet.",
+      "ordered": "In diesem Zeitraum bestellt: {count}"
     }
   }
 }

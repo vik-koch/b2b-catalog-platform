@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 
 import {
   ArrivalReport,
+  InterestQuery,
+  InterestReport,
   SearchesQuery,
   SearchesReport,
   StatisticsPeriod,
@@ -21,5 +23,9 @@ export class StatisticsService {
 
   searches(query: SearchesQuery): Promise<SearchesReport> {
     return this.client.searches({ query });
+  }
+
+  interest(query: InterestQuery): Promise<InterestReport> {
+    return this.client.interest({ query });
   }
 }

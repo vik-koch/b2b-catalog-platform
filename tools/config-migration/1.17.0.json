@@ -236,14 +236,38 @@
     "texts/admin.json:statistics.searches.split": {
       "new": "Searches in this period: {count}. Ended on a suggestion: {share}%"
     },
-    "texts/admin.json:statistics.searches.more": {
-      "new": "Show {count} more"
-    },
     "texts/admin.json:statistics.searches.allFound": {
       "new": "Every search found something."
     },
     "texts/admin.json:statistics.searches.kept": {
       "new": "Searches are kept for {count} days, so the earlier part of this period shows none."
+    },
+    "texts/admin.json:statistics.more": {
+      "new": "Show {count} more"
+    },
+    "texts/admin.json:statistics.interest.heading": {
+      "new": "What visitors look at"
+    },
+    "texts/admin.json:statistics.interest.total": {
+      "new": "Product pages opened: {products}. Category pages opened: {categories}."
+    },
+    "texts/admin.json:statistics.interest.none": {
+      "new": "No product or category page has been opened in this period."
+    },
+    "texts/admin.json:statistics.interest.products": {
+      "new": "Products opened most"
+    },
+    "texts/admin.json:statistics.interest.categories": {
+      "new": "Categories opened most"
+    },
+    "texts/admin.json:statistics.interest.noProducts": {
+      "new": "No product page has been opened in this period."
+    },
+    "texts/admin.json:statistics.interest.noCategories": {
+      "new": "No category page has been opened in this period."
+    },
+    "texts/admin.json:statistics.interest.ordered": {
+      "new": "Ordered in this period: {count}"
     }
   },
   "drop": [

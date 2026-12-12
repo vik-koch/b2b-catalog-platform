@@ -8,6 +8,7 @@ import {
   input,
   resource,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Params } from '@angular/router';
@@ -35,6 +36,7 @@ import { disclosureState } from '@b2b-catalog-platform/ui/disclosure/disclosure-
 import { ShowMoreToggle } from '@b2b-catalog-platform/ui/disclosure/show-more-toggle';
 
 import { SHARED_CATALOG_TEXT } from '../../../core/catalog/catalog-text';
+import { OpeningCounter } from '../../../core/catalog/opening-counter';
 import {
   EDIT_ACTIONS_INSET,
   EditActions,
@@ -435,6 +437,12 @@ export class CategoryGrid {
   /** Held across reloads, so re-sorting swaps the grid without blanking it. */
   protected readonly shown = stableValue(this.products);
 
+  /** The category on screen, once loaded; the catalogue's root is none. A
+   * filter or a page of it is the same category (FR-ADM-24), and off the
+   * held answer, which a reload does not blank. */
+  private readonly opened = computed(() => this.shown()?.category?.slug);
+  private readonly openings = inject(OpeningCounter);
+
   /** In edit mode the hidden-products overlay is waited for too. A missing
    * category is a loaded `null`, so `undefined` is the test. */
   private readonly content = editAwareContent({
@@ -474,6 +482,10 @@ export class CategoryGrid {
   }
 
   constructor() {
+    effect(() => {
+      const slug = this.opened();
+      if (slug) untracked(() => this.openings.opened('category', slug));
+    });
     usePageSeo({
       // Guarded: `value()` throws on an errored resource.
       name: () => {

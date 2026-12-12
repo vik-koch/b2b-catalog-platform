@@ -6,9 +6,9 @@ import {
   STATISTICS_UNITS,
 } from '../../core/statistics/arrivals';
 import {
-  SEARCHES_LISTED,
-  SEARCHES_MAX_LISTED,
-} from '../../core/statistics/searches';
+  RANKED_LISTED,
+  RANKED_MAX_LISTED,
+} from '../../core/statistics/ranked-lists';
 import { commonAuthErrors } from '../../platform/api-error';
 
 const isoDay = z.iso.date();
@@ -34,8 +34,8 @@ const listed = z.coerce
   .number()
   .int()
   .positive()
-  .max(SEARCHES_MAX_LISTED)
-  .default(SEARCHES_LISTED);
+  .max(RANKED_MAX_LISTED)
+  .default(RANKED_LISTED);
 
 /** A period, and how deep each of its lists is read. */
 export const searchesQuerySchema = z
@@ -43,6 +43,13 @@ export const searchesQuerySchema = z
   .strict()
   .refine(inOrder, outOfOrder);
 export type SearchesQuery = z.input<typeof searchesQuerySchema>;
+
+/** A period, and how deep the products and the categories are read. */
+export const interestQuerySchema = z
+  .object({ ...periodShape, products: listed, categories: listed })
+  .strict()
+  .refine(inOrder, outOfOrder);
+export type InterestQuery = z.input<typeof interestQuerySchema>;
 
 const count = z.number().int().nonnegative();
 
@@ -91,6 +98,31 @@ export const searchesReportSchema = z
   .strict();
 export type SearchesReport = z.infer<typeof searchesReportSchema>;
 
+const openedList = z
+  .object({
+    /** As deep as asked, the most opened first: each page by its record's
+     * current slug and name, and the orders in the period that held it. */
+    ranked: z.array(
+      z
+        .object({ slug: z.string(), name: z.string(), count, ordered: count })
+        .strict(),
+    ),
+    /** How many records the list holds, read or not. */
+    distinct: count,
+  })
+  .strict();
+
+export const interestReportSchema = z
+  .object({
+    /** Every opening counted in the period, by kind of page. */
+    productOpenings: count,
+    categoryOpenings: count,
+    products: openedList,
+    categories: openedList,
+  })
+  .strict();
+export type InterestReport = z.infer<typeof interestReportSchema>;
+
 export const adminStatisticsContract = {
   arrivals: oc
     .errors(commonAuthErrors)
@@ -114,4 +146,16 @@ export const adminStatisticsContract = {
     })
     .input(z.object({ query: searchesQuerySchema }))
     .output(searchesReportSchema),
+
+  interest: oc
+    .errors(commonAuthErrors)
+    .route({
+      method: 'GET',
+      path: '/admin/statistics/interest',
+      inputStructure: 'detailed',
+      summary:
+        'The products and categories opened most, and how often each was ordered (FR-ADM-24, admin only)',
+    })
+    .input(z.object({ query: interestQuerySchema }))
+    .output(interestReportSchema),
 };
