@@ -150,13 +150,25 @@
       "new": "Statistics"
     },
     "texts/admin.json:statistics.page.intro": {
-      "new": "How visitors find the shop. Every figure counts page loads, not people: nothing is stored about who loaded them."
+      "new": "How the shop is doing, how visitors find it and what they look at. Visits, page openings and searches count page loads, not people: nothing is stored about who loaded them."
     },
     "texts/admin.json:statistics.period.label": {
       "new": "Period"
     },
     "texts/admin.json:statistics.period.lastWeeks": {
       "new": "Last {count} weeks"
+    },
+    "texts/admin.json:statistics.views.label": {
+      "new": "Statistics views"
+    },
+    "texts/admin.json:statistics.views.overview": {
+      "new": "Overview"
+    },
+    "texts/admin.json:statistics.views.arrivals": {
+      "new": "Visits"
+    },
+    "texts/admin.json:statistics.views.searches": {
+      "new": "Searches"
     },
     "texts/admin.json:statistics.arrivals.heading": {
       "new": "Where visits come from"

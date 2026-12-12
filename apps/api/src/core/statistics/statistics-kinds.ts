@@ -32,14 +32,11 @@ export function readArrivalKey(key: string): ArrivalSource | null {
 /** The tally kinds for a search: every one, those that found nothing and
  * those that ended on a suggestion. The key is the query as the search ran
  * it. */
-export const SEARCH_KIND = 'search';
-export const EMPTY_SEARCH_KIND = 'search-empty';
-export const SUGGESTED_SEARCH_KIND = 'search-suggested';
-export const SEARCH_KINDS = [
-  SEARCH_KIND,
-  EMPTY_SEARCH_KIND,
-  SUGGESTED_SEARCH_KIND,
-];
+export const SEARCH_KINDS = {
+  all: 'search',
+  empty: 'search-empty',
+  suggested: 'search-suggested',
+} as const;
 
 /** The tally kinds for an opened page, by its kind; the key is the record's
  * id, so a changed slug keeps its count. */

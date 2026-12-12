@@ -1,4 +1,4 @@
-import { Component, inject, input, resource } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 
 import {
   FiguresReport,
@@ -7,12 +7,11 @@ import {
 import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Card } from '@b2b-catalog-platform/ui/content/card';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
-import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
-import { stableValue } from '../../platform/stable-value';
 import { adminCalendarDayFormat } from '../platform/dates/admin-date';
+import { periodReport } from './period-report';
 import { ADMIN_STATISTICS_TEXT } from './statistics-text';
 import { StatisticsService } from './statistics.service';
 
@@ -28,16 +27,16 @@ import { StatisticsService } from './statistics.service';
   template: `
     <section uiCard>
       <h2 class="text-base font-medium">{{ text.heading }}</h2>
-      @if (report.error()) {
+      @if (figures.report.error()) {
         <p uiErrorText class="mt-3">{{ loadError }}</p>
-      } @else if (shown(); as figures) {
+      } @else if (figures.shown(); as report) {
         <div
           class="transition-opacity"
-          [class.opacity-50]="dimmed()"
-          [attr.aria-busy]="report.isLoading()"
+          [class.opacity-50]="figures.slow()"
+          [attr.aria-busy]="figures.report.isLoading()"
         >
           <dl class="mt-4 grid gap-4 sm:grid-cols-3">
-            @for (figure of tiles(figures); track figure.label) {
+            @for (figure of tiles(report); track figure.label) {
               <div>
                 <dt class="text-sm text-ink-subtle">{{ figure.label }}</dt>
                 <dd class="mt-1 text-2xl font-medium tabular-nums">
@@ -46,11 +45,11 @@ import { StatisticsService } from './statistics.service';
               </div>
             }
           </dl>
-          @if (countedFrom(figures); as since) {
+          @if (countedFrom(report); as since) {
             <p class="mt-4 text-xs text-ink-subtle">{{ since }}</p>
           }
         </div>
-      } @else if (showSkeleton()) {
+      } @else if (figures.slow()) {
         <ui-skeleton class="mt-4 block h-16" />
       }
     </section>
@@ -67,15 +66,9 @@ export class FiguresCard {
     inject(DEPLOYMENT_CONFIG).locale,
   );
 
-  protected readonly report = resource({
-    params: () => this.period(),
-    loader: ({ params }) => this.statistics.figures(params),
-  });
-
-  /** Held while the next period loads, so the card keeps its height. */
-  protected readonly shown = stableValue(this.report);
-  protected readonly showSkeleton = delayedLoading(this.report.isLoading);
-  protected readonly dimmed = delayedLoading(this.report.isLoading);
+  protected readonly figures = periodReport(this.period, (period) =>
+    this.statistics.figures(period),
+  );
 
   protected tiles(figures: FiguresReport) {
     return [

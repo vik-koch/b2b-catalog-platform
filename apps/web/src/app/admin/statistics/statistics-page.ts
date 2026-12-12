@@ -1,32 +1,34 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-import { ArrivalReport } from '@b2b-catalog-platform/shared/admin/statistics';
 import {
   addIsoDays,
   fillText,
   shopTimeZone,
   shopToday,
 } from '@b2b-catalog-platform/shared/platform';
-import { Card } from '@b2b-catalog-platform/ui/content/card';
+import { Segment } from '@b2b-catalog-platform/ui/choices/segment';
+import { SegmentGroup } from '@b2b-catalog-platform/ui/choices/segment-group';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
-import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
-import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
-import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { Input } from '@b2b-catalog-platform/ui/inputs/input';
 import { SelectInput } from '@b2b-catalog-platform/ui/inputs/select-input';
 
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
 import { usePageSeo } from '../../platform/page-seo';
-import { stableValue } from '../../platform/stable-value';
-import { adminCalendarDayFormat } from '../platform/dates/admin-date';
+import { ArrivalsCard } from './arrivals-card';
 import { FiguresCard } from './figures-card';
 import { InterestCards } from './interest-cards';
+import { ReportGroup } from './report-group';
 import { SearchesCards } from './searches-cards';
 import { ADMIN_STATISTICS_TEXT } from './statistics-text';
-import { StatisticsService } from './statistics.service';
-import { RankedLine, RankedList } from './ui/ranked-list';
-import { SeriesBar, SeriesBars } from './ui/series-bars';
 
 /** The periods offered, up to today: a short one is drawn by the day, a
  * long one by the week (the API decides, by its length). */
@@ -43,105 +45,133 @@ type Period = (typeof PERIODS)[number];
 /** Four weeks, day by day: a trend, and each day still told apart. */
 const DEFAULT_PERIOD: Period = PERIODS[2];
 
-/** How the shop is found and what visitors look for, over a period the admin
- * picks (FR-ADM-24). An admin's alone. */
+/** The views, the first shown when the address names none. */
+const VIEWS = ['overview', 'arrivals', 'searches'] as const;
+type View = (typeof VIEWS)[number];
+
+/** How the shop is doing, how it is found and what visitors look for, over
+ * a period the admin picks (FR-ADM-24). An admin's alone. */
 @Component({
   selector: 'app-statistics-page',
   imports: [
+    RouterLink,
     PageHeader,
-    Card,
-    Skeleton,
-    ErrorText,
-    FieldLabel,
+    SegmentGroup,
+    Segment,
     Input,
     SelectInput,
-    SeriesBars,
-    SearchesCards,
-    InterestCards,
     FiguresCard,
-    RankedList,
+    InterestCards,
+    ArrivalsCard,
+    SearchesCards,
+    ReportGroup,
   ],
   template: `
     <ui-page-header [title]="text.page.title" [intro]="text.page.intro" />
 
     <div class="max-w-3xl">
-      <label class="mb-6 block w-56">
-        <span uiFieldLabel>{{ text.period.label }}</span>
-        <ui-select-input>
-          <!-- Selected per option: a value bound on the select lands before
-               its options exist, and the browser shows the first. -->
-          <select uiInput class="w-full" (change)="pick($event)">
-            @for (option of periods; track option.key) {
-              <option [value]="option.key" [selected]="option === period()">
-                {{ periodLabel(option) }}
-              </option>
-            }
-          </select>
-        </ui-select-input>
-      </label>
-
-      <section uiCard>
-        <h2 class="text-base font-medium">{{ text.arrivals.heading }}</h2>
-        @if (report.error()) {
-          <p uiErrorText class="mt-3">{{ text.loadError }}</p>
-        } @else if (shown(); as arrivals) {
-          <!-- The last figures stay while the next period loads, dimmed once
-               it takes a moment, so the card keeps its height. -->
-          <div
-            class="transition-opacity"
-            [class.opacity-50]="dimmed()"
-            [attr.aria-busy]="report.isLoading()"
-          >
-            <p class="mt-1 mb-5 text-sm text-ink-subtle">
-              {{ fill(text.arrivals.total, total(arrivals)) }}
-            </p>
-            @if (total(arrivals) === 0) {
-              <p class="text-sm">{{ text.arrivals.empty }}</p>
-            } @else {
-              <!-- One bar says no more than the total above it. -->
-              @if (arrivals.series.length > 1) {
-                <app-series-bars
-                  [bars]="bars(arrivals)"
-                  [caption]="
-                    arrivals.unit === 'day'
-                      ? text.arrivals.perDay
-                      : text.arrivals.perWeek
-                  "
-                />
-              }
-              <app-ranked-list class="mt-8 block" [lines]="lines(arrivals)" />
+      <!-- The view in the address, so a reload or a step back keeps it; the
+           period is the page's, so it stays when the view changes. -->
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <nav [attr.aria-label]="text.views.label">
+          <div uiSegmentGroup>
+            @for (option of views; track option) {
+              <!-- The link inside, stretched over the segment: RouterLink has
+                   a state input of its own, which would take the segment's. -->
+              <span
+                uiSegment
+                size="md"
+                class="relative"
+                [state]="option === current() ? 'selected' : 'available'"
+              >
+                <a
+                  class="after:absolute after:inset-0
+                         focus-visible:outline-none"
+                  routerLink="."
+                  [queryParams]="{ view: option === views[0] ? null : option }"
+                  [attr.aria-current]="option === current() ? 'page' : null"
+                >
+                  {{ text.views[option] }}
+                </a>
+              </span>
             }
           </div>
-        } @else if (showSkeleton()) {
-          <ui-skeleton class="mt-4 block h-40" />
-        }
-      </section>
+        </nav>
 
-      <app-searches-cards class="mt-6" [period]="range()" />
+        <label class="block w-56">
+          <span class="sr-only">{{ text.period.label }}</span>
+          <ui-select-input>
+            <!-- Selected per option: a value bound on the select lands before
+                 its options exist, and the browser shows the first. -->
+            <select uiInput class="w-full" (change)="pick($event)">
+              @for (option of periods; track option.key) {
+                <option [value]="option.key" [selected]="option === period()">
+                  {{ periodLabel(option) }}
+                </option>
+              }
+            </select>
+          </ui-select-input>
+        </label>
+      </div>
 
-      <app-interest-cards class="mt-6" [period]="range()" />
-
-      <app-figures-card class="mt-6" [period]="range()" />
-
-      <section class="mt-8 text-sm">
-        <h2 class="mb-1 text-base font-medium">
-          {{ text.arrivals.tagging.heading }}
-        </h2>
-        <p class="mb-2 text-ink-subtle">{{ text.arrivals.tagging.intro }}</p>
-        <ul class="mb-2 flex flex-col gap-1 font-mono text-xs">
-          <li>{{ text.arrivals.tagging.map }}</li>
-          <li>{{ text.arrivals.tagging.ad }}</li>
-        </ul>
-        <p class="text-ink-subtle">{{ text.arrivals.tagging.note }}</p>
-      </section>
+      <!-- The view asked for loads hidden beside the one shown, which stays
+           until the new one has its figures: no empty card in between. -->
+      @for (pane of panes(); track pane) {
+        <div
+          appReportGroup
+          class="transition-opacity"
+          [hidden]="pane !== shown()"
+          [class.opacity-50]="pane === shown() && switching()"
+          [attr.aria-busy]="pane === shown() && pane !== current()"
+          (ready)="settle(pane)"
+        >
+          @switch (pane) {
+            @case ('overview') {
+              <app-figures-card [period]="range()" />
+              <app-interest-cards class="mt-6" [period]="range()" />
+            }
+            @case ('arrivals') {
+              <app-arrivals-card [period]="range()" />
+            }
+            @case ('searches') {
+              <app-searches-cards [period]="range()" />
+            }
+          }
+        </div>
+      }
     </div>
   `,
 })
 export class StatisticsPage {
+  /** The `view` query parameter; one the page does not know shows the first. */
+  readonly view = input<string>();
+
   protected readonly text = inject(ADMIN_STATISTICS_TEXT);
-  private readonly statistics = inject(StatisticsService);
   private readonly config = inject(DEPLOYMENT_CONFIG);
-  private readonly dayFormat = adminCalendarDayFormat(this.config.locale);
+
+  protected readonly views = VIEWS;
+  protected readonly current = computed<View>(() => {
+    const asked = this.view();
+    return VIEWS.find((view) => view === asked) ?? VIEWS[0];
+  });
+
+  /** The view on screen: the first one asked for, then each next one once
+   * its reports have answered. Read first after the inputs are bound. */
+  protected readonly shown = linkedSignal<View, View>({
+    source: this.current,
+    computation: (current, previous) => previous?.value ?? current,
+  });
+
+  protected readonly panes = computed(() =>
+    this.shown() === this.current()
+      ? [this.current()]
+      : [this.shown(), this.current()],
+  );
+
+  /** A view that takes a moment dims the one still shown. */
+  protected readonly switching = delayedLoading(
+    computed(() => this.shown() !== this.current()),
+  );
 
   protected readonly periods = PERIODS;
   protected readonly period = signal<Period>(DEFAULT_PERIOD);
@@ -155,19 +185,12 @@ export class StatisticsPage {
     return { from: addIsoDays(to, -back), to };
   });
 
-  protected readonly report = resource({
-    params: () => this.range(),
-    loader: ({ params }) => this.statistics.arrivals(params),
-  });
-
-  /** Held while the next period loads, so the card keeps its height. */
-  protected readonly shown = stableValue(this.report);
-
-  protected readonly showSkeleton = delayedLoading(this.report.isLoading);
-  protected readonly dimmed = delayedLoading(this.report.isLoading);
-
   constructor() {
     usePageSeo({ name: () => this.text.page.title });
+  }
+
+  protected settle(pane: View): void {
+    if (pane === this.current()) this.shown.set(pane);
   }
 
   protected pick(event: Event): void {
@@ -179,37 +202,10 @@ export class StatisticsPage {
 
   protected periodLabel(period: Period): string {
     if (!('days' in period)) {
-      return this.fill(this.text.period.lastWeeks, period.weeks);
+      return fillText(this.text.period.lastWeeks, { count: period.weeks });
     }
     return period.days === 1
       ? this.text.period.today
-      : this.fill(this.text.period.lastDays, period.days);
-  }
-
-  protected fill(template: string, count: number): string {
-    return fillText(template, { count });
-  }
-
-  protected total(report: ArrivalReport): number {
-    return report.channels.reduce((sum, { count }) => sum + count, 0);
-  }
-
-  protected bars(report: ArrivalReport): SeriesBar[] {
-    return report.series.map(({ start, arrivals }) => {
-      const label = this.dayFormat.format(new Date(`${start}T00:00:00Z`));
-      const name =
-        report.unit === 'week'
-          ? fillText(this.text.arrivals.weekOf, { date: label })
-          : label;
-      return { label, value: arrivals, title: `${name}: ${arrivals}` };
-    });
-  }
-
-  protected lines(report: ArrivalReport): RankedLine[] {
-    return report.channels.map(({ channel, count, sources }) => ({
-      label: this.text.arrivals.channels[channel],
-      count,
-      sources,
-    }));
+      : fillText(this.text.period.lastDays, { count: period.days });
   }
 }

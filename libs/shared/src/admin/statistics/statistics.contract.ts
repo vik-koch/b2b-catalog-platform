@@ -1,10 +1,8 @@
 import { oc } from '@orpc/contract';
 import * as z from 'zod';
 
-import {
-  ARRIVAL_CHANNELS,
-  STATISTICS_UNITS,
-} from '../../core/statistics/arrivals';
+import { ARRIVAL_CHANNELS } from '../../core/statistics/arrivals';
+import { STATISTICS_UNITS } from '../../core/statistics/periods';
 import {
   RANKED_LISTED,
   RANKED_MAX_LISTED,
@@ -73,7 +71,7 @@ export const arrivalReportSchema = z
   .strict();
 export type ArrivalReport = z.infer<typeof arrivalReportSchema>;
 
-const rankedList = z
+const queryList = z
   .object({
     /** As deep as asked, the most frequent first. */
     ranked: z.array(z.object({ query: z.string(), count }).strict()),
@@ -91,9 +89,9 @@ export const searchesReportSchema = z
     searches: count,
     suggested: count,
     /** The most frequent queries. */
-    queries: rankedList,
+    queries: queryList,
     /** The most frequent queries that found nothing. */
-    empty: rankedList,
+    empty: queryList,
   })
   .strict();
 export type SearchesReport = z.infer<typeof searchesReportSchema>;

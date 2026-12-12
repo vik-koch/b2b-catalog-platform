@@ -1621,13 +1621,19 @@
   "statistics": {
     "page": {
       "title": "Statistik",
-      "intro": "Wie Besucher den Shop finden. Jede Zahl zählt Seitenaufrufe, keine Personen: Über die Besucher wird nichts gespeichert."
+      "intro": "Wie der Shop läuft, wie Besucher ihn finden und was sie ansehen. Besuche, geöffnete Seiten und Suchen werden als Seitenaufrufe gezählt, nicht als Personen: Über die Besucher wird nichts gespeichert."
     },
     "period": {
       "label": "Zeitraum",
       "today": "Heute",
       "lastDays": "Letzte {count} Tage",
       "lastWeeks": "Letzte {count} Wochen"
+    },
+    "views": {
+      "label": "Statistikansichten",
+      "overview": "Überblick",
+      "arrivals": "Besuche",
+      "searches": "Suchen"
     },
     "loadError": "Die Statistik konnte nicht geladen werden. Bitte laden Sie die Seite neu.",
     "more": "{count} weitere zeigen",

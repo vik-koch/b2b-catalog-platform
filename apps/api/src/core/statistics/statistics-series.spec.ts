@@ -10,7 +10,7 @@ describe('periodSeries', () => {
     expect(periodSeries('2026-12-10', '2026-12-10')).toEqual({
       unit: 'day',
       starts: ['2026-12-10'],
-      end: '2026-12-10',
+      days: { from: '2026-12-10', end: '2026-12-10' },
     });
   });
 
@@ -20,7 +20,7 @@ describe('periodSeries', () => {
     expect(series.unit).toBe('day');
     expect(series.starts).toHaveLength(7);
     expect(series.starts[0]).toBe('2026-12-04');
-    expect(series.end).toBe('2026-12-10');
+    expect(series.days).toEqual({ from: '2026-12-04', end: '2026-12-10' });
   });
 
   it('still reads the longest daily period by the day', () => {
@@ -37,7 +37,7 @@ describe('periodSeries', () => {
     expect(series.unit).toBe('week');
     expect(series.starts[0]).toBe('2026-09-14');
     expect(series.starts.at(-1)).toBe('2026-12-07');
-    expect(series.end).toBe('2026-12-13');
+    expect(series.days).toEqual({ from: '2026-09-14', end: '2026-12-13' });
   });
 
   it('keeps the latest weeks of a period past the limit', () => {

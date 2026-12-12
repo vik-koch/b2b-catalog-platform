@@ -13,9 +13,9 @@ export interface RankedLine {
 }
 
 /**
- * Lines ranked by their totals (channels, queries), each with a bar against
- * the largest and any sources beneath (FR-ADM-24). The number is written beside every bar, so
- * the bar only helps the eye compare.
+ * Lines ranked by their totals (channels, queries, pages), each with a bar
+ * against the largest and any sources beneath (FR-ADM-24). The number is
+ * written beside every bar, so the bar only helps the eye compare.
  */
 @Component({
   selector: 'app-ranked-list',

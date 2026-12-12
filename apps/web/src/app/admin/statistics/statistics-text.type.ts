@@ -16,6 +16,15 @@ export const adminStatisticsTextShape = {
       lastWeeks: z.string(),
     })
     .strict(),
+  /** The view switch: its name for a screen reader, and each view. */
+  views: z
+    .object({
+      label: z.string(),
+      overview: z.string(),
+      arrivals: z.string(),
+      searches: z.string(),
+    })
+    .strict(),
   loadError: z.string(),
   /** `{count}` substituted: how many a further read adds to a list. */
   more: z.string(),

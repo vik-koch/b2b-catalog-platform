@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, resource } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 
 import {
   SearchesReport,
@@ -7,11 +7,10 @@ import {
 import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Card } from '@b2b-catalog-platform/ui/content/card';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
-import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 
-import { stableValue } from '../../platform/stable-value';
 import { listDepth, moreToRead } from './list-depth';
+import { periodReport } from './period-report';
 import { ADMIN_STATISTICS_TEXT } from './statistics-text';
 import { StatisticsService } from './statistics.service';
 import { RankedCard } from './ui/ranked-card';
@@ -36,49 +35,49 @@ type RankedReport = SearchesReport['queries'];
          answer different questions and are read apart. -->
     <section uiCard>
       <h2 class="text-base font-medium">{{ text.heading }}</h2>
-      @if (report.error()) {
+      @if (searches.report.error()) {
         <p uiErrorText class="mt-3">{{ loadError }}</p>
-      } @else if (shown(); as searches) {
+      } @else if (searches.shown(); as report) {
         <div
           class="transition-opacity"
-          [class.opacity-50]="dimmed()"
-          [attr.aria-busy]="report.isLoading()"
+          [class.opacity-50]="searches.slow()"
+          [attr.aria-busy]="searches.report.isLoading()"
         >
           <p class="mt-1 text-sm text-ink-subtle">
-            {{ searches.searches ? split(searches) : text.none }}
+            {{ report.searches ? split(report) : text.none }}
           </p>
-          @if (periodDays() > searches.keptDays) {
+          @if (periodDays() > report.keptDays) {
             <p class="mt-3 text-xs text-ink-subtle">
-              {{ kept(searches.keptDays) }}
+              {{ kept(report.keptDays) }}
             </p>
           }
         </div>
-      } @else if (showSkeleton()) {
+      } @else if (searches.slow()) {
         <ui-skeleton class="mt-2 block h-5" />
       }
     </section>
 
-    @if (!report.error() && shown(); as searches) {
-      @if (searches.searches) {
+    @if (!searches.report.error() && searches.shown(); as report) {
+      @if (report.searches) {
         <div
           class="mt-6 grid items-start gap-6 transition-opacity md:grid-cols-2"
-          [class.opacity-50]="dimmed()"
-          [attr.aria-busy]="report.isLoading()"
+          [class.opacity-50]="searches.slow()"
+          [attr.aria-busy]="searches.report.isLoading()"
         >
           <app-ranked-card
             [heading]="text.mostFrequent"
-            [lines]="lines(searches.queries)"
+            [lines]="lines(report.queries)"
             [empty]="text.none"
-            [moreLabel]="moreLabel(searches.queries)"
-            [busy]="report.isLoading()"
+            [moreLabel]="moreLabel(report.queries)"
+            [busy]="searches.report.isLoading()"
             (more)="queries.deepen()"
           />
           <app-ranked-card
             [heading]="text.foundNothing"
-            [lines]="lines(searches.empty)"
+            [lines]="lines(report.empty)"
             [empty]="text.allFound"
-            [moreLabel]="moreLabel(searches.empty)"
-            [busy]="report.isLoading()"
+            [moreLabel]="moreLabel(report.empty)"
+            [busy]="searches.report.isLoading()"
             (more)="empty.deepen()"
           />
         </div>
@@ -98,19 +97,14 @@ export class SearchesCards {
   protected readonly queries = listDepth(this.period);
   protected readonly empty = listDepth(this.period);
 
-  protected readonly report = resource({
-    params: () => ({
+  protected readonly searches = periodReport(
+    () => ({
       ...this.period(),
       queries: this.queries.depth(),
       empty: this.empty.depth(),
     }),
-    loader: ({ params }) => this.statistics.searches(params),
-  });
-
-  /** Held while the next period loads, so the card keeps its height. */
-  protected readonly shown = stableValue(this.report);
-  protected readonly showSkeleton = delayedLoading(this.report.isLoading);
-  protected readonly dimmed = delayedLoading(this.report.isLoading);
+    (query) => this.statistics.searches(query),
+  );
 
   /** The days picked, both ends counted: past the kept days, the earlier
    * part of the period has no searches left to show. */

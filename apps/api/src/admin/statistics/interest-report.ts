@@ -7,13 +7,13 @@ import {
 } from '@b2b-catalog-platform/shared/admin/statistics';
 import { OpenedPage } from '@b2b-catalog-platform/shared/core/statistics';
 
-import { placedOn, ReportDays } from '../../core/statistics/orders-placed';
+import { placedOn } from '../../core/statistics/orders-placed';
 import { OPENED_KINDS } from '../../core/statistics/statistics-kinds';
 import { periodSeries } from '../../core/statistics/statistics-series';
 import { SHOP_TIME_ZONE } from '../../platform/config/deployment-config';
 import { Database } from '../../platform/db/database';
 import { DRIZZLE } from '../../platform/db/database.module';
-import { DailyTally } from '../../platform/tally/daily-tally';
+import { DailyTally, TallyDays } from '../../platform/tally/daily-tally';
 
 /** A period, and how deep each list is read. */
 export interface InterestRead extends StatisticsPeriod {
@@ -26,6 +26,8 @@ type Opened = {
   readonly slug: string;
   readonly name: string;
   readonly opened: number;
+  /** How many records the whole list holds, on every row read. */
+  readonly held: number;
 };
 
 // Written out, not through the schema's columns: a column inside a `sql`
@@ -50,15 +52,13 @@ export class InterestReporter {
   ) {}
 
   async report(read: InterestRead): Promise<InterestReport> {
-    // The same days the arrivals read, so all answer for one period.
-    const { starts, end } = periodSeries(read.from, read.to);
-    const days = { from: starts[0], end };
+    const { days } = periodSeries(read.from, read.to);
     const [products, categories, productTotal, categoryTotal] =
       await Promise.all([
         this.list('product', days, read.products),
         this.list('category', days, read.categories),
-        this.tally.summary(OPENED_KINDS.product, days.from, days.end),
-        this.tally.summary(OPENED_KINDS.category, days.from, days.end),
+        this.tally.summary(OPENED_KINDS.product, days),
+        this.tally.summary(OPENED_KINDS.category, days),
       ]);
     return {
       productOpenings: productTotal.count,
@@ -68,11 +68,8 @@ export class InterestReporter {
     };
   }
 
-  private async list(page: OpenedPage, days: ReportDays, limit: number) {
-    const [opened, distinct] = await Promise.all([
-      this.opened(page, days, limit),
-      this.distinct(page, days),
-    ]);
+  private async list(page: OpenedPage, days: TallyDays, limit: number) {
+    const opened = await this.opened(page, days, limit);
     const ids = opened.map(({ id }) => id);
     const ordered =
       page === 'product'
@@ -85,19 +82,21 @@ export class InterestReporter {
         count: opened,
         ordered: ordered.get(id) ?? 0,
       })),
-      distinct,
+      distinct: opened[0]?.held ?? 0,
     };
   }
 
   /** The most opened first; a tie by the slug, so a deeper read repeats the
-   * order of a shallower one. */
+   * order of a shallower one. The window counts the groups before the limit
+   * cuts them. */
   private async opened(
     page: OpenedPage,
-    { from, end }: ReportDays,
+    { from, end }: TallyDays,
     limit: number,
   ): Promise<Opened[]> {
     const { rows } = await this.db.execute<Opened>(sql`
-      SELECT r.id, r.slug, r.name, sum(dc.count)::int AS opened
+      SELECT r.id, r.slug, r.name, sum(dc.count)::int AS opened,
+        (count(*) OVER ())::int AS held
       FROM daily_counts dc
       JOIN ${TABLES[page]} r ON r.id::text = dc.key
       WHERE dc.kind = ${OPENED_KINDS[page]} AND dc.day BETWEEN ${from} AND ${end}
@@ -107,16 +106,7 @@ export class InterestReporter {
     return rows;
   }
 
-  private async distinct(page: OpenedPage, { from, end }: ReportDays) {
-    const { rows } = await this.db.execute<{ held: number }>(sql`
-      SELECT count(DISTINCT r.id)::int AS held
-      FROM daily_counts dc
-      JOIN ${TABLES[page]} r ON r.id::text = dc.key
-      WHERE dc.kind = ${OPENED_KINDS[page]} AND dc.day BETWEEN ${from} AND ${end}`);
-    return rows[0]?.held ?? 0;
-  }
-
-  private async productOrders(ids: readonly string[], days: ReportDays) {
+  private async productOrders(ids: readonly string[], days: TallyDays) {
     if (!ids.length) return new Map<string, number>();
     const { rows } = await this.db.execute<{ id: string; ordered: number }>(sql`
       SELECT i."productId" AS id, count(DISTINCT o.id)::int AS ordered
@@ -127,7 +117,7 @@ export class InterestReporter {
     return new Map(rows.map(({ id, ordered }) => [id, ordered]));
   }
 
-  private async categoryOrders(ids: readonly string[], days: ReportDays) {
+  private async categoryOrders(ids: readonly string[], days: TallyDays) {
     if (!ids.length) return new Map<string, number>();
     const { rows } = await this.db.execute<{ id: string; ordered: number }>(sql`
       WITH RECURSIVE tree (root, id) AS (

@@ -156,7 +156,7 @@ Between areas, imports run one way, in the domain's direction:
 | exchange | runs, cursors, machine tokens, the ownership switch, and each area's engine for uploads and the back office |
 | work | the staff's and the customers' queues |
 | retention | the retention sweeps over orders, consents and search counts |
-| statistics | the visits and searches counted into daily totals and the admin's report on them ([ADR 0078](adr/0078-count-visits-into-daily-totals.md)) |
+| statistics | the visits, searches, page openings, registrations and inquiries counted into daily totals, and the admin's reports on them beside the orders placed ([ADR 0078](adr/0078-count-visits-into-daily-totals.md)) |
 
 The graph is counted from the code: each number is the files that import across that edge,
 broken down by layer in the table below it. A dotted edge would be a permission nothing uses.

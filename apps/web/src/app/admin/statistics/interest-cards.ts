@@ -1,4 +1,4 @@
-import { Component, inject, input, resource } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 
 import {
   InterestReport,
@@ -7,11 +7,10 @@ import {
 import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Card } from '@b2b-catalog-platform/ui/content/card';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
-import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 
-import { stableValue } from '../../platform/stable-value';
 import { listDepth, moreToRead } from './list-depth';
+import { periodReport } from './period-report';
 import { ADMIN_STATISTICS_TEXT } from './statistics-text';
 import { StatisticsService } from './statistics.service';
 import { RankedCard } from './ui/ranked-card';
@@ -31,42 +30,42 @@ type OpenedList = InterestReport['products'];
   template: `
     <section uiCard>
       <h2 class="text-base font-medium">{{ text.heading }}</h2>
-      @if (report.error()) {
+      @if (interest.report.error()) {
         <p uiErrorText class="mt-3">{{ loadError }}</p>
-      } @else if (shown(); as interest) {
+      } @else if (interest.shown(); as report) {
         <p
           class="mt-1 text-sm text-ink-subtle transition-opacity"
-          [class.opacity-50]="dimmed()"
-          [attr.aria-busy]="report.isLoading()"
+          [class.opacity-50]="interest.slow()"
+          [attr.aria-busy]="interest.report.isLoading()"
         >
-          {{ anything(interest) ? total(interest) : text.none }}
+          {{ anything(report) ? total(report) : text.none }}
         </p>
-      } @else if (showSkeleton()) {
+      } @else if (interest.slow()) {
         <ui-skeleton class="mt-2 block h-5" />
       }
     </section>
 
-    @if (!report.error() && shown(); as interest) {
-      @if (anything(interest)) {
+    @if (!interest.report.error() && interest.shown(); as report) {
+      @if (anything(report)) {
         <div
           class="mt-6 grid items-start gap-6 transition-opacity md:grid-cols-2"
-          [class.opacity-50]="dimmed()"
-          [attr.aria-busy]="report.isLoading()"
+          [class.opacity-50]="interest.slow()"
+          [attr.aria-busy]="interest.report.isLoading()"
         >
           <app-ranked-card
             [heading]="text.products"
-            [lines]="lines(interest.products)"
+            [lines]="lines(report.products)"
             [empty]="text.noProducts"
-            [moreLabel]="moreLabel(interest.products)"
-            [busy]="report.isLoading()"
+            [moreLabel]="moreLabel(report.products)"
+            [busy]="interest.report.isLoading()"
             (more)="products.deepen()"
           />
           <app-ranked-card
             [heading]="text.categories"
-            [lines]="lines(interest.categories)"
+            [lines]="lines(report.categories)"
             [empty]="text.noCategories"
-            [moreLabel]="moreLabel(interest.categories)"
-            [busy]="report.isLoading()"
+            [moreLabel]="moreLabel(report.categories)"
+            [busy]="interest.report.isLoading()"
             (more)="categories.deepen()"
           />
         </div>
@@ -86,19 +85,14 @@ export class InterestCards {
   protected readonly products = listDepth(this.period);
   protected readonly categories = listDepth(this.period);
 
-  protected readonly report = resource({
-    params: () => ({
+  protected readonly interest = periodReport(
+    () => ({
       ...this.period(),
       products: this.products.depth(),
       categories: this.categories.depth(),
     }),
-    loader: ({ params }) => this.statistics.interest(params),
-  });
-
-  /** Held while the next period loads, so the cards keep their height. */
-  protected readonly shown = stableValue(this.report);
-  protected readonly showSkeleton = delayedLoading(this.report.isLoading);
-  protected readonly dimmed = delayedLoading(this.report.isLoading);
+    (query) => this.statistics.interest(query),
+  );
 
   /** Whether a list has a line: openings of a page since purged count in
    * the totals but in no list. */

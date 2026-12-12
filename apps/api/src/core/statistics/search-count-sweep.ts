@@ -19,6 +19,6 @@ export class SearchCountSweep {
    * many counts it deleted. */
   sweep(now = new Date()): Promise<number> {
     const firstKept = addIsoDays(this.tally.today(now), 1 - this.searchDays);
-    return this.tally.removeBefore(SEARCH_KINDS, firstKept);
+    return this.tally.removeBefore(Object.values(SEARCH_KINDS), firstKept);
   }
 }

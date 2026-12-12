@@ -264,6 +264,12 @@ const ADMIN = signedInAs('admin', [
   { name: 'admin-api-tokens', path: '/admin/api-tokens' },
   { name: 'admin-operations', path: '/admin/operations' },
   { name: 'admin-consents', path: '/admin/consents' },
+  ...['overview', 'arrivals', 'searches'].map((view) => ({
+    name: `admin-statistics-${view}`,
+    path: `/admin/statistics?view=${view}`,
+    // The counts follow the date and whatever earlier runs reported.
+    mask: (page: Page) => [page.locator('app-statistics-page [uicard]')],
+  })),
 ]);
 
 /** Every page the audit records, signed out first. */

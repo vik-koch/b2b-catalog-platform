@@ -8,6 +8,12 @@ import { Database } from '../db/database';
 import { DRIZZLE } from '../db/database.module';
 import { dailyCounts } from '../db/schema';
 
+/** A run of days, both ends included. */
+export interface TallyDays {
+  readonly from: string;
+  readonly end: string;
+}
+
 /** One kind's total for a key over a run of days. */
 export interface TallyTotal {
   readonly key: string;
@@ -52,58 +58,48 @@ export class DailyTally {
       });
   }
 
-  /** Per key over the days from `from` to `to`, both included. */
-  async totals(kind: string, from: string, to: string): Promise<TallyTotal[]> {
-    const total = sql<number>`sum(${dailyCounts.count})::int`;
+  /** Per key over the days. */
+  async totals(kind: string, days: TallyDays): Promise<TallyTotal[]> {
     return this.db
-      .select({ key: dailyCounts.key, count: total })
+      .select({ key: dailyCounts.key, count: sum })
       .from(dailyCounts)
-      .where(
-        and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, to)),
-      )
+      .where(within(kind, days))
       .groupBy(dailyCounts.key);
   }
 
-  /** The `limit` keys counted most over the same days, the most first; a
-   * tie by the key, so a deeper read repeats the order of a shallower one. */
+  /** The `limit` keys counted most over the days, the most first; a tie by
+   * the key, so a deeper read repeats the order of a shallower one. */
   async top(
     kind: string,
-    from: string,
-    to: string,
+    days: TallyDays,
     limit: number,
   ): Promise<TallyTotal[]> {
-    const total = sql<number>`sum(${dailyCounts.count})::int`;
     return this.db
-      .select({ key: dailyCounts.key, count: total })
+      .select({ key: dailyCounts.key, count: sum })
       .from(dailyCounts)
-      .where(
-        and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, to)),
-      )
+      .where(within(kind, days))
       .groupBy(dailyCounts.key)
-      .orderBy(desc(total), asc(dailyCounts.key))
+      .orderBy(desc(sum), asc(dailyCounts.key))
       .limit(limit);
   }
 
-  /** How many keys over the same days, and their sum. */
-  async summary(kind: string, from: string, to: string): Promise<TallySummary> {
+  /** How many keys over the days, and their sum. */
+  async summary(kind: string, days: TallyDays): Promise<TallySummary> {
     const [row] = await this.db
       .select({
         keys: sql<number>`count(distinct ${dailyCounts.key})::int`,
         count: sql<number>`coalesce(sum(${dailyCounts.count}), 0)::int`,
       })
       .from(dailyCounts)
-      .where(
-        and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, to)),
-      );
+      .where(within(kind, days));
     return row;
   }
 
-  /** Per day or per week (Monday first) over the same days; one with
-   * nothing counted is absent. */
+  /** Per day or per week (Monday first) over the days; one with nothing
+   * counted is absent. */
   async series(
     kind: string,
-    from: string,
-    to: string,
+    days: TallyDays,
     unit: 'day' | 'week',
   ): Promise<TallyStep[]> {
     // Written in, not bound: a parameter in the select and another in the
@@ -111,11 +107,9 @@ export class DailyTally {
     const field = sql.raw(unit === 'week' ? `'week'` : `'day'`);
     const start = sql<string>`to_char(date_trunc(${field}, ${dailyCounts.day}), 'YYYY-MM-DD')`;
     return this.db
-      .select({ start, count: sql<number>`sum(${dailyCounts.count})::int` })
+      .select({ start, count: sum })
       .from(dailyCounts)
-      .where(
-        and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, to)),
-      )
+      .where(within(kind, days))
       .groupBy(start);
   }
 
@@ -138,4 +132,10 @@ export class DailyTally {
       );
     return removed.rowCount ?? 0;
   }
+}
+
+const sum = sql<number>`sum(${dailyCounts.count})::int`;
+
+function within(kind: string, { from, end }: TallyDays) {
+  return and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, end));
 }
