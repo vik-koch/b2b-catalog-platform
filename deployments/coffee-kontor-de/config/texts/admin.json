@@ -1672,6 +1672,13 @@
       "noProducts": "In diesem Zeitraum wurde keine Produktseite geöffnet.",
       "noCategories": "In diesem Zeitraum wurde keine Kategorieseite geöffnet.",
       "ordered": "In diesem Zeitraum bestellt: {count}"
+    },
+    "figures": {
+      "heading": "Die eigenen Zahlen des Shops",
+      "orders": "Eingegangene Bestellungen",
+      "registrations": "Eingegangene Registrierungen",
+      "inquiries": "Gesendete Anfragen",
+      "countedSince": "Registrierungen und Anfragen werden seit dem {date} gezählt; für den früheren Teil dieses Zeitraums gibt es keine."
     }
   }
 }

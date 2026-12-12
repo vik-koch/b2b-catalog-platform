@@ -40,4 +40,15 @@ export const adminStatisticsContract = {
       },
     },
   },
+  figures: {
+    '~orpc': {
+      errorMap: {},
+      meta: {},
+      route: {
+        method: 'GET',
+        path: '/admin/statistics/figures',
+        inputStructure: 'detailed',
+      },
+    },
+  },
 } as unknown as typeof adminStatistics.adminStatisticsContract;

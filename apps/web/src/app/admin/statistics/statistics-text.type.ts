@@ -85,6 +85,18 @@ export const adminStatisticsTextShape = {
       ordered: z.string(),
     })
     .strict(),
+  /** Orders placed, registrations received and inquiries sent. */
+  figures: z
+    .object({
+      heading: z.string(),
+      orders: z.string(),
+      registrations: z.string(),
+      inquiries: z.string(),
+      /** `{date}` substituted: the first day anything was counted, shown
+       * when the period starts before it. */
+      countedSince: z.string(),
+    })
+    .strict(),
 };
 
 export type AdminStatisticsText = DeepReadonly<

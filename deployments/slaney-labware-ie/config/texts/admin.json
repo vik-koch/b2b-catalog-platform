@@ -1672,6 +1672,13 @@
       "noProducts": "No product page has been opened in this period.",
       "noCategories": "No category page has been opened in this period.",
       "ordered": "Ordered in this period: {count}"
+    },
+    "figures": {
+      "heading": "The shop’s own figures",
+      "orders": "Orders placed",
+      "registrations": "Registrations received",
+      "inquiries": "Inquiries sent",
+      "countedSince": "Registrations and inquiries are counted from {date}, so the earlier part of this period shows none."
     }
   }
 }
