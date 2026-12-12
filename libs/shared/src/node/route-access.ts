@@ -46,6 +46,9 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'POST /api/statistics/arrival': pub(
     'counts a visit that began; staff are left out, nobody is identified',
   ),
+  'POST /api/statistics/search': pub(
+    'counts a search by its query; staff are left out, nobody is identified',
+  ),
   'GET /api/addresses/suggestions': pub('checkout and registration forms'),
   'GET /api/companies/suggestions': pub('checkout and registration forms'),
   'POST /api/visitor-files': pub(
@@ -170,6 +173,7 @@ export const ROUTE_ACCESS: Readonly<Record<string, string>> = {
   'POST /api/admin/api-tokens': 'admin',
   'POST /api/admin/api-tokens/:id/revoke': 'admin',
   'GET /api/admin/statistics/arrivals': 'admin',
+  'GET /api/admin/statistics/searches': 'admin',
   'GET /api/settings/maintenance': 'admin',
   'GET /api/settings/ownership': 'admin',
   'GET /api/settings/changes': 'admin',

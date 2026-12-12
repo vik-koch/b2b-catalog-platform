@@ -5,6 +5,10 @@ import {
   ARRIVAL_CHANNELS,
   STATISTICS_UNITS,
 } from '../../core/statistics/arrivals';
+import {
+  SEARCHES_LISTED,
+  SEARCHES_MAX_LISTED,
+} from '../../core/statistics/searches';
 import { commonAuthErrors } from '../../platform/api-error';
 
 const isoDay = z.iso.date();
@@ -12,14 +16,33 @@ const isoDay = z.iso.date();
 /** A period as the admin picks it, in days of the shop's time zone. One of
  * up to `STATISTICS_MAX_DAYS` is read by the day; a longer one in whole
  * weeks, Monday to Sunday, its ends moved out to them. */
+const periodShape = { from: isoDay, to: isoDay };
+
+const inOrder = ({ from, to }: { from: string; to: string }) => from <= to;
+const outOfOrder = {
+  message: 'The period ends before it starts.',
+  path: ['to'],
+};
+
 export const statisticsPeriodSchema = z
-  .object({ from: isoDay, to: isoDay })
+  .object(periodShape)
   .strict()
-  .refine(({ from, to }) => from <= to, {
-    message: 'The period ends before it starts.',
-    path: ['to'],
-  });
+  .refine(inOrder, outOfOrder);
 export type StatisticsPeriod = z.infer<typeof statisticsPeriodSchema>;
+
+const listed = z.coerce
+  .number()
+  .int()
+  .positive()
+  .max(SEARCHES_MAX_LISTED)
+  .default(SEARCHES_LISTED);
+
+/** A period, and how deep each of its lists is read. */
+export const searchesQuerySchema = z
+  .object({ ...periodShape, queries: listed, empty: listed })
+  .strict()
+  .refine(inOrder, outOfOrder);
+export type SearchesQuery = z.input<typeof searchesQuerySchema>;
 
 const count = z.number().int().nonnegative();
 
@@ -43,6 +66,31 @@ export const arrivalReportSchema = z
   .strict();
 export type ArrivalReport = z.infer<typeof arrivalReportSchema>;
 
+const rankedList = z
+  .object({
+    /** As deep as asked, the most frequent first. */
+    ranked: z.array(z.object({ query: z.string(), count }).strict()),
+    /** How many queries the list holds, read or not. */
+    distinct: count,
+  })
+  .strict();
+
+export const searchesReportSchema = z
+  .object({
+    /** How many days back search counts are kept; earlier ones are gone. */
+    keptDays: z.number().int().positive(),
+    /** Every search counted in the period, and those that ended on a
+     * suggestion. */
+    searches: count,
+    suggested: count,
+    /** The most frequent queries. */
+    queries: rankedList,
+    /** The most frequent queries that found nothing. */
+    empty: rankedList,
+  })
+  .strict();
+export type SearchesReport = z.infer<typeof searchesReportSchema>;
+
 export const adminStatisticsContract = {
   arrivals: oc
     .errors(commonAuthErrors)
@@ -55,4 +103,15 @@ export const adminStatisticsContract = {
     })
     .input(z.object({ query: statisticsPeriodSchema }))
     .output(arrivalReportSchema),
+
+  searches: oc
+    .errors(commonAuthErrors)
+    .route({
+      method: 'GET',
+      path: '/admin/statistics/searches',
+      inputStructure: 'detailed',
+      summary: 'What visitors searched for (FR-ADM-24, admin only)',
+    })
+    .input(z.object({ query: searchesQuerySchema }))
+    .output(searchesReportSchema),
 };

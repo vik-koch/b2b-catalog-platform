@@ -33,6 +33,20 @@ and a table of events, one row per visit, rolled up later.
   instead; the page sends which network, never the id. Otherwise a known host names a search
   engine or a social network, any other host is another website, and nothing to go by is a
   direct visit.
+- **Searches are counted the same way, and kept for a period.** The results page reports its
+  query and how many products it found, for its first page with no filter chosen. The API counts
+  the query as the search ran it, and once more among the empty ones when nothing was found. The
+  retention sweep deletes these counts after `statistics.searchDays`, 90 by default: a query is
+  what a visitor typed and may hold a name.
+- **A suggestion counts once, when the visitor is done with it.** The search field reports its
+  query on a pick from the suggestions, or on being left while they were shown, never per
+  answer: the suggestions follow each pause in typing, and counting each would rank the prefixes
+  of a word and list a half-typed one among those that found nothing. Such a report is counted a
+  third time among the suggested ones, which gives the report its share.
+- **The lists are read to the end by asking for more.** Each list's first read holds the 15 most
+  frequent; asking again with a larger limit reads the top that many afresh, beside how many
+  queries the list holds. Paging by offset would show a query twice or skip it when today's
+  counts reorder the list between two reads.
 - **The report reads days in the shop's time zone**, one by one for a period of up to 31 days
   and in whole weeks beyond, drawn in the admin's own chart.
 

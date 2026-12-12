@@ -32,7 +32,9 @@ describe('statistics (FR-ADM-24)', () => {
   beforeAll(async () => {
     client = new Client({ connectionString: requireEnv('DATABASE_URL') });
     await client.connect();
-    await client.query(`DELETE FROM daily_counts WHERE kind = 'arrival'`);
+    await client.query(
+      `DELETE FROM daily_counts WHERE kind IN ('arrival', 'search', 'search-empty', 'search-suggested')`,
+    );
     const passwordHash = await hash(PASSWORD);
     for (const [email, role] of [
       [ADMIN_EMAIL, 'admin'],
@@ -50,7 +52,9 @@ describe('statistics (FR-ADM-24)', () => {
   });
 
   afterAll(async () => {
-    await client.query(`DELETE FROM daily_counts WHERE kind = 'arrival'`);
+    await client.query(
+      `DELETE FROM daily_counts WHERE kind IN ('arrival', 'search', 'search-empty', 'search-suggested')`,
+    );
     await client.query('DELETE FROM users WHERE email = ANY($1)', [
       [ADMIN_EMAIL, MANAGER_EMAIL],
     ]);
@@ -136,6 +140,54 @@ describe('statistics (FR-ADM-24)', () => {
       `SELECT count::int FROM daily_counts WHERE kind = 'arrival' AND key = 'ad:google'`,
     );
     expect(rows.rows).toEqual([{ count: 1 }]);
+  });
+
+  it('counts searches by their query and reports them to an admin', async () => {
+    const search = (
+      query: string,
+      results: number,
+      { cookie, via }: { cookie?: string; via?: string } = {},
+    ) =>
+      axios.post(
+        '/statistics/search',
+        { query, results, via },
+        { headers: cookie ? { Cookie: cookie } : {} },
+      );
+    await search('Espresso', 4);
+    await search('  espresso ', 4, { via: 'suggestions' });
+    await search('grinder', 2, { via: 'suggestions' });
+    await search('esspreso', 0);
+    await search('esspreso', 0, { cookie: adminCookie });
+
+    const res = await axios.get('/admin/statistics/searches', {
+      params: { ...aroundToday(), queries: 2 },
+      headers: { Cookie: adminCookie },
+    });
+
+    // Of the two counted once, the tie goes to the query first in order.
+    expect(res.data).toEqual({
+      keptDays: 90,
+      searches: 4,
+      suggested: 2,
+      queries: {
+        ranked: [
+          { query: 'espresso', count: 2 },
+          { query: 'esspreso', count: 1 },
+        ],
+        distinct: 3,
+      },
+      empty: { ranked: [{ query: 'esspreso', count: 1 }], distinct: 1 },
+    });
+  });
+
+  it('refuses a list read deeper than allowed', async () => {
+    const res = await axios.get('/admin/statistics/searches', {
+      params: { ...aroundToday(), empty: 1001 },
+      headers: { Cookie: adminCookie },
+      validateStatus: () => true,
+    });
+
+    expect(res.status).toBe(400);
   });
 
   it('refuses the report to a manager', async () => {

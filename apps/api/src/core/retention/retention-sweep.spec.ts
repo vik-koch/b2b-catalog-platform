@@ -4,6 +4,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Database } from '../../platform/db/database';
 import { VisitorFiles } from '../../platform/visitor-files/visitor-files';
 import { OrderDocumentFiles } from '../ordering/order-document-files';
+import { SearchCountSweep } from '../statistics/search-count-sweep';
 import { RetentionSweep } from './retention-sweep';
 
 /** Through a real drizzle over a client that records each statement. */
@@ -31,6 +32,7 @@ describe('RetentionSweep.sweep', () => {
       { consentRecordDays: 30, destructionRecordDays: 365, orderDays: 1095 },
       {} as OrderDocumentFiles,
       {} as VisitorFiles,
+      {} as SearchCountSweep,
     ).sweep(now);
     return { asked, result };
   };
@@ -169,6 +171,7 @@ describe('RetentionSweep.sweepOrders', () => {
       { consentRecordDays: 30, destructionRecordDays: 365, orderDays: 1095 },
       documents,
       {} as VisitorFiles,
+      {} as SearchCountSweep,
     ).sweepOrders(now);
     return { cleared, steps, inserted, picked, removed };
   };

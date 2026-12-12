@@ -19,3 +19,16 @@ export const arrivalContract = {
     },
   },
 } as unknown as typeof storefrontStatistics.arrivalContract;
+export const searchReportContract = {
+  record: {
+    '~orpc': {
+      errorMap: {},
+      meta: {},
+      route: {
+        method: 'POST',
+        path: '/statistics/search',
+        inputStructure: 'detailed',
+      },
+    },
+  },
+} as unknown as typeof storefrontStatistics.searchReportContract;

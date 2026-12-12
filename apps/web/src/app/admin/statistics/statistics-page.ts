@@ -1,10 +1,4 @@
-import {
-  Component,
-  inject,
-  linkedSignal,
-  resource,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 
 import { ArrivalReport } from '@b2b-catalog-platform/shared/admin/statistics';
 import {
@@ -24,10 +18,12 @@ import { SelectInput } from '@b2b-catalog-platform/ui/inputs/select-input';
 
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
 import { usePageSeo } from '../../platform/page-seo';
+import { stableValue } from '../../platform/stable-value';
 import { adminCalendarDayFormat } from '../platform/dates/admin-date';
+import { SearchesCards } from './searches-cards';
 import { ADMIN_STATISTICS_TEXT } from './statistics-text';
 import { StatisticsService } from './statistics.service';
-import { ChannelLine, ChannelList } from './ui/channel-list';
+import { RankedLine, RankedList } from './ui/ranked-list';
 import { SeriesBar, SeriesBars } from './ui/series-bars';
 
 /** The periods offered, up to today: a short one is drawn by the day, a
@@ -45,7 +41,8 @@ type Period = (typeof PERIODS)[number];
 /** Four weeks, day by day: a trend, and each day still told apart. */
 const DEFAULT_PERIOD: Period = PERIODS[2];
 
-/** How the shop is found, by week (FR-ADM-24). An admin's alone. */
+/** How the shop is found and what visitors look for, over a period the admin
+ * picks (FR-ADM-24). An admin's alone. */
 @Component({
   selector: 'app-statistics-page',
   imports: [
@@ -57,7 +54,8 @@ const DEFAULT_PERIOD: Period = PERIODS[2];
     Input,
     SelectInput,
     SeriesBars,
-    ChannelList,
+    SearchesCards,
+    RankedList,
   ],
   template: `
     <ui-page-header [title]="text.page.title" [intro]="text.page.intro" />
@@ -107,16 +105,15 @@ const DEFAULT_PERIOD: Period = PERIODS[2];
                   "
                 />
               }
-              <app-channel-list
-                class="mt-8 block"
-                [channels]="lines(arrivals)"
-              />
+              <app-ranked-list class="mt-8 block" [lines]="lines(arrivals)" />
             }
           </div>
         } @else if (showSkeleton()) {
           <ui-skeleton class="mt-4 block h-40" />
         }
       </section>
+
+      <app-searches-cards class="mt-6" [period]="range()" />
 
       <section class="mt-8 text-sm">
         <h2 class="mb-1 text-base font-medium">
@@ -143,24 +140,20 @@ export class StatisticsPage {
 
   /** Days in the shop's zone up to today; the API widens a period it reads
    * by the week to whole weeks. */
+  protected readonly range = computed(() => {
+    const to = shopToday(shopTimeZone(this.config));
+    const period = this.period();
+    const back = 'days' in period ? period.days - 1 : 7 * (period.weeks - 1);
+    return { from: addIsoDays(to, -back), to };
+  });
+
   protected readonly report = resource({
-    params: () => {
-      const to = shopToday(shopTimeZone(this.config));
-      const period = this.period();
-      const back = 'days' in period ? period.days - 1 : 7 * (period.weeks - 1);
-      return { from: addIsoDays(to, -back), to };
-    },
+    params: () => this.range(),
     loader: ({ params }) => this.statistics.arrivals(params),
   });
 
-  /** The latest figures read: a new period's load empties the resource. */
-  protected readonly shown = linkedSignal<
-    ArrivalReport | undefined,
-    ArrivalReport | undefined
-  >({
-    source: () => this.report.value(),
-    computation: (value, previous) => value ?? previous?.value,
-  });
+  /** Held while the next period loads, so the card keeps its height. */
+  protected readonly shown = stableValue(this.report);
 
   protected readonly showSkeleton = delayedLoading(this.report.isLoading);
   protected readonly dimmed = delayedLoading(this.report.isLoading);
@@ -204,7 +197,7 @@ export class StatisticsPage {
     });
   }
 
-  protected lines(report: ArrivalReport): ChannelLine[] {
+  protected lines(report: ArrivalReport): RankedLine[] {
     return report.channels.map(({ channel, count, sources }) => ({
       label: this.text.arrivals.channels[channel],
       count,

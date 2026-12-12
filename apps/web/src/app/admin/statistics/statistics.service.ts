@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 
 import {
   ArrivalReport,
+  SearchesQuery,
+  SearchesReport,
   StatisticsPeriod,
 } from '@b2b-catalog-platform/shared/admin/statistics';
 
@@ -15,5 +17,9 @@ export class StatisticsService {
 
   arrivals(query: StatisticsPeriod): Promise<ArrivalReport> {
     return this.client.arrivals({ query });
+  }
+
+  searches(query: SearchesQuery): Promise<SearchesReport> {
+    return this.client.searches({ query });
   }
 }

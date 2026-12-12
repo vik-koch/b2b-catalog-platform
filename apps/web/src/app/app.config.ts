@@ -19,6 +19,7 @@ import { provideEditModeCatalog } from './admin/catalog/edit-mode-catalog';
 import { provideGridText } from './admin/platform/provide-grid-text';
 import { appRoutes } from './app.routes';
 import { ProductCart } from './core/catalog/buying/product-cart';
+import { SearchCounter } from './core/catalog/search-counter';
 import { WorkService } from './core/work/work.service';
 import { BenignErrorFilter } from './platform/benign-errors';
 import { provideDeploymentConfig } from './platform/config/deployment-config';
@@ -36,6 +37,7 @@ import { ScrollRestoration } from './platform/scroll-restoration';
 import { WorkRefresh } from './platform/work-refresh';
 import { CartRepricing } from './storefront/ordering/cart/cart-repricing';
 import { CartService } from './storefront/ordering/cart/cart.service';
+import { SearchBeacon } from './storefront/statistics/search-beacon';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -78,9 +80,11 @@ export const appConfig: ApplicationConfig = {
     provideDigitMaskFormat(),
     provideEditModeCatalog(),
     // Ports for what an area may not import: the buying controls reach the
-    // cart, and the screens that clear work reach the marker.
+    // cart, the screens that clear work reach the marker, and the search
+    // results reach the statistics.
     { provide: ProductCart, useExisting: CartService },
     { provide: WorkRefresh, useExisting: WorkService },
+    { provide: SearchCounter, useExisting: SearchBeacon },
     // Nothing injects it, and it has to run wherever the visitor happens to
     // be: a cart priced for somebody else is corrected as the session changes,
     // not when the cart page is next opened.

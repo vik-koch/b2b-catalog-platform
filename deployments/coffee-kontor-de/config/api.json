@@ -26,5 +26,8 @@
   },
   "catalog": {
     "featuredPlaces": 5
+  },
+  "statistics": {
+    "searchDays": 90
   }
 }

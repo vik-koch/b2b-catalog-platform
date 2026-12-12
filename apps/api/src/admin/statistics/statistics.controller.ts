@@ -5,17 +5,29 @@ import { adminStatisticsContract } from '@b2b-catalog-platform/shared/admin/stat
 
 import { Auth } from '../../platform/auth/auth.decorator';
 import { ArrivalReporter } from './arrival-report';
+import { SearchesReporter } from './searches-report';
 
 /** The shop's statistics, an admin's alone (FR-ADM-24). */
 @Controller()
 export class AdminStatisticsController {
-  constructor(private readonly arrivals: ArrivalReporter) {}
+  constructor(
+    private readonly arrivals: ArrivalReporter,
+    private readonly searches: SearchesReporter,
+  ) {}
 
   @Auth('admin')
   @Implement(adminStatisticsContract.arrivals)
   arrivalReport() {
     return implement(adminStatisticsContract.arrivals).handler(
       ({ input: { query } }) => this.arrivals.report(query),
+    );
+  }
+
+  @Auth('admin')
+  @Implement(adminStatisticsContract.searches)
+  searchReport() {
+    return implement(adminStatisticsContract.searches).handler(
+      ({ input: { query } }) => this.searches.report(query),
     );
   }
 }
