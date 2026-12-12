@@ -7,6 +7,7 @@ import { Facet } from '@b2b-catalog-platform/shared/storefront/catalog';
 
 import { provideFakeProductCart } from '../../../core/catalog/buying/product-cart.fixture';
 import { productListItem } from '../../../core/catalog/product.fixture';
+import { SearchCounter } from '../../../core/catalog/search-counter';
 import { DEPLOYMENT_CONFIG } from '../../../platform/config/deployment-config';
 import { defaultDeploymentConfig } from '../../../platform/config/deployment-config.fixture';
 import {
@@ -49,17 +50,23 @@ interface SortOptions {
   attr?: string | string[];
   /** Records the selection the component actually sent on. */
   attrSpy?: (attr: string[]) => void;
+  /** The raw `page` query parameter. */
+  pageParam?: string;
 }
+
+const searched = vi.fn();
 
 async function render(
   query: string,
   response: SearchResponse,
-  { sort, spy, attr, attrSpy }: SortOptions = {},
+  { sort, spy, attr, attrSpy, pageParam }: SortOptions = {},
 ) {
+  searched.mockClear();
   TestBed.configureTestingModule({
     imports: [SearchResults],
     providers: [
       provideFakeProductCart(),
+      { provide: SearchCounter, useValue: { searched } },
       provideUiText(),
       provideRouter([]),
       { provide: STOREFRONT_TEXT, useValue: defaultStorefrontText },
@@ -89,12 +96,42 @@ async function render(
   fixture.componentRef.setInput('q', query);
   if (sort !== undefined) fixture.componentRef.setInput('sort', sort);
   if (attr !== undefined) fixture.componentRef.setInput('attr', attr);
+  if (pageParam !== undefined) fixture.componentRef.setInput('page', pageParam);
   await fixture.whenStable();
   fixture.detectChanges();
   return fixture.nativeElement as HTMLElement;
 }
 
 describe('SearchResults', () => {
+  describe('reporting the search (FR-ADM-24)', () => {
+    it('reports the query and how many it found', async () => {
+      await render('espresso', page([item('a', 'A'), item('b', 'B')]));
+
+      expect(searched).toHaveBeenCalledExactlyOnceWith('espresso', 2);
+    });
+
+    it('reports a search that found nothing', async () => {
+      await render('zzzz', page([]));
+
+      expect(searched).toHaveBeenCalledExactlyOnceWith('zzzz', 0);
+    });
+
+    it('reports nothing for a later page or a filtered one', async () => {
+      await render('espresso', page([item('a', 'A')], 2), { pageParam: '2' });
+      expect(searched).not.toHaveBeenCalled();
+
+      TestBed.resetTestingModule();
+      await render('espresso', page([]), { attr: 'grind:fine' });
+      expect(searched).not.toHaveBeenCalled();
+    });
+
+    it('reports nothing without a query', async () => {
+      await render('', page([]));
+
+      expect(searched).not.toHaveBeenCalled();
+    });
+  });
+
   it('lists matches in the order the API returned them (FR-SEARCH-03)', async () => {
     const el = await render(
       'espresso',

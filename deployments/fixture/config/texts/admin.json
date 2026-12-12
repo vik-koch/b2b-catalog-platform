@@ -1652,6 +1652,14 @@
         "ad": "Advertisement: ?utm_source=google&utm_medium=cpc",
         "note": "Name the source after where the link is placed, such as google or bing. If the link already contains a ?, join the tag with & instead."
       }
+    },
+    "searches": {
+      "heading": "What visitors search for",
+      "mostFrequent": "Searched most often",
+      "foundNothing": "Found nothing",
+      "none": "No searches have been counted in this period.",
+      "allFound": "Every search found something.",
+      "kept": "Searches are kept for {count} days, so the earlier part of this period shows none."
     }
   }
 }

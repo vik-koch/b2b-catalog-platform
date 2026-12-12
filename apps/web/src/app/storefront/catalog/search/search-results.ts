@@ -1,11 +1,20 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input, resource } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  resource,
+  untracked,
+} from '@angular/core';
 import { Params, RouterLink } from '@angular/router';
 
 import { SEARCH_SORTS } from '@b2b-catalog-platform/shared/core/catalog';
 import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 
+import { SearchCounter } from '../../../core/catalog/search-counter';
 import { editAwareContent } from '../../../platform/edit-mode/edit-aware-content';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
 import { usePageSeo } from '../../../platform/page-seo';
@@ -218,8 +227,22 @@ export class SearchResults {
 
   protected readonly editorFrom = injectEditorReturnParams();
 
+  private readonly searchCounter = inject(SearchCounter);
+
   constructor() {
     usePageSeo({ name: () => this.heading(), noindex: true });
+
+    // What was searched and whether it found anything (FR-ADM-24): the first
+    // page with no filter chosen, as a filter or a later page answers a
+    // narrower question than the query did.
+    effect(() => {
+      if (this.results.status() !== 'resolved') return;
+      const found = this.results.value()?.pagination.total;
+      const query = this.query();
+      if (found === undefined || !query) return;
+      if (this.params.page() !== 1 || this.hasSelection()) return;
+      untracked(() => this.searchCounter.searched(query, found));
+    });
   }
 
   protected readonly noResults = computed(() =>

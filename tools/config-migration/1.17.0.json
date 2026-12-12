@@ -217,6 +217,27 @@
     },
     "texts/admin.json:statistics.arrivals.perDay": {
       "new": "Visits per day"
+    },
+    "api.json:statistics.searchDays": {
+      "new": 90
+    },
+    "texts/admin.json:statistics.searches.heading": {
+      "new": "What visitors search for"
+    },
+    "texts/admin.json:statistics.searches.mostFrequent": {
+      "new": "Searched most often"
+    },
+    "texts/admin.json:statistics.searches.foundNothing": {
+      "new": "Found nothing"
+    },
+    "texts/admin.json:statistics.searches.none": {
+      "new": "No searches have been counted in this period."
+    },
+    "texts/admin.json:statistics.searches.allFound": {
+      "new": "Every search found something."
+    },
+    "texts/admin.json:statistics.searches.kept": {
+      "new": "Searches are kept for {count} days, so the earlier part of this period shows none."
     }
   },
   "drop": [

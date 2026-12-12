@@ -18,4 +18,15 @@ export const adminStatisticsContract = {
       },
     },
   },
+  searches: {
+    '~orpc': {
+      errorMap: {},
+      meta: {},
+      route: {
+        method: 'GET',
+        path: '/admin/statistics/searches',
+        inputStructure: 'detailed',
+      },
+    },
+  },
 } as unknown as typeof adminStatistics.adminStatisticsContract;

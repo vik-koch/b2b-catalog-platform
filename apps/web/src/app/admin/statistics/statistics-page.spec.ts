@@ -53,7 +53,13 @@ async function render(
     providers: [
       { provide: ADMIN_STATISTICS_TEXT, useValue: text },
       { provide: DEPLOYMENT_CONFIG, useValue: config },
-      { provide: StatisticsService, useValue: { arrivals } },
+      {
+        provide: StatisticsService,
+        useValue: {
+          arrivals,
+          searches: async () => ({ keptDays: 90, queries: [], empty: [] }),
+        },
+      },
     ],
   });
   const fixture = TestBed.createComponent(StatisticsPage);
@@ -176,7 +182,7 @@ describe('StatisticsPage', () => {
   it('lists the channels with their sources, a direct visit with none', async () => {
     const { el } = await render(async () => report());
 
-    const lines = el.querySelectorAll('app-channel-list > ul > li');
+    const lines = el.querySelectorAll('app-ranked-list > ul > li');
     expect(lines[0].textContent).toContain(text.arrivals.channels.search);
     expect(lines[0].textContent).toContain('google');
     expect(lines[1].textContent).toContain(text.arrivals.channels.direct);
