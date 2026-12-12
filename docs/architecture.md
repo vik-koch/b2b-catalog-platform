@@ -167,7 +167,7 @@ crosses no edge ([ADR 0074](adr/0074-anchor-actor-references-on-a-platform-ident
 
 ```mermaid
 flowchart TB
-  statistics -->|2| catalog
+  statistics -->|4| catalog
   retention -->|2| statistics
   retention -->|2| ordering
   retention -->|1| site
@@ -202,7 +202,7 @@ flowchart TB
 | retention  | site       |   1 |         0 |   0 |      |
 | retention  | ordering   |   2 |         0 |   0 |      |
 | retention  | statistics |   2 |         0 |   0 |      |
-| statistics | catalog    |   1 |         0 |   1 |      |
+| statistics | catalog    |   2 |         0 |   2 |      |
 
 <!-- /generated:area-graph -->
 

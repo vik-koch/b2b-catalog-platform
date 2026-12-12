@@ -47,6 +47,12 @@ and a table of events, one row per visit, rolled up later.
   frequent; asking again with a larger limit reads the top that many afresh, beside how many
   queries the list holds. Paging by offset would show a query twice or skip it when today's
   counts reorder the list between two reads.
+- **A product or category page reports its opening by its slug**, the only name the storefront
+  knows, and the API counts it under the record's id, so a changed slug keeps its count. A link
+  or a step within the shop opens a page; a reload or a step back does not, nor a second report
+  of the page last reported, as a filter or a page of the listing is no new opening. How often
+  each was ordered is read from the orders, not counted, so an order from an external system is
+  in it too.
 - **The report reads days in the shop's time zone**, one by one for a period of up to 31 days
   and in whole weeks beyond, drawn in the admin's own chart.
 
