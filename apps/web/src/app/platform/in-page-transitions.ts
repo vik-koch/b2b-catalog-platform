@@ -23,5 +23,7 @@ export function skipInPageTransitions({
   from,
   to,
 }: ViewTransitionInfo): void {
+  // In dev mode the router logs the AbortError a skip leaves on `ready`; a
+  // production build stays silent, and no public option avoids the call.
   if (routePath(from) === routePath(to)) transition.skipTransition();
 }
