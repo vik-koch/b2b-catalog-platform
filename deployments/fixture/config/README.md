@@ -455,6 +455,19 @@ for the deployment.
 The demo keeps all three for three years, about the length of a common
 limitation period for claims.
 
+### Search counts
+
+The admin's statistics count what visitors search for, as a total per query
+and day. `statistics.searchDays` (in `api.json`) is how many days those counts
+are kept; the retention sweep deletes older ones. Optional, and absent means 90. A query is what a visitor typed and may hold something they should not
+have typed into it, such as a name, which is why it does not stay for good.
+The other statistics are kept: they count where visits came from, not what
+anyone wrote.
+
+```json
+"statistics": { "searchDays": 90 }
+```
+
 ### A code after the password
 
 A deployment can ask the person to prove they hold the account's mobile number
