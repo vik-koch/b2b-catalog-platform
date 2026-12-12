@@ -1658,6 +1658,8 @@
       "mostFrequent": "Searched most often",
       "foundNothing": "Found nothing",
       "none": "No searches have been counted in this period.",
+      "split": "Searches in this period: {count}. Ended on a suggestion: {share}%",
+      "more": "Show {count} more",
       "allFound": "Every search found something.",
       "kept": "Searches are kept for {count} days, so the earlier part of this period shows none."
     }

@@ -241,7 +241,7 @@ export class SearchResults {
       const query = this.query();
       if (found === undefined || !query) return;
       if (this.params.page() !== 1 || this.hasSelection()) return;
-      untracked(() => this.searchCounter.searched(query, found));
+      untracked(() => this.searchCounter.searched(query, found, 'results'));
     });
   }
 

@@ -57,7 +57,13 @@ async function render(
         provide: StatisticsService,
         useValue: {
           arrivals,
-          searches: async () => ({ keptDays: 90, queries: [], empty: [] }),
+          searches: async () => ({
+            keptDays: 90,
+            searches: 0,
+            suggested: 0,
+            queries: { ranked: [], distinct: 0 },
+            empty: { ranked: [], distinct: 0 },
+          }),
         },
       },
     ],

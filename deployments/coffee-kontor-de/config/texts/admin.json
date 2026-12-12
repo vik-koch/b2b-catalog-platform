@@ -1658,6 +1658,8 @@
       "mostFrequent": "Am häufigsten gesucht",
       "foundNothing": "Ohne Treffer",
       "none": "In diesem Zeitraum wurden keine Suchen gezählt.",
+      "split": "Suchen in diesem Zeitraum: {count}. Davon über einen Vorschlag: {share} %",
+      "more": "{count} weitere zeigen",
       "allFound": "Jede Suche hat etwas gefunden.",
       "kept": "Suchen werden {count} Tage aufbewahrt; für den früheren Teil dieses Zeitraums gibt es keine."
     }

@@ -18,7 +18,7 @@ export interface RankedLine {
 @Component({
   selector: 'app-ranked-list',
   template: `
-    <ul class="flex flex-col gap-4">
+    <ul class="flex flex-col gap-3">
       @for (line of shown(); track line.label) {
         <li>
           <div class="flex justify-between gap-4 text-sm">

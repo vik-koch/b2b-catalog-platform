@@ -14,7 +14,7 @@ describe('SearchCountSweep', () => {
     ).sweep();
 
     expect(tally.removeBefore).toHaveBeenCalledWith(
-      ['search', 'search-empty'],
+      ['search', 'search-empty', 'search-suggested'],
       '2026-09-13',
     );
     expect(removed).toBe(3);

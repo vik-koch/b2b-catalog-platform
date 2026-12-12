@@ -55,6 +55,11 @@ export const adminStatisticsTextShape = {
       foundNothing: z.string(),
       /** No search counted in the period. */
       none: z.string(),
+      /** `{count}` and `{share}` substituted: the period's searches, and the
+       * percentage of them that ended on a suggestion. */
+      split: z.string(),
+      /** `{count}` substituted: how many a further read adds to a list. */
+      more: z.string(),
       /** Searches counted, none of them empty. */
       allFound: z.string(),
       /** `{count}` substituted: the days search counts are kept, shown when

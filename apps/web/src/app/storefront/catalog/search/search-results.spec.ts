@@ -107,13 +107,17 @@ describe('SearchResults', () => {
     it('reports the query and how many it found', async () => {
       await render('espresso', page([item('a', 'A'), item('b', 'B')]));
 
-      expect(searched).toHaveBeenCalledExactlyOnceWith('espresso', 2);
+      expect(searched).toHaveBeenCalledExactlyOnceWith(
+        'espresso',
+        2,
+        'results',
+      );
     });
 
     it('reports a search that found nothing', async () => {
       await render('zzzz', page([]));
 
-      expect(searched).toHaveBeenCalledExactlyOnceWith('zzzz', 0);
+      expect(searched).toHaveBeenCalledExactlyOnceWith('zzzz', 0, 'results');
     });
 
     it('reports nothing for a later page or a filtered one', async () => {

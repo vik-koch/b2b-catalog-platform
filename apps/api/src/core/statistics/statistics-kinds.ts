@@ -26,8 +26,14 @@ export function readArrivalKey(key: string): ArrivalSource | null {
     : null;
 }
 
-/** The tally kinds for a search: every one, and those that found nothing.
- * The key is the query as the search ran it. */
+/** The tally kinds for a search: every one, those that found nothing and
+ * those that ended on a suggestion. The key is the query as the search ran
+ * it. */
 export const SEARCH_KIND = 'search';
 export const EMPTY_SEARCH_KIND = 'search-empty';
-export const SEARCH_KINDS = [SEARCH_KIND, EMPTY_SEARCH_KIND];
+export const SUGGESTED_SEARCH_KIND = 'search-suggested';
+export const SEARCH_KINDS = [
+  SEARCH_KIND,
+  EMPTY_SEARCH_KIND,
+  SUGGESTED_SEARCH_KIND,
+];

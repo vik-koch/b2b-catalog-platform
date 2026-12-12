@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, between, eq, inArray, lt, sql } from 'drizzle-orm';
+import { and, asc, between, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 
 import { shopToday } from '@b2b-catalog-platform/shared/platform';
 
@@ -11,6 +11,12 @@ import { dailyCounts } from '../db/schema';
 /** One kind's total for a key over a run of days. */
 export interface TallyTotal {
   readonly key: string;
+  readonly count: number;
+}
+
+/** One kind over a run of days: how many keys it counted, and its total. */
+export interface TallySummary {
+  readonly keys: number;
   readonly count: number;
 }
 
@@ -56,6 +62,40 @@ export class DailyTally {
         and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, to)),
       )
       .groupBy(dailyCounts.key);
+  }
+
+  /** The `limit` keys counted most over the same days, the most first; a
+   * tie by the key, so a deeper read repeats the order of a shallower one. */
+  async top(
+    kind: string,
+    from: string,
+    to: string,
+    limit: number,
+  ): Promise<TallyTotal[]> {
+    const total = sql<number>`sum(${dailyCounts.count})::int`;
+    return this.db
+      .select({ key: dailyCounts.key, count: total })
+      .from(dailyCounts)
+      .where(
+        and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, to)),
+      )
+      .groupBy(dailyCounts.key)
+      .orderBy(desc(total), asc(dailyCounts.key))
+      .limit(limit);
+  }
+
+  /** How many keys over the same days, and their sum. */
+  async summary(kind: string, from: string, to: string): Promise<TallySummary> {
+    const [row] = await this.db
+      .select({
+        keys: sql<number>`count(distinct ${dailyCounts.key})::int`,
+        count: sql<number>`coalesce(sum(${dailyCounts.count}), 0)::int`,
+      })
+      .from(dailyCounts)
+      .where(
+        and(eq(dailyCounts.kind, kind), between(dailyCounts.day, from, to)),
+      );
+    return row;
   }
 
   /** Per day or per week (Monday first) over the same days; one with

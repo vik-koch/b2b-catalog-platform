@@ -45,9 +45,3 @@ export const STATISTICS_MAX_DAYS = 31;
 
 /** Sources listed per channel; the rest are in the channel's total only. */
 export const ARRIVAL_SOURCES_PER_CHANNEL = 10;
-
-/** Queries listed per list; the rest are in no list. */
-export const SEARCHES_LISTED = 20;
-
-/** How long search counts are kept when the deployment names no period. */
-export const DEFAULT_SEARCH_DAYS = 90;

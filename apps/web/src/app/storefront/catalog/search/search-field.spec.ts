@@ -13,6 +13,7 @@ import {
 } from '../../../core/catalog/buying/product-cart';
 import { defaultSharedCatalogText } from '../../../core/catalog/catalog-text.fixture';
 import { productListItem } from '../../../core/catalog/product.fixture';
+import { SearchCounter } from '../../../core/catalog/search-counter';
 import { DEPLOYMENT_CONFIG } from '../../../platform/config/deployment-config';
 import { defaultDeploymentConfig } from '../../../platform/config/deployment-config.fixture';
 import {
@@ -43,6 +44,9 @@ let hold: ((items: Suggestion[]) => void) | null = null;
 let holdNext = false;
 /** Every query the field asked for, in order. */
 let requested: string[] = [];
+
+/** What the field counted as finished searches (FR-ADM-24). */
+const searched = vi.fn();
 
 /** What the stubbed cart holds, and what it was asked to add. */
 const cartLines = signal<string[]>([]);
@@ -90,6 +94,7 @@ async function renderAt(url?: string) {
       { provide: CatalogSearchService, useValue: searchStub },
       { provide: ProductCart, useValue: cartStub },
       { provide: DEPLOYMENT_CONFIG, useValue: defaultDeploymentConfig },
+      { provide: SearchCounter, useValue: { searched } },
     ],
   });
   if (url) await TestBed.inject(Router).navigateByUrl(url);
@@ -186,6 +191,7 @@ describe('SearchField', () => {
         { provide: CatalogSearchService, useValue: searchStub },
         { provide: ProductCart, useValue: cartStub },
         { provide: DEPLOYMENT_CONFIG, useValue: defaultDeploymentConfig },
+        { provide: SearchCounter, useValue: { searched } },
       ],
     });
     TestBed.inject(Location).go('/search', 'q=espresso');
@@ -808,5 +814,92 @@ describe('SearchField suggestions (FR-SEARCH-05/06)', () => {
     await TestBed.inject(ApplicationRef).whenStable();
 
     expect(names(el)).toEqual(['Espresso Dolce']);
+  });
+
+  describe('counting (FR-ADM-24)', () => {
+    // Not after each: the last test's field reports on its teardown, which
+    // runs after the hooks.
+    beforeEach(() => searched.mockClear());
+
+    const blur = (el: HTMLElement) =>
+      (el.querySelector('input') as HTMLInputElement).dispatchEvent(
+        new Event('blur'),
+      );
+
+    it('counts the last answered query once, on leaving the field', async () => {
+      const { el, fixture } = await render();
+
+      await typeQuery(fixture, el, 'esp');
+      await typeQuery(fixture, el, 'espresso');
+      expect(searched).not.toHaveBeenCalled();
+
+      blur(el);
+      blur(el);
+
+      expect(searched).toHaveBeenCalledExactlyOnceWith(
+        'espresso',
+        2,
+        'suggestions',
+      );
+    });
+
+    it('counts a query that found nothing, left as it was', async () => {
+      const { el, fixture } = await render();
+      suggestions = [];
+
+      await typeQuery(fixture, el, 'zzz');
+      blur(el);
+
+      expect(searched).toHaveBeenCalledExactlyOnceWith('zzz', 0, 'suggestions');
+    });
+
+    it('counts a query a suggestion was picked for', async () => {
+      const { el, fixture } = await render();
+
+      await typeQuery(fixture, el, 'espresso');
+      press(el, 'ArrowDown');
+      press(el, 'Enter');
+
+      expect(searched).toHaveBeenCalledExactlyOnceWith(
+        'espresso',
+        2,
+        'suggestions',
+      );
+    });
+
+    it('leaves a submitted query to the results page', async () => {
+      const { el, fixture } = await render();
+
+      await typeQuery(fixture, el, 'espresso');
+      press(el, 'Escape');
+      searchFor(el, 'espresso');
+      blur(el);
+
+      expect(searched).not.toHaveBeenCalled();
+    });
+
+    it('counts nothing for a field emptied before it is left', async () => {
+      const { el, fixture } = await render();
+
+      await typeQuery(fixture, el, 'espresso');
+      const input = el.querySelector('input') as HTMLInputElement;
+      input.value = '';
+      input.dispatchEvent(new Event('input'));
+      blur(el);
+
+      expect(searched).not.toHaveBeenCalled();
+    });
+
+    it('counts no answered prefix of what was typed after it', async () => {
+      const { el, fixture } = await render();
+
+      await typeQuery(fixture, el, 'esp');
+      const input = el.querySelector('input') as HTMLInputElement;
+      input.value = 'espresso';
+      input.dispatchEvent(new Event('input'));
+      blur(el);
+
+      expect(searched).not.toHaveBeenCalled();
+    });
   });
 });

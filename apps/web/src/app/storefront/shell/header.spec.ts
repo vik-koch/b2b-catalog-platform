@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import type { DeploymentConfigFile } from '@b2b-catalog-platform/shared/deployment';
 
 import { provideFakeProductCart } from '../../core/catalog/buying/product-cart.fixture';
+import { SearchCounter } from '../../core/catalog/search-counter';
 import { DEPLOYMENT_CONFIG } from '../../platform/config/deployment-config';
 import { defaultDeploymentConfig } from '../../platform/config/deployment-config.fixture';
 import { SHARED_TEXT } from '../../platform/config/shared-text';
@@ -25,6 +26,7 @@ async function render(
       { provide: STOREFRONT_TEXT, useValue: defaultStorefrontText },
       { provide: SHARED_TEXT, useValue: defaultSharedText },
       { provide: DEPLOYMENT_CONFIG, useValue: deployment },
+      { provide: SearchCounter, useValue: { searched: () => undefined } },
     ],
   });
   await TestBed.inject(Router).navigateByUrl(url);

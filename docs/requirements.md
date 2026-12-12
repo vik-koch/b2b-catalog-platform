@@ -709,7 +709,7 @@ An admin can delete an account on the person's request. Such a request can reach
 The admin panel has one page that answers how the shop is found and used, for a period the admin picks from today up to a year: day by day for a month or less, week by week beyond. It shows:
 
 - **Arrivals by channel:** how many visits began from a search engine, a map or an advertisement, a social network, another website, or directly, and within each channel which source. A search engine is known by the address the visitor came from; a map listing or an advertisement only by a campaign tag on the link the shop placed there, since its address cannot be told from the search engine's. The page says how to tag such a link.
-- **What visitors search for:** the most frequent queries, and apart from them the most frequent queries that found nothing, which is what the catalog or its wording is missing.
+- **What visitors search for:** the most frequent queries, and apart from them the most frequent queries that found nothing, which is what the catalog or its wording is missing. Each list shows the most frequent first and can be read further, up to a thousand queries deep. A search is counted once, as the query stood when the visitor finished with it: on the results page, on picking a suggestion, or on leaving the field while suggestions were shown, so a half-typed word is not counted on its way. The page says how many of the searches ended on a suggestion.
 - **Product interest:** the products and categories whose pages were opened most often, beside how often each was ordered.
 - **The shop's own figures:** orders placed, registrations received and inquiries sent, from the shop's own records.
 

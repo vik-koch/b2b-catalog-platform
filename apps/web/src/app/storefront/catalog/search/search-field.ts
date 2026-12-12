@@ -4,6 +4,7 @@ import {
   afterRenderEffect,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -12,6 +13,7 @@ import {
   PLATFORM_ID,
   resource,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -53,6 +55,7 @@ import {
 } from '../../../core/catalog/buying/product-cart';
 import { useProductUnits } from '../../../core/catalog/buying/product-units-view';
 import { SHARED_CATALOG_TEXT } from '../../../core/catalog/catalog-text';
+import { SearchCounter } from '../../../core/catalog/search-counter';
 import { AlternateLayout } from '../../../platform/alternate-layout';
 import { currentUrl } from '../../../platform/current-url';
 import { MatchSegmentsPipe } from '../../../platform/search/match-segments.pipe';
@@ -500,6 +503,7 @@ export class SearchField {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly input = viewChild<ElementRef<HTMLInputElement>>('input');
+  private readonly searchCounter = inject(SearchCounter);
 
   // Off the URL, not `ActivatedRoute`: the header sits outside the outlet,
   // and the root route reports blank params on first render, an empty field
@@ -633,6 +637,13 @@ export class SearchField {
   /** Whether anything came back this session; from then the panel stays up
    * until it ends, not closing between answers. */
   private readonly opened = signal(false);
+  /**
+   * The last query answered and what it found, counted once the visitor is
+   * done with the field (FR-ADM-24), never per answer: those follow each
+   * pause in typing, and would count every prefix of a word on its way.
+   * Outlives Escape, after which Enter may still submit it.
+   */
+  private pending: { query: string; results: number } | null = null;
   /** An empty list once the panel is up; a pending first query is neither
    * open nor "nothing found". */
   protected readonly noMatches = computed(
@@ -667,7 +678,14 @@ export class SearchField {
     // field or an ended session.
     effect(() => {
       if (this.suggested.status() === 'idle') this.opened.set(false);
-      else if (this.answered()) this.opened.set(true);
+      else if (this.answered()) {
+        this.opened.set(true);
+        // An answer is never for a superseded query, so it is the one asked.
+        this.pending = untracked(() => ({
+          query: this.query().trim(),
+          results: this.suggestions().length + this.categories().length,
+        }));
+      }
     });
     // Whether the strip has anywhere to go changes with its chips and with
     // the panel's width, not only with scrolling.
@@ -688,7 +706,12 @@ export class SearchField {
         ),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.close());
+      .subscribe(() => {
+        this.report();
+        this.close();
+      });
+    // The phone's overlay can go with the field still holding a query.
+    inject(DestroyRef).onDestroy(() => this.report());
     // The list scrolls, so a row may be out of sight; `nearest` leaves a
     // visible one alone.
     effect(() => {
@@ -779,6 +802,8 @@ export class SearchField {
   /** Each keystroke reopens the list and drops the selection, which answered
    * the previous query. */
   protected type(value: string): void {
+    // An emptied field takes back what it asked.
+    if (!value.trim()) this.pending = null;
     this.value.set(value);
     this.typing.set(true);
     this.activeIndex.set(-1);
@@ -874,6 +899,7 @@ export class SearchField {
   }
 
   protected go(slug: string): void {
+    this.report();
     this.close();
     void this.router.navigate(['/product', slug]);
   }
@@ -881,8 +907,22 @@ export class SearchField {
   /** The caret leaving takes the suggestions with it and unlights the bottom
    * bar's search tab, which is the field's. */
   protected blurred(): void {
+    this.report();
     this.close();
     this.mobileSearch.setFocused(false);
+  }
+
+  /** Counts the pending query as a search that ended on the suggestions,
+   * unless the field has moved on from it before the next answer came. */
+  private report(): void {
+    const pending = this.pending;
+    this.pending = null;
+    if (pending && pending.query === this.value().trim())
+      this.searchCounter.searched(
+        pending.query,
+        pending.results,
+        'suggestions',
+      );
   }
 
   protected close(): void {
@@ -903,6 +943,8 @@ export class SearchField {
   protected showAll(): void {
     const q = this.value().trim();
     if (!q) return;
+    // The results page counts it.
+    this.pending = null;
     this.close();
     void this.router.navigate(['/search'], { queryParams: { q } });
   }
@@ -917,6 +959,7 @@ export class SearchField {
   /** Empties the field and hands focus back, so the next query can be typed
    * without reaching for the input again. */
   protected clear(): void {
+    this.pending = null;
     this.value.set('');
     this.close();
     this.input()?.nativeElement.focus();

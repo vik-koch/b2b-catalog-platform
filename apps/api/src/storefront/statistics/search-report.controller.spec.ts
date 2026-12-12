@@ -62,6 +62,16 @@ describe('SearchReportController', () => {
     ]);
   });
 
+  it('counts a search that ended on a suggestion among those too', async () => {
+    await send({ query: 'grinder', results: 0, via: 'suggestions' });
+
+    expect(tally.add.mock.calls).toEqual([
+      ['search', 'grinder'],
+      ['search-empty', 'grinder'],
+      ['search-suggested', 'grinder'],
+    ]);
+  });
+
   it('counts no query too short to run', async () => {
     const response = await send({ query: 'a', results: 0 });
 

@@ -4,18 +4,24 @@ import {
   SearchesReport,
   StatisticsPeriod,
 } from '@b2b-catalog-platform/shared/admin/statistics';
-import { SEARCHES_LISTED } from '@b2b-catalog-platform/shared/core/statistics';
 
 import { SEARCH_DAYS } from '../../core/statistics/statistics-config';
 import {
   EMPTY_SEARCH_KIND,
   SEARCH_KIND,
+  SUGGESTED_SEARCH_KIND,
 } from '../../core/statistics/statistics-kinds';
 import { periodSeries } from '../../core/statistics/statistics-series';
-import { DailyTally, TallyTotal } from '../../platform/tally/daily-tally';
+import { DailyTally } from '../../platform/tally/daily-tally';
+
+/** A period, and how deep each list is read. */
+export interface SearchesRead extends StatisticsPeriod {
+  readonly queries: number;
+  readonly empty: number;
+}
 
 /** The most frequent queries over a period, and apart from them those that
- * found nothing (FR-ADM-24). */
+ * found nothing (FR-ADM-24), each read as deep as asked. */
 @Injectable()
 export class SearchesReporter {
   constructor(
@@ -23,25 +29,25 @@ export class SearchesReporter {
     @Inject(SEARCH_DAYS) private readonly searchDays: number,
   ) {}
 
-  async report({ from, to }: StatisticsPeriod): Promise<SearchesReport> {
+  async report(read: SearchesRead): Promise<SearchesReport> {
     // The same days the arrivals read, so both answer for one period.
-    const { starts, end } = periodSeries(from, to);
-    const [queries, empty] = await Promise.all([
-      this.tally.totals(SEARCH_KIND, starts[0], end),
-      this.tally.totals(EMPTY_SEARCH_KIND, starts[0], end),
+    const { starts, end } = periodSeries(read.from, read.to);
+    const from = starts[0];
+    const [queries, all, empty, allEmpty, suggested] = await Promise.all([
+      this.tally.top(SEARCH_KIND, from, end, read.queries),
+      this.tally.summary(SEARCH_KIND, from, end),
+      this.tally.top(EMPTY_SEARCH_KIND, from, end, read.empty),
+      this.tally.summary(EMPTY_SEARCH_KIND, from, end),
+      this.tally.summary(SUGGESTED_SEARCH_KIND, from, end),
     ]);
+    const ranked = (totals: typeof queries) =>
+      totals.map(({ key, count }) => ({ query: key, count }));
     return {
       keptDays: this.searchDays,
-      queries: ranked(queries),
-      empty: ranked(empty),
+      searches: all.count,
+      suggested: suggested.count,
+      queries: { ranked: ranked(queries), distinct: all.keys },
+      empty: { ranked: ranked(empty), distinct: allEmpty.keys },
     };
   }
-}
-
-/** The most first; a tie by the query, so a reload keeps the order. */
-function ranked(totals: readonly TallyTotal[]) {
-  return totals
-    .map(({ key, count }) => ({ query: key, count }))
-    .sort((a, b) => b.count - a.count || a.query.localeCompare(b.query))
-    .slice(0, SEARCHES_LISTED);
 }

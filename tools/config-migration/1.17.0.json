@@ -233,6 +233,12 @@
     "texts/admin.json:statistics.searches.none": {
       "new": "No searches have been counted in this period."
     },
+    "texts/admin.json:statistics.searches.split": {
+      "new": "Searches in this period: {count}. Ended on a suggestion: {share}%"
+    },
+    "texts/admin.json:statistics.searches.more": {
+      "new": "Show {count} more"
+    },
     "texts/admin.json:statistics.searches.allFound": {
       "new": "Every search found something."
     },
