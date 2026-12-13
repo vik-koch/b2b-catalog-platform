@@ -135,6 +135,9 @@ Everything else keeps the app's own default unless set.
 
 - **The brand's press and stronger accent** (`primaryPress`, `accentStrong`)
   are mixed from it, 15% toward black, unless set.
+- **The accent** is every control's hover, so it stays clear of the status
+  hues (red, amber, green, sky): a hovered link in amber reads as a warning.
+  It carries text, so it needs 4.5:1 on `surface` and under white.
 - **The greys** are set one role at a time. The three grounds (`surfaceSubtle`,
   the page; `surface`; `surfaceStrong`) carry their hovers, presses, the chip
   and the loading blocks with them, so a cool palette is about ten keys: the

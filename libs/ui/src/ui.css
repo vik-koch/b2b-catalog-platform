@@ -66,7 +66,7 @@
    */
   --color-primary-press: color-mix(in oklab, var(--color-primary), black 15%);
   --color-secondary: oklch(56.16% 0.0549 67.31);
-  --color-accent: oklch(55.53% 0.1455 49);
+  --color-accent: oklch(52% 0.11 75);
   --color-accent-strong: color-mix(in oklab, var(--color-accent), black 15%);
 
   --color-ink: var(--palette-stone-900);

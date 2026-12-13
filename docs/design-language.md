@@ -64,12 +64,12 @@ How the defaults meet the floors:
 | Pair | Ratio |
 |---|---|
 | `ink` / `ink-subtle` on `surface`, the darkest ground they meet | 16.0 / 4.95 |
-| `primary` / `accent` on `surface` | 6.8 / 4.6 |
-| `accent-strong` on `chip` / on the stone-200 hover grounds | 6.3 / 5.7 |
-| `accent-strong` on `surface-subtle-hover` | 6.5 |
+| `primary` / `accent` on `surface` | 6.8 / 5.2 |
+| `accent-strong` on `chip` / on the stone-200 hover grounds | 6.9 / 6.2 |
+| `accent-strong` on `surface-subtle-hover` | 7.2 |
 | `danger` / `warning` / `success` on `surface` | 5.9 / 4.6 / 4.5 |
 | A status `-ink` on its `-surface` (danger, warning, success, info) | 6.9 / 6.4 / 6.5 / 6.5 |
-| White on `primary` / `primary-press` / `accent` | 7.4 / 10.0 / 5.0 |
+| White on `primary` / `primary-press` / `accent` | 7.4 / 10.0 / 5.6 |
 | White on `danger` / `danger-hover` / `danger-press` | 6.4 / 8.4 / 10.0 |
 | White on `secondary`, the chosen state | 4.7 |
 | A `-dot` on `surface-subtle` (danger, warning, success, info) | 4.6 / 3.1 / 3.1 / 3.9 |
@@ -94,7 +94,7 @@ The defaults below are the coffee theme's; [Themes](#themes) says what a deploym
 | `primary` | `#6f4e37` | The resting brand colour: primary buttons, links, the selected option |
 | `primary-press` | primary, 15% toward black | A pressed button, segment or icon control. A colour of its own, because a press that only undid the hover would show nothing to a finger, which never hovers. Links and linked text answer only to hover: a link stays pressed while it is dragged, so a press colour would follow it |
 | `secondary` | `#8b6f52` | A state a control has taken: the field that says a product is in the cart, the chosen variant, an open frame |
-| `accent` | `#b45309` | Hover, on every control; highlights and eyebrows |
+| `accent` | `#8d5e00` | Hover, on every control; highlights and eyebrows |
 | `accent-strong` | accent, 15% toward black | Accent on a ground too dark for it: a hovered chip, a control or row hovered onto `surface-subtle-hover`, a segment hovered inside its track, a notice badge |
 
 ### Text
