@@ -25,6 +25,7 @@ import { SummaryLayout } from '@b2b-catalog-platform/ui/content/summary-layout';
 import { WarningNote } from '@b2b-catalog-platform/ui/content/warning-note';
 import { debounced } from '@b2b-catalog-platform/ui/core/debounced';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { shoppingBasketIcon } from '@b2b-catalog-platform/ui/icons/glyphs/shopping-basket';
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
 import { xIcon } from '@b2b-catalog-platform/ui/icons/glyphs/x';
@@ -117,6 +118,7 @@ interface CartRow {
     ProductRow,
     RouterLink,
     Pagination,
+    RovingGroup,
   ],
   template: `
     @if (cart.isEmpty()) {
@@ -208,7 +210,9 @@ interface CartRow {
             </button>
           </div>
 
-          <ul [class]="rowList">
+          <!-- One stop, the arrows between lines; a line is entered at its
+               tick box, which the line's ring stands for. -->
+          <ul uiRovingGroup [class]="rowList">
             <!-- By slug: a unit in the key would rebuild the row and refetch
                    its photo. -->
             @for (row of pageRows(); track row.slug) {
@@ -220,14 +224,18 @@ interface CartRow {
                   [offerPairings]="false"
                   [notice]="row.notice"
                   [priceNote]="row.taxNote"
+                  [selectable]="true"
                 >
                   <label
                     rowSelect
-                    class="-mr-2 flex cursor-pointer shrink-0 items-start"
+                    class="-mr-2 flex cursor-pointer shrink-0 items-start
+                           has-[>input:focus-visible]:outline-none"
                   >
                     <input
                       type="checkbox"
                       uiCheckbox
+                      data-roving-entry
+                      data-card-entry
                       [checked]="isSelected(row.key)"
                       [attr.aria-label]="selectLabel(row)"
                       (change)="toggle(row.key)"

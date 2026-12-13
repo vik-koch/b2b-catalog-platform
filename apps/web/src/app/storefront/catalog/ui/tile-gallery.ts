@@ -19,16 +19,20 @@ export type ImagePriority = 'lazy' | 'eager' | 'high';
 @Component({
   selector: 'app-tile-gallery',
   imports: [RouterLink, ImagePlaceholder],
-  host: { class: 'relative has-[a:focus-visible]:focus-ring' },
+  host: { class: 'relative' },
   template: `
     <!-- Clipped here, so the caller's box need not clip a hanging label.
          Named by hand only over photos, whose alts would all be read; a
          placeholder names the link itself, with the caption it shows. The
-         frame, this host, wears the link's focus ring: the photos would
-         cover an outline of the link's own. -->
+         product's entry in a run of products, where the card wears its
+         ring; otherwise out of the tab order, as the caller's own entry
+         leads to the same page. -->
     <a
       [routerLink]="link()"
       [attr.aria-label]="images().length > 0 ? productName() : null"
+      [attr.data-roving-entry]="entry() ? '' : null"
+      [attr.data-card-entry]="entry() ? '' : null"
+      [attr.tabindex]="entry() ? null : -1"
       class="relative block h-full overflow-hidden bg-white rounded-[inherit]
              focus-visible:outline-none"
       (pointerenter)="revealNext()"
@@ -109,6 +113,8 @@ export class TileGallery {
   readonly link = input.required<unknown[]>();
   /** The link's accessible name and each photo's alt text. */
   readonly productName = input.required<string>();
+  /** False where the caller's tick box is the entry, as in the cart. */
+  readonly entry = input(true);
   /** Off where the photo is too small, as on a row (FR-CAT-13). */
   readonly labels = input(true);
   readonly priority = input<ImagePriority>('lazy');

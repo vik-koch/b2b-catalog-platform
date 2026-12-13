@@ -13,6 +13,8 @@ import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Frame } from '@b2b-catalog-platform/ui/content/frame';
 import { ImagePlaceholder } from '@b2b-catalog-platform/ui/content/image-placeholder';
 import { brokenImages } from '@b2b-catalog-platform/ui/core/broken-images';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { swipeStep, touchX } from '@b2b-catalog-platform/ui/core/swipe';
 import { ShowMoreToggle } from '@b2b-catalog-platform/ui/disclosure/show-more-toggle';
 
@@ -34,7 +36,7 @@ const THUMBS_BESIDE = 6;
  */
 @Component({
   selector: 'app-product-gallery',
-  imports: [ImagePlaceholder, ShowMoreToggle, Frame],
+  imports: [ImagePlaceholder, ShowMoreToggle, Frame, RovingGroup, RovingItem],
   template: `
     <div [class]="frameClass()">
       <!-- A swipe steps between photos, as on a tile; this photo is no link,
@@ -65,7 +67,8 @@ const THUMBS_BESIDE = 6;
       </div>
 
       @if (images().length > 1) {
-        <ul [class]="thumbsClass()">
+        <!-- One stop; arrowing onto a thumbnail shows it, as hovering does. -->
+        <ul uiRovingGroup [class]="thumbsClass()">
           @for (img of images(); track $index) {
             <!-- Folded on the thumb, not by an nth-child rule: a class naming
                  an ancestor is lost from the critical CSS (see Icon). -->
@@ -73,6 +76,8 @@ const THUMBS_BESIDE = 6;
               <button
                 type="button"
                 uiFrame
+                uiRovingItem
+                [current]="$index === selected()"
                 [selected]="$index === selected()"
                 [pressable]="true"
                 class="block aspect-square w-full overflow-hidden rounded-md
@@ -80,6 +85,7 @@ const THUMBS_BESIDE = 6;
                 [attr.aria-current]="$index === selected() || null"
                 [attr.aria-label]="thumbLabel($index)"
                 (click)="select($index)"
+                (focus)="select($index)"
                 (mouseenter)="select($index)"
               >
                 @if (broken.has(img.thumb)) {

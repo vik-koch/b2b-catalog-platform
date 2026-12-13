@@ -23,7 +23,8 @@ const CLEAR_AT: Record<NarrowBreakpoint, string> = {
   selector: 'ui-grid-header',
   imports: [GridSearchField, GridClearFilters, PageIntro],
   template: `
-    <!-- One grid, reordered: projected content can be placed only once. -->
+    <!-- One grid, reordered: projected content can be placed only once. The
+         search before the actions, as they read from md up. -->
     <div
       class="mb-4 grid grid-cols-[1fr_auto] items-center gap-4
              md:grid-cols-[1fr_2fr_1fr]"
@@ -32,10 +33,6 @@ const CLEAR_AT: Record<NarrowBreakpoint, string> = {
       <h1 [class]="titleClass()">
         {{ title() }}
       </h1>
-
-      <div class="order-2 justify-self-end md:order-3">
-        <ng-content />
-      </div>
 
       <!-- With the search box it also clears; in the actions it pushed them down. -->
       @if (searchable()) {
@@ -57,6 +54,10 @@ const CLEAR_AT: Record<NarrowBreakpoint, string> = {
           />
         </div>
       }
+
+      <div class="order-2 justify-self-end md:order-3">
+        <ng-content />
+      </div>
     </div>
     @if (intro(); as intro) {
       <p uiPageIntro class="mb-6 max-w-3xl">{{ intro }}</p>

@@ -5,6 +5,8 @@ import { PRODUCT_SORTS } from '@b2b-catalog-platform/shared/core/catalog';
 import { ListingSort } from '@b2b-catalog-platform/shared/storefront/catalog';
 import { Segment } from '@b2b-catalog-platform/ui/choices/segment';
 import { SegmentGroup } from '@b2b-catalog-platform/ui/choices/segment-group';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { Input } from '@b2b-catalog-platform/ui/inputs/input';
 import { SelectInput } from '@b2b-catalog-platform/ui/inputs/select-input';
 
@@ -21,7 +23,7 @@ import { sortParam } from '../listing-params';
  */
 @Component({
   selector: 'app-product-sort-select',
-  imports: [Input, SelectInput, Segment, SegmentGroup],
+  imports: [Input, SelectInput, RovingGroup, RovingItem, Segment, SegmentGroup],
   template: `
     @if (enabled) {
       @if (shape() === 'segments') {
@@ -37,11 +39,18 @@ import { sortParam } from '../listing-params';
           >
             {{ text.sort.label }}
           </span>
-          <div uiSegmentGroup tone="neutral" class="h-8 items-center">
+          <div
+            uiSegmentGroup
+            uiRovingGroup
+            tone="neutral"
+            class="h-8 items-center"
+          >
             @for (field of fields(); track field.key) {
               <button
                 type="button"
                 uiSegment
+                uiRovingItem
+                [current]="field.active"
                 [state]="field.active ? 'selected' : 'available'"
                 class="flex h-full items-center gap-1 px-2.5 whitespace-nowrap"
                 [attr.aria-pressed]="field.active"

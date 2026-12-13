@@ -9,6 +9,9 @@
     },
     "texts/admin.json:site.pages.bodyLabel": {
       "new": "Page text"
+    },
+    "texts/admin.json:actions.rowActionsAria": {
+      "new": "Actions for {name}"
     }
   },
   "drop": [],

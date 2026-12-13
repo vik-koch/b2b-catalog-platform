@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { ProductListItem } from '@b2b-catalog-platform/shared/core/catalog';
 import { Frame } from '@b2b-catalog-platform/ui/content/frame';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 
 import { ProductBuyControls } from '../../../core/catalog/buying/product-buy-controls';
 import { ProductUnitFacts } from '../../../core/catalog/ui/product-unit-facts';
@@ -59,10 +60,13 @@ export const TILE_BODY = `flex flex-1 flex-col p-3 ${NARROW_BODY_IN_GRID}
     ProductBuyControls,
     ProductUnitFacts,
     Frame,
+    RovingItem,
   ],
   host: { class: 'h-full' },
   template: `
-    <div uiFrame [class]="card">
+    <!-- One stop in a run of cards: the photo is the entry, and the card
+         wears its ring. -->
+    <div uiFrame uiRovingItem [class]="card">
       <!-- Its own stacking context, so a pinned cluster lands on the photo's
            corner and stays out of the card's flex flow. -->
       <div [class]="inset() ? insetPhotoBox : photoBox">
@@ -85,8 +89,9 @@ export const TILE_BODY = `flex flex-1 flex-col p-3 ${NARROW_BODY_IN_GRID}
           [parts]="item().parts"
           [reserve]="reserveStatus()"
         />
-        <!-- Lit on its own hover: the card as a whole is not a link. -->
-        <a [routerLink]="['/product', item().slug]" class="focus-box block">
+        <!-- Lit on its own hover: the card as a whole is not a link. Out of
+             the tab order: the photo leads to the same page. -->
+        <a [routerLink]="['/product', item().slug]" tabindex="-1" class="block">
           <h2
             class="line-clamp-2 text-sm text-ink transition-colors
                    hover:text-accent"
@@ -117,6 +122,7 @@ export class ProductTile {
   /** The frame is the photo's too, flush with three of its edges. */
   protected readonly card = `group relative flex h-full flex-col rounded-lg
                              bg-white transition-shadow ${TILE_NARROW_CARD}
+                             has-[[data-card-entry]:focus-visible]:focus-ring
                              hover:shadow-md
                              @max-[38rem]/listing:ring-0
                              @max-[38rem]/listing:hover:shadow-none`;

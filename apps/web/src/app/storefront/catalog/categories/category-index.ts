@@ -1,5 +1,8 @@
 import { Component, computed, inject, resource } from '@angular/core';
 
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
+
 import { EditActions } from '../../../platform/edit-mode/edit-actions';
 import { editAwareContent } from '../../../platform/edit-mode/edit-aware-content';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
@@ -20,15 +23,27 @@ export const CATEGORY_GRID = `grid gap-5 grid-cols-1
  * the first few subcategories named under it. */
 @Component({
   selector: 'app-category-index',
-  imports: [CategoryChip, CategoryChildren, EditActions, LoadErrorView],
+  imports: [
+    CategoryChip,
+    CategoryChildren,
+    EditActions,
+    LoadErrorView,
+    RovingGroup,
+    RovingItem,
+  ],
   template: `
     @if (categories.error()) {
       <app-load-error-view [message]="text.loadError" />
     } @else if (shown(); as cats) {
       @if (cats.length) {
-        <ul [class]="gridClass">
+        <!-- One stop, the arrows between chips; Tab from a chip reaches its
+             children. -->
+        <ul uiRovingGroup [class]="gridClass">
           @for (cat of cats; track cat.slug) {
-            <li class="group relative flex flex-col">
+            <li uiRovingItem class="group relative flex flex-col">
+              <app-category-chip [category]="cat" />
+              <!-- Pinned to the corner; after the chip, the entry, so Tab
+                   reaches it from there. -->
               @if (editControls(); as editText) {
                 <app-edit-actions
                   variant="tile"
@@ -37,7 +52,6 @@ export const CATEGORY_GRID = `grid gap-5 grid-cols-1
                   [editLabel]="editText.editCategory"
                 />
               }
-              <app-category-chip [category]="cat" />
               <!-- Not on a phone: children under each of fifteen full-width
                    chips is a page nobody reaches the end of. -->
               @if (cat.children.length) {

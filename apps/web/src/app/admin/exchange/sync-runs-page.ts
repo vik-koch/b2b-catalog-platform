@@ -104,6 +104,8 @@ import { SyncService } from './sync.service';
           <td class="truncate">
             <a
               class="font-medium text-ink hover:text-accent"
+              data-roving-entry
+              data-card-entry
               [routerLink]="['/admin/sync/runs', run.id]"
             >
               <app-grid-timestamp [value]="run.startedAt" />
@@ -133,6 +135,8 @@ import { SyncService } from './sync.service';
           <ui-record-row>
             <a
               class="font-medium text-ink hover:text-accent"
+              data-roving-entry
+              data-card-entry
               [routerLink]="['/admin/sync/runs', run.id]"
             >
               <app-grid-timestamp [value]="run.startedAt" />

@@ -21,6 +21,8 @@ import { TextButton } from '../actions/text-button';
 import { COUNT_DOT } from '../content/count-dot';
 import { fill } from '../core/fill';
 import { injectNarrowScreen, NarrowBreakpoint } from '../core/narrow-screen';
+import { RovingGroup } from '../core/roving-group';
+import { RovingItem } from '../core/roving-item';
 import { ErrorText } from '../fields/error-text';
 import { funnelIcon } from '../icons/glyphs/funnel';
 import { Icon } from '../icons/icon';
@@ -78,6 +80,8 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
     Icon,
     Popover,
     ErrorText,
+    RovingGroup,
+    RovingItem,
   ],
   template: `
     @if (narrow()) {
@@ -102,11 +106,16 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
              Absent when empty: two borders with nothing between read as one. -->
         @if (rows().length) {
           <ul
+            uiRovingGroup
             class="divide-y divide-edge border-y border-edge"
             [attr.aria-busy]="busy() ? 'true' : null"
           >
             @for (row of rows(); track trackBy()(row)) {
-              <li class="py-3" [class]="rowClass()(row)">
+              <li
+                uiRovingItem
+                class="py-3"
+                [class]="rowClass()(row) + ' ' + rowRing"
+              >
                 <ng-container
                   [ngTemplateOutlet]="card().template"
                   [ngTemplateOutletContext]="{ $implicit: row }"
@@ -306,11 +315,17 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
                   }
                 </tr>
               </thead>
-              <tbody class="divide-y divide-edge-subtle">
+              <!-- One stop, the arrows between rows; a row is entered at its
+                   title and wears its ring. -->
+              <tbody uiRovingGroup class="divide-y divide-edge-subtle">
                 @for (row of rows(); track trackBy()(row)) {
                   @let message = rowError()(row);
                   <!-- The line under the row joins it: no divider between. -->
-                  <tr [class]="rowClasses(row)" [class.border-b-0]="!!message">
+                  <tr
+                    uiRovingItem
+                    [class]="rowClasses(row) + ' ' + rowRing"
+                    [class.border-b-0]="!!message"
+                  >
                     <ng-container
                       [ngTemplateOutlet]="cells().template"
                       [ngTemplateOutletContext]="{ $implicit: row }"
@@ -338,6 +353,11 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
   `,
 })
 export class DataGrid<T> {
+  /** Drawn in: the table's scroller and the list's hairlines are flush with
+   * the row, and would clip or cross a ring outside it. */
+  protected readonly rowRing = `has-[[data-card-entry]:focus-visible]:focus-ring-inset
+    [&_[data-card-entry]:focus-visible]:outline-none`;
+
   private readonly store = inject(GridWidthsStore);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);

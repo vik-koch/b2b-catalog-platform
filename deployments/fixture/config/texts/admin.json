@@ -6,7 +6,8 @@
     "edit": "Edit",
     "delete": "Delete",
     "restore": "Restore",
-    "reorder": "Drag to reorder"
+    "reorder": "Drag to reorder",
+    "rowActionsAria": "Actions for {name}"
   },
   "discard": {
     "heading": "Discard changes?",

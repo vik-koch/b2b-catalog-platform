@@ -22,6 +22,8 @@ export const adminTextShape = {
       delete: z.string(),
       restore: z.string(),
       reorder: z.string(),
+      /** A record's actions as one toolbar; `{name}` is the record's. */
+      rowActionsAria: z.string(),
     })
     .strict(),
   /** The discard-unsaved-changes dialog every editor shares; the message is

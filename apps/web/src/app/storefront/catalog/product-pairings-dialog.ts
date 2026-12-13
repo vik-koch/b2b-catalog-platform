@@ -17,6 +17,7 @@ import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { WarningNote } from '@b2b-catalog-platform/ui/content/warning-note';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { DialogActions } from '@b2b-catalog-platform/ui/overlay/dialog-actions';
 import { DialogPanel } from '@b2b-catalog-platform/ui/overlay/dialog-panel';
 import { DialogTitle } from '@b2b-catalog-platform/ui/overlay/dialog-title';
@@ -45,6 +46,7 @@ import { PRODUCT_ROWS, ProductRow } from './ui/product-row';
     DialogActions,
     DialogPanel,
     ProductRow,
+    RovingGroup,
     Skeleton,
   ],
   template: `
@@ -62,7 +64,7 @@ import { PRODUCT_ROWS, ProductRow } from './ui/product-row';
         <p class="mt-2 text-sm text-ink-subtle">{{ text.intro }}</p>
 
         @if (rows(); as rows) {
-          <ul [class]="rowList" class="mt-4">
+          <ul uiRovingGroup [class]="rowList" class="mt-4">
             @for (item of rows; track item.slug) {
               <li>
                 <!-- No marker: the counterpart of a lid is the cup that

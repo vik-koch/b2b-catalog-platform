@@ -47,8 +47,10 @@ const CHIP_SIZES: Record<CategoryChipSize, { link: string; mark: string }> = {
   // collapses and the width becomes a gap beside the chip.
   host: { class: 'flex w-full' },
   template: `
+    <!-- The entry where a run of chips is one stop. -->
     <a
       [routerLink]="['/catalog', category().slug]"
+      data-roving-entry
       [queryParams]="queryParams()"
       [class]="linkClass()"
     >

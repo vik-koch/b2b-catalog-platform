@@ -121,6 +121,8 @@ import { OrderRowActions } from './ui/order-row-actions';
           <td class="font-medium">
             <a
               class="block truncate hover:text-accent"
+              data-roving-entry
+              data-card-entry
               [routerLink]="titleLink(order)"
             >
               {{ order.reference }}
@@ -173,6 +175,8 @@ import { OrderRowActions } from './ui/order-row-actions';
           <ui-record-row>
             <a
               class="truncate font-medium"
+              data-roving-entry
+              data-card-entry
               [class.opacity-50]="isEnded(order)"
               [routerLink]="titleLink(order)"
               >{{ order.reference }}</a

@@ -32,6 +32,8 @@ import {
 } from '@b2b-catalog-platform/ui/choices/segment';
 import { SegmentGroup } from '@b2b-catalog-platform/ui/choices/segment-group';
 import { WarningNote } from '@b2b-catalog-platform/ui/content/warning-note';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { minusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/minus';
 import { plusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/plus';
 import { shoppingBasketIcon } from '@b2b-catalog-platform/ui/icons/glyphs/shopping-basket';
@@ -113,6 +115,8 @@ export interface BuyableProduct {
     ProductNoteEditor,
     ProductPairings,
     ProductUnitFacts,
+    RovingGroup,
+    RovingItem,
     Segment,
     SegmentGroup,
   ],
@@ -156,17 +160,23 @@ export interface BuyableProduct {
       }
     </ng-template>
 
-    <!-- A unit not sold is greyed and says so when pressed. -->
+    <!-- A unit not sold is greyed and says so when pressed. One stop with
+         the radios, as a native group would be without the buttons. -->
     <ng-template #unitsBlock>
       <div
         uiSegmentGroup
+        uiRovingGroup
         role="radiogroup"
         [attr.aria-label]="text.unitAria"
         [class]="group()"
       >
         @for (option of options(); track option.unit) {
           <!-- Flex, so the segment fills its share of the row. -->
-          <div class="relative flex flex-auto">
+          <div
+            uiRovingItem
+            class="relative flex flex-auto"
+            [current]="option.unit === unit()"
+          >
             @if (option.available && sellable()) {
               <label
                 uiSegment
@@ -176,6 +186,7 @@ export interface BuyableProduct {
               >
                 <input
                   type="radio"
+                  data-roving-entry
                   [name]="radioName"
                   class="sr-only"
                   [value]="option.unit"
@@ -195,6 +206,7 @@ export interface BuyableProduct {
                 [grow]="true"
                 [locked]="!sellable()"
                 class="w-full"
+                data-roving-entry
                 [disabled]="!sellable()"
                 (click)="explainUnit(option.unit)"
               >
@@ -339,16 +351,18 @@ export interface BuyableProduct {
     @if (row()) {
       <!-- By the row's own width (a container query: a listing beside a
            filter panel is narrow at any window). Wide, the blocks fall into
-           two columns without moving in the DOM, so the tab order holds. -->
+           two columns without moving in the DOM. The tab order runs down
+           the left column, then the right: the price block, with the caller's
+           action (the cart's bin), comes after the stepper. -->
       <div [class]="rowGrid">
-        <div [class]="cell.price">
-          <ng-container [ngTemplateOutlet]="priceBlock" />
-        </div>
         <div [class]="cell.units">
           <ng-container [ngTemplateOutlet]="unitsBlock" />
         </div>
         <div [class]="cell.stepper">
           <ng-container [ngTemplateOutlet]="stepperBlock" />
+        </div>
+        <div [class]="cell.price">
+          <ng-container [ngTemplateOutlet]="priceBlock" />
         </div>
         <div [class]="cell.minimum">
           <!-- In the selected unit, as the stepper beside it counts. -->
@@ -563,8 +577,10 @@ export class ProductBuyControls {
   /** Written out per cell: Tailwind reads these strings from the source, and
    * a class assembled at runtime is never generated. */
   protected readonly cell = {
-    // Half a step down: text beside a pill sits on its axis, not its edge.
-    price: `@min-[28.5rem]/body:col-start-2 @min-[28.5rem]/body:row-start-1
+    // On top while stacked. Half a step down beside the units: text beside
+    // a pill sits on its axis, not its edge.
+    price: `order-first
+            @min-[28.5rem]/body:col-start-2 @min-[28.5rem]/body:row-start-1
             @min-[28.5rem]/body:mt-0.5`,
     units: `mt-2
             @min-[28.5rem]/body:col-start-1 @min-[28.5rem]/body:row-start-1

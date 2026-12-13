@@ -6,7 +6,8 @@
     "edit": "Bearbeiten",
     "delete": "Löschen",
     "restore": "Wiederherstellen",
-    "reorder": "Zum Umsortieren ziehen"
+    "reorder": "Zum Umsortieren ziehen",
+    "rowActionsAria": "Aktionen für {name}"
   },
   "discard": {
     "heading": "Änderungen verwerfen?",

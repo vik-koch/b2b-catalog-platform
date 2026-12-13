@@ -17,6 +17,8 @@ import { ClearFiltersButton } from '@b2b-catalog-platform/ui/actions/clear-filte
 import { Checkbox } from '@b2b-catalog-platform/ui/choices/checkbox';
 import { TickLabel } from '@b2b-catalog-platform/ui/choices/tick-label';
 import { SectionTitle } from '@b2b-catalog-platform/ui/content/section-title';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { DisclosureFrame } from '@b2b-catalog-platform/ui/disclosure/disclosure-frame';
 import { disclosureState } from '@b2b-catalog-platform/ui/disclosure/disclosure-state';
 import { DisclosureToggle } from '@b2b-catalog-platform/ui/disclosure/disclosure-toggle';
@@ -44,6 +46,8 @@ export interface FacetValueToggle {
     DisclosureToggle,
     ShowMoreList,
     DisclosureFrame,
+    RovingGroup,
+    RovingItem,
   ],
   template: `
     <!-- Not <details>: "always open as a column" would need script on every
@@ -106,7 +110,9 @@ export interface FacetValueToggle {
                     <h3 class="text-sm font-medium text-ink">
                       {{ facet.name }}
                     </h3>
+                    <!-- One stop per facet, the arrows between values. -->
                     <ui-show-more-list
+                      uiRovingGroup
                       class="mt-2"
                       spaced
                       [items]="facet.values"
@@ -117,7 +123,7 @@ export interface FacetValueToggle {
                       (toggled)="toggleExpanded(facet)"
                     >
                       <ng-template let-value>
-                        <li>
+                        <li uiRovingItem>
                           <!-- Disabled, not hidden (FR-ATTR-05): a list that
                                reshuffles as it is clicked cannot be read. -->
                           <label
@@ -127,6 +133,7 @@ export interface FacetValueToggle {
                             <input
                               type="checkbox"
                               uiCheckbox
+                              data-roving-entry
                               [checked]="value.selected"
                               [attr.checked]="value.selected ? '' : null"
                               [disabled]="disabled(value)"
