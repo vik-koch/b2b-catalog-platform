@@ -1102,7 +1102,7 @@ A form rendered on the server shows before the page can act on it. Until it can,
 
 #### <a id="nfr-seo-06"></a>NFR-SEO-06 — A shared link shows what it leads to
 
-A link to a page shared in a messenger or a social network shows the page's name, a short description and a picture, from the initial HTML ([NFR-SEO-01](#nfr-seo-01)). A product's picture is its first one, and its description the start of its text; a product without text is described from its category and its facts. A category shows its own picture where it has one, and every other page the shop's, where the deployment provides one: a single picture, shown whole where a preview is wide and cut to its centre where it is square. A page kept out of the index ([NFR-SEO-04](#nfr-seo-04)) and a page behind a sign-in say nothing beyond the shop's name.
+A link to a page shared in a messenger or a social network shows the page's name, a short description and a picture, from the initial HTML ([NFR-SEO-01](#nfr-seo-01)). A product's picture is its first one, and its description the start of its text; a product without text is described from its category and its facts. A category is described by its subcategories, or on the lowest level by its products, and a page with no text of its own by the shop's tagline; search engines are given the same description. A category shows its own picture where it has one, and every other page the shop's, where the deployment provides one: a single picture, shown whole where a preview is wide and cut to its centre where it is square. A page kept out of the index ([NFR-SEO-04](#nfr-seo-04)) and a page behind a sign-in say nothing beyond the shop's name.
 
 #### <a id="nfr-seo-07"></a>NFR-SEO-07 — Pages described to search engines
 

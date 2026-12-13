@@ -35,7 +35,7 @@ import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { EditActions } from '../../../platform/edit-mode/edit-actions';
 import { editAwareContent } from '../../../platform/edit-mode/edit-aware-content';
 import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-return';
-import { textExcerpt, usePageSeo } from '../../../platform/page-seo';
+import { excerpt, textExcerpt, usePageSeo } from '../../../platform/page-seo';
 import { PUBLIC_ORIGIN } from '../../../platform/public-origin';
 import { LoadErrorView } from '../../platform/load-error-view';
 import { NotFoundView } from '../../platform/not-found-view';
@@ -308,5 +308,5 @@ function productDescription(
   const facts = item.attributes.map(
     (a) => `${a.key}: ${formatAttributeValue(a.value, a.unit)}`,
   );
-  return textExcerpt([item.category.name, ...facts].join(' · '));
+  return excerpt([item.category.name, ...facts].join(' · '));
 }
