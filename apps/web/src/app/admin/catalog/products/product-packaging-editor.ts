@@ -123,8 +123,8 @@ export function parseCount(text: string): number | null {
               <tr>
                 <th
                   scope="row"
-                  class="w-1/3 border border-edge-strong bg-surface-subtle
-                         px-2 py-1.5 text-left font-medium"
+                  class="w-1/3 border border-edge-input bg-surface-subtle px-2
+                         py-1.5 text-left font-medium"
                 >
                   <label [attr.for]="'packaging-' + row.key">{{
                     row.label
@@ -140,7 +140,7 @@ export function parseCount(text: string): number | null {
                      in the attribute grid; the ring inside, clear of the
                      neighbouring cells. -->
                 <td
-                  class="border border-edge-strong p-0
+                  class="border border-edge-input p-0
                          focus-within:focus-edge
                          field-focus:focus-ring-inset"
                   [class]="row.disabled ? 'bg-surface' : 'bg-white'"

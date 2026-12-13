@@ -18,7 +18,7 @@ const inRow = 'mt-0.5';
   selector: '[uiTickable]',
   host: {
     class: `size-4 shrink-0 cursor-pointer appearance-none border
-            border-edge-strong bg-white bg-contain bg-center bg-no-repeat
+            border-edge-input bg-white bg-contain bg-center bg-no-repeat
             transition-colors
             checked:border-primary checked:bg-primary checked:hover:bg-accent
             hover:border-accent

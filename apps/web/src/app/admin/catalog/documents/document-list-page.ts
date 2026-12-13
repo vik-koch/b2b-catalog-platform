@@ -165,7 +165,7 @@ type DocumentStatusFilter = (typeof STATUS_FILTERS)[number];
           <td class="text-ink-subtle">
             {{ day(document.expiresAt) || text.noExpiry }}
           </td>
-          <td data-keep>
+          <td>
             <span uiStatusBadge [tone]="stateTone(document)">
               {{ stateLabel(document) }}
             </span>

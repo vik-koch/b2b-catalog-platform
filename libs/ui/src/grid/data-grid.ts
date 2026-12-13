@@ -50,13 +50,6 @@ import { GridWidths, GridWidthsStore } from './grid-widths';
 const KEYBOARD_STEP_PX = 16;
 
 /**
- * A row that is over, greyed per cell: a child cannot undo its parent's
- * opacity, and the cells the page marks `data-keep` (its actions, the state
- * badge) must not fade.
- */
-const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
-
-/**
  * A table on a wide screen and a list of records below `narrowBelow`, from one
  * column model: a column is a heading, a line in the narrow filter panel and a
  * stored width alike. The cells are the page's (`uiGridRow`, `uiGridCard`).
@@ -323,7 +316,7 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
                   <!-- The line under the row joins it: no divider between. -->
                   <tr
                     uiRovingItem
-                    [class]="rowClasses(row) + ' ' + rowRing"
+                    [class]="rowClass()(row) + ' ' + rowRing"
                     [class.border-b-0]="!!message"
                   >
                     <ng-container
@@ -383,11 +376,8 @@ export class DataGrid<T> {
   readonly busy = input(false);
   /** No rows at all, or none that match: the page words which. */
   readonly emptyMessage = input('');
-  /** A row's own classes, beside the muting. */
+  /** A row's own classes. */
   readonly rowClass = input<(row: T) => string>(() => '');
-  /** Whether a row is over, and greyed. A card template applies it itself:
-   * only it knows which part is the body and which the buttons. */
-  readonly muted = input<(row: T) => boolean>(() => false);
   /** False while a cell still waits on a second request (a name for an id):
    * widths measured then would be frozen around a blank. */
   readonly cellsLoaded = input(true);
@@ -579,11 +569,6 @@ export class DataGrid<T> {
       );
       if (measured) this.widths.set(measured);
     });
-  }
-
-  protected rowClasses(row: T): string {
-    const own = this.rowClass()(row);
-    return this.muted()(row) ? `${own} ${MUTED_CELLS}` : own;
   }
 
   /** A focusable separator states where it stands: the share of the flexible

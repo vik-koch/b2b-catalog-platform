@@ -231,9 +231,24 @@ describe('ProductBuyControls', () => {
 
     await view.click(unitText.select.pack);
 
-    expect(view.text()).toContain(text.unitNotSold);
+    expect(view.el.querySelector('ui-popover')?.textContent).toContain(
+      text.unitNotSold,
+    );
     // Pressing it changes nothing: the piece is still the chosen unit.
     expect(view.quantityInput().value).toBe('1');
+  });
+
+  it('tells a reader why a unit is struck through before it is pressed', async () => {
+    const view = await render(productDetail());
+
+    const unsold = view.el.querySelector(
+      '[role=radiogroup] button',
+    ) as HTMLButtonElement;
+    const reason = view.el.querySelector(
+      `#${unsold.getAttribute('aria-describedby')}`,
+    );
+    expect(reason?.textContent?.trim()).toBe(text.unitNotSold);
+    expect(unsold.className).toContain('line-through');
   });
 
   // With a selector present, listing every unit's price beside it asks the

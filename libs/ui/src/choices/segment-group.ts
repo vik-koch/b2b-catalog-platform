@@ -7,7 +7,7 @@ import { computed, Directive, input } from '@angular/core';
  * segment radius, so the corners stay concentric.
  */
 const tones = {
-  brand: 'inline-flex gap-1 rounded-lg border border-edge-strong bg-white p-1',
+  brand: 'inline-flex gap-1 rounded-lg border border-edge-input bg-white p-1',
   neutral: 'inline-flex gap-0.5 rounded-lg bg-surface p-0.5',
 } as const;
 

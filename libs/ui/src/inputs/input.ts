@@ -7,7 +7,7 @@ import { computed, Directive, ElementRef, inject, input } from '@angular/core';
  * Hover excludes a refused field and outranks the resting edge on specificity,
  * not on the order Tailwind emits them in.
  */
-const base = `block rounded-md border border-edge-strong bg-white transition-colors not-aria-invalid:hover:border-accent [&[aria-invalid]]:border-danger disabled:cursor-not-allowed disabled:bg-surface`;
+const base = `block rounded-md border border-edge-input bg-white transition-colors not-aria-invalid:hover:border-accent [&[aria-invalid]]:border-danger disabled:cursor-not-allowed disabled:bg-surface`;
 
 const sizes = {
   md: 'px-3 py-2',

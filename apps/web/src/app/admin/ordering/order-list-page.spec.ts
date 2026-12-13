@@ -221,18 +221,13 @@ describe('AdminOrderListPage (FR-AUTH-03)', () => {
     );
   });
 
-  // An order nobody acts on again is listed but is no work: greyed like a
-  // deleted product, its controls aside.
-  it('greys an order that is over', async () => {
+  // An order nobody acts on again is told by its badge: faded text would
+  // drop under the contrast floor.
+  it('leaves an order that is over at full contrast', async () => {
     const ended = await render([{ ...placed, status: 'cancelled' }]);
-    expect(ended.el.querySelector('tbody tr')?.className).toContain(
-      'opacity-50',
-    );
-
-    const open = await render([placed]);
-    expect(open.el.querySelector('tbody tr')?.className).not.toContain(
-      'opacity-50',
-    );
+    const row = ended.el.querySelector('tbody tr');
+    expect(row?.className).not.toContain('opacity');
+    expect(row?.querySelector('[class*="opacity"]')).toBeNull();
   });
 
   it('says so when the list cannot be read', async () => {

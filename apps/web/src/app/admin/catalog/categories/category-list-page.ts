@@ -210,9 +210,13 @@ const EDGE_SLACK = 24;
                            tree is scanned for. Greyed where the storefront
                            leaves it out (FR-ADM-19). -->
                       <a
-                        class="focus-box wrap-break-word font-medium text-ink
+                        class="focus-box wrap-break-word font-medium
                                hover:text-accent"
-                        [class.opacity-50]="!node.category.liveProductCount"
+                        [class]="
+                          node.category.liveProductCount
+                            ? 'text-ink'
+                            : 'text-ink-subtle'
+                        "
                         [routerLink]="['/catalog', node.category.slug]"
                         [title]="text.seeProducts"
                       >

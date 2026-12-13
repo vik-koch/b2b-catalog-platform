@@ -21,7 +21,7 @@ const compactUnit = 'sm:pr-2';
   // An `uiInput`'s edge states and focus ring, on the wrapper that owns the
   // edge.
   host: {
-    class: `flex items-center rounded-md border border-edge-strong bg-white
+    class: `flex items-center rounded-md border border-edge-input bg-white
             transition-colors
             [@media(hover:hover)]:[&:has(input:enabled):not(:focus-within):hover]:border-accent
             focus-within:focus-edge

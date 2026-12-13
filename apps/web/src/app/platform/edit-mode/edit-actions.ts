@@ -16,13 +16,11 @@ const variants = {
   page: {
     box: 'absolute top-0 right-0 z-10 flex gap-2',
     icon: 'h-4 w-4',
-    size: 'md',
   },
-  inline: { box: 'flex shrink-0 gap-2', icon: 'h-4 w-4', size: 'md' },
+  inline: { box: 'flex shrink-0 gap-2', icon: 'h-4 w-4' },
   tile: {
     box: 'absolute top-2 right-2 z-10 flex gap-1.5',
     icon: 'h-3 w-3',
-    size: 'sm',
   },
 } as const;
 
@@ -45,7 +43,6 @@ export const EDIT_ACTIONS_INSET = 'pr-30';
       @for (disc of links(); track disc.glyph) {
         <a
           uiDiscButton
-          [size]="style().size"
           [routerLink]="disc.link"
           [queryParams]="disc.params"
           [attr.aria-label]="disc.label"
@@ -57,7 +54,6 @@ export const EDIT_ACTIONS_INSET = 'pr-30';
       @if (publishLabel(); as label) {
         <button
           uiDiscButton
-          [size]="style().size"
           type="button"
           [attr.aria-label]="label"
           [attr.title]="label"

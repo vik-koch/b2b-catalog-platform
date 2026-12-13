@@ -21,7 +21,7 @@ const slot = `flex h-12 w-10 items-center justify-center rounded-md border
 const slots = {
   active: 'border-primary',
   refused: 'border-danger',
-  idle: 'border-edge-strong group-hover:border-accent',
+  idle: 'border-edge-input group-hover:border-accent',
 } as const;
 
 /**

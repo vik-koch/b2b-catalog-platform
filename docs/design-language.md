@@ -40,7 +40,10 @@ fields, black only ever translucent (a shadow, the dimming behind an overlay). A
 opacity is a tint of it and keeps its name: the scrim behind a dialog (`ink/50`), the brand wash
 under the site notice, a pressed outlined button or menu row and a bottom-bar tab (`primary/10`,
 `/20` pressed), a search match (`accent/25`), the set badge and a variant that is out for now
-(`ink/5`).
+(`ink/5`). Text is faded only while it is being replaced (figures reloading, a branch being
+dragged): opacity takes it under its floor. A record that is over (an
+ended order, a closed account, a deleted product) says so with its badge alone, and an
+unavailable unit is struck through as well as quieter.
 
 ## Contrast
 
@@ -50,7 +53,7 @@ The floors are WCAG 2.2 AA.
 | What | Floor | Against |
 |---|---|---|
 | Text, except `ink-disabled` | 4.5:1 | every ground it is drawn on |
-| A glyph that identifies a control (an icon button, a chevron), a dot that stands alone, a focus indicator | 3:1 | the ground beside it |
+| A glyph that identifies a control (an icon button, a chevron), the edge of a field or tick box, a dot that stands alone, a focus indicator | 3:1 | the ground beside it |
 | `ink-disabled`, lines, separators, a dot beside its own words | none | |
 
 A state keeps its floor: text that turns `accent` on hover still reaches 4.5:1 on the ground it
@@ -64,15 +67,16 @@ How the defaults meet the floors:
 | Pair | Ratio |
 |---|---|
 | `ink` / `ink-subtle` on `surface`, the darkest ground they meet | 16.0 / 4.95 |
-| `primary` / `accent` on `surface` | 6.8 / 4.6 |
-| `accent-strong` on `chip` / on the stone-200 hover grounds | 6.3 / 5.7 |
-| `accent-strong` on `surface-subtle-hover` | 6.5 |
+| `primary` / `accent` on `surface` | 6.8 / 5.2 |
+| `accent-strong` on `chip` / on the stone-200 hover grounds | 6.9 / 6.2 |
+| `accent-strong` on `surface-subtle-hover` | 7.2 |
 | `danger` / `warning` / `success` on `surface` | 5.9 / 4.6 / 4.5 |
 | A status `-ink` on its `-surface` (danger, warning, success, info) | 6.9 / 6.4 / 6.5 / 6.5 |
-| White on `primary` / `primary-press` / `accent` | 7.4 / 10.0 / 5.0 |
+| White on `primary` / `primary-press` / `accent` | 7.4 / 10.0 / 5.6 |
 | White on `danger` / `danger-hover` / `danger-press` | 6.4 / 8.4 / 10.0 |
 | White on `secondary`, the chosen state | 4.7 |
 | A `-dot` on `surface-subtle` (danger, warning, success, info) | 4.6 / 3.1 / 3.1 / 3.9 |
+| `edge-input` on white / on `surface-subtle` | 3.5 / 3.3 |
 | `ink-disabled` on white | 2.6 |
 
 Known exceptions:
@@ -80,10 +84,6 @@ Known exceptions:
 - **The cart's count** is white on `warning-dot`, 3.2:1. The count is the same dot as the
   account's waiting-work marker, and white figures were chosen over dark ones that read as a
   foreign colour in the header.
-- **`edge-strong`**, the edge of a field, is 1.5:1 on white. Read strictly, an edge that
-  identifies a control wants 3:1; the field's label and position identify it here, and a darker
-  edge everywhere is a decision of its own.
-- **An unavailable unit option** differs from an available one by its shade alone.
 
 ## The roles
 
@@ -97,7 +97,7 @@ The defaults below are the coffee theme's; [Themes](#themes) says what a deploym
 | `primary` | `#6f4e37` | The resting brand colour: primary buttons, links, the selected option |
 | `primary-press` | primary, 15% toward black | A pressed button, segment or icon control. A colour of its own, because a press that only undid the hover would show nothing to a finger, which never hovers. Links and linked text answer only to hover: a link stays pressed while it is dragged, so a press colour would follow it |
 | `secondary` | `#8b6f52` | A state a control has taken: the field that says a product is in the cart, the chosen variant, an open frame |
-| `accent` | `#b45309` | Hover, on every control; highlights and eyebrows |
+| `accent` | `#8d5e00` | Hover, on every control; highlights and eyebrows |
 | `accent-strong` | accent, 15% toward black | Accent on a ground too dark for it: a hovered chip, a control or row hovered onto `surface-subtle-hover`, a segment hovered inside its track, a notice badge |
 
 ### Text
@@ -119,7 +119,8 @@ on the recessed grounds.
 |---|---|---|
 | `edge-subtle` | stone-100 | Rows that repeat: grid and list dividers |
 | `edge` | stone-200 | Structure: card edges, dividers, table rules |
-| `edge-strong` | stone-300 | The edge that makes a control look operable: fields, secondary buttons; breadcrumb separators |
+| `edge-strong` | stone-300 | The edge of a control its words identify: secondary buttons, panels; breadcrumb separators |
+| `edge-input` | stone-450, halfway from 400 to 500 | The edge of a field or tick box, the one thing that shows it is there to type into or tick; a segmented pill too, which sits among fields |
 
 ### Grounds and their states
 

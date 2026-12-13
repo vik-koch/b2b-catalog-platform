@@ -90,7 +90,7 @@ interface ToolbarAction {
          the toolbar's scroller and stop it sticking. The toolbar rounds its
          own top corners instead. -->
     <div
-      class="rounded-md border border-edge-strong bg-white
+      class="rounded-md border border-edge-input bg-white
              focus-within:focus-edge
              field-focus:focus-ring"
     >

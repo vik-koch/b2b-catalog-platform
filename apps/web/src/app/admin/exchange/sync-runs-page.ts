@@ -117,7 +117,7 @@ import { SyncService } from './sync.service';
           <td class="truncate text-ink-subtle" [title]="run.filename">
             {{ run.filename }}
           </td>
-          <td data-keep>
+          <td>
             <ng-container
               [ngTemplateOutlet]="state"
               [ngTemplateOutletContext]="{ $implicit: run }"
