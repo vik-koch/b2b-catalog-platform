@@ -1,4 +1,3 @@
-import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { CdkDrag, CdkDragDrop, CdkDragHandle } from '@angular/cdk/drag-drop';
 import {
   afterEveryRender,
@@ -23,6 +22,7 @@ import {
   IconButtonSize,
 } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { TextButton } from '@b2b-catalog-platform/ui/actions/text-button';
+import { Announcer } from '@b2b-catalog-platform/ui/core/announcer';
 import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { gripVerticalIcon } from '@b2b-catalog-platform/ui/icons/glyphs/grip-vertical';
@@ -155,7 +155,7 @@ export class DragGrip {
   /** Absent outside a drag row, as in a page's spec: the grip is then inert. */
   protected readonly drag = inject(CdkDrag, { optional: true });
   private readonly document = inject(DOCUMENT);
-  private readonly announcer = inject(LiveAnnouncer);
+  private readonly announcer = inject(Announcer);
   private readonly grip = viewChild.required<ElementRef<HTMLElement>>('grip');
   private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
   private readonly injector = inject(Injector);
@@ -290,7 +290,7 @@ export class DragGrip {
       this.holdFocus(() => this.grip().nativeElement);
       this.moved.emit(to);
     }
-    void this.announcer.announce(
+    this.announcer.announce(
       fillText(this.text.movedAria, { position: to + 1, count: place.count }),
     );
   }

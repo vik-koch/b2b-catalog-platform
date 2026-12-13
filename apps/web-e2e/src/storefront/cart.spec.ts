@@ -13,6 +13,9 @@ const cartLink = (page: Page) => page.getByRole('link', { name: /^Cart/ });
  * rounding and unit. */
 const CORRECTED = 'The quantity was adjusted to the nearest we can supply.';
 
+/** The page itself: a message is also said, in a hidden region outside it. */
+const shown = (page: Page) => page.getByRole('main');
+
 /** Each cart line is a list item carrying a link to its product. */
 const lines = (page: Page) =>
   page.locator('li:has(a[href^="/product/"])').filter({ hasText: /\d/ });
@@ -32,7 +35,7 @@ test('a cold load never shows a carted product both ways at once', async ({
   // seeded featured and in stock, so it is in every draw of the row.
   await page.goto('/product/takeaway-cup-lid-set-400');
   await page.getByRole('button', { name: 'Add to cart' }).click();
-  await expect(page.getByText(/Added for/)).toBeVisible();
+  await expect(shown(page).getByText(/Added for/)).toBeVisible();
 
   // Before any of the page exists: note every moment one set of controls
   // holds both the button and the label.
@@ -46,7 +49,7 @@ test('a cold load never shows a carted product both ways at once', async ({
         const button = [...controls.querySelectorAll('button')].some((b) =>
           (b.textContent ?? '').includes('Add to cart'),
         );
-        if (button && controls.querySelector('p[role=status]')) {
+        if (button && controls.querySelector('p[uibuttonbox]')) {
           w.doubled = true;
         }
       }
@@ -57,7 +60,7 @@ test('a cold load never shows a carted product both ways at once', async ({
   // and a single load does not always lose it.
   for (let load = 0; load < 3; load++) {
     await page.goto('/');
-    await expect(page.getByText(/Added for/)).toBeVisible();
+    await expect(shown(page).getByText(/Added for/)).toBeVisible();
     expect(
       await page.evaluate(
         () => (window as unknown as { doubled: boolean }).doubled,
@@ -83,7 +86,7 @@ test('adds a chosen unit to the cart, counts it in the header, and keeps it', as
 
   // The button is gone once the product is in the cart: what stands in its
   // place is what the line now costs.
-  await expect(page.getByText(/Added for/)).toBeVisible();
+  await expect(shown(page).getByText(/Added for/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add to cart' })).toHaveCount(
     0,
   );
@@ -130,7 +133,7 @@ test('re-reads a quantity in another unit without asking anything', async ({
 
   // Two packs of the four a box holds: nothing rounded, nothing announced.
   await expect(quantity).toHaveValue('0,5');
-  await expect(page.getByText(CORRECTED)).toHaveCount(0);
+  await expect(shown(page).getByText(CORRECTED)).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Add to cart' }).click();
   await cartLink(page).click();
@@ -149,7 +152,7 @@ test('corrects a piece quantity to one the shop can supply, and says so', async 
   await quantity.fill('14');
   await page.getByRole('button', { name: 'Add to cart' }).click();
 
-  await expect(page.getByText(CORRECTED)).toBeVisible();
+  await expect(shown(page).getByText(CORRECTED)).toBeVisible();
   await cartLink(page).click();
   await expect(page.getByRole('textbox', { name: 'Quantity' })).toHaveValue(
     '18',

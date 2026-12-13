@@ -23,7 +23,11 @@ let nextId = 0;
   hostDirectives: [{ directive: FieldStatus, inputs: ['field'] }],
   host: { class: 'block' },
   template: `
-    <fieldset [attr.aria-describedby]="descriptionIds()">
+    <!-- A fieldset takes no aria-invalid: marked for the form to find it. -->
+    <fieldset
+      [attr.aria-describedby]="descriptionIds()"
+      [attr.data-invalid]="error() ? '' : null"
+    >
       <legend uiFieldLabel>
         {{ label() }}
         @if (marker() && required()) {

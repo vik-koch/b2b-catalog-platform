@@ -15,6 +15,7 @@ import {
 } from '@b2b-catalog-platform/shared/core/accounts';
 import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
+import { Announce } from '@b2b-catalog-platform/ui/core/announce';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FORM_FIELDS } from '@b2b-catalog-platform/ui/fields/form-fields';
 import { SubmitAttempt } from '@b2b-catalog-platform/ui/fields/submit-attempt';
@@ -28,7 +29,7 @@ import { ChangePasswordResult, SignInService } from './sign-in.service';
 /** No required marks: marking every field on a form marks none. */
 @Component({
   selector: 'app-change-password-form',
-  imports: [FORM_FIELDS, Button, Input, ErrorText],
+  imports: [Announce, FORM_FIELDS, Button, Input, ErrorText],
   template: `
     <form [formRoot]="form" class="space-y-6">
       <ui-field
@@ -82,7 +83,7 @@ import { ChangePasswordResult, SignInService } from './sign-in.service';
         <p uiErrorText role="alert">{{ message }}</p>
       }
       @if (outcome()?.result === 'ok') {
-        <p class="text-sm text-success" role="status">{{ text.success }}</p>
+        <p uiAnnounce class="text-sm text-success">{{ text.success }}</p>
       }
 
       <button uiButton type="submit" [disabled]="form().submitting()">

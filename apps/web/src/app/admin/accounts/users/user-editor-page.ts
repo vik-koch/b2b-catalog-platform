@@ -19,6 +19,7 @@ import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { StatusBadge } from '@b2b-catalog-platform/ui/content/status-badge';
 import { WarningNote } from '@b2b-catalog-platform/ui/content/warning-note';
+import { Announce } from '@b2b-catalog-platform/ui/core/announce';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FORM_FIELDS } from '@b2b-catalog-platform/ui/fields/form-fields';
@@ -85,6 +86,7 @@ interface UserDraft {
 @Component({
   selector: 'app-user-editor-page',
   imports: [
+    Announce,
     CancelButton,
     SaveButton,
     FORM_FIELDS,
@@ -315,7 +317,7 @@ interface UserDraft {
               <p uiErrorText role="alert">{{ error() }}</p>
             }
             @if (resent()) {
-              <p class="text-sm text-success" role="status">
+              <p uiAnnounce class="text-sm text-success">
                 {{ text.resendSent }}
               </p>
             }

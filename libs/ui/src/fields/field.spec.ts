@@ -123,6 +123,29 @@ describe('Field', () => {
     expect(fixture.componentInstance.sent()).toBe(0);
   });
 
+  it('takes the focus to the first field that refused the send', async () => {
+    const { el, input, submit } = await render();
+    document.body.appendChild(el);
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus();
+
+    await submit();
+
+    expect(document.activeElement).toBe(input);
+    el.remove();
+  });
+
+  it('takes it into a group that refused it', async () => {
+    const { el, type, submit } = await render();
+    document.body.appendChild(el);
+    await type('12345');
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus();
+
+    await submit();
+
+    expect(document.activeElement).toBe(el.querySelector('fieldset input'));
+    el.remove();
+  });
+
   // Rule 3: shown once left, hidden again while it is being edited.
   it('shows any other error once the field is left, and hides it on the next edit', async () => {
     const { type, leave, errorOf } = await render();

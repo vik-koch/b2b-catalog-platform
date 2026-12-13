@@ -24,6 +24,7 @@ import {
   RICH_TEXT_LINK_SCHEMES,
 } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
+import { Announce } from '@b2b-catalog-platform/ui/core/announce';
 import { injectNarrowScreen } from '@b2b-catalog-platform/ui/core/narrow-screen';
 import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
@@ -71,6 +72,7 @@ interface ToolbarAction {
 @Component({
   selector: 'app-rich-text-editor',
   imports: [
+    Announce,
     RovingGroup,
     RovingItem,
     Icon,
@@ -157,7 +159,7 @@ interface ToolbarAction {
     />
 
     @if (uploading()) {
-      <p class="mt-2 text-sm text-ink-subtle" role="status">
+      <p uiAnnounce class="mt-2 text-sm text-ink-subtle">
         {{ adminText.upload.progress }}
       </p>
     }

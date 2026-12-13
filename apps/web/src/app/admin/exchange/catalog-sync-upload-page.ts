@@ -10,6 +10,7 @@ import {
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
+import { Announce } from '@b2b-catalog-platform/ui/core/announce';
 
 import { SHARED_TEXT } from '../../platform/config/shared-text';
 import { usePageSeo } from '../../platform/page-seo';
@@ -36,6 +37,7 @@ import { SyncUploadForm } from './ui/sync-upload-form';
 @Component({
   selector: 'app-catalog-sync-upload-page',
   imports: [
+    Announce,
     Button,
     Link,
     LockedNote,
@@ -89,7 +91,7 @@ import { SyncUploadForm } from './ui/sync-upload-form';
         }
 
         @if (upload.appliedRun(); as run) {
-          <p class="mb-8 rounded-md bg-surface p-3 text-sm" role="status">
+          <p uiAnnounce class="mb-8 rounded-md bg-surface p-3 text-sm">
             {{ text.applied }} {{ changeSummary(run) }}
             <a uiLink routerLink="/catalog" class="ml-2">{{
               navText.catalog

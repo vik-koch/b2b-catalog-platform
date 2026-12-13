@@ -25,6 +25,7 @@ import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import { Checkbox } from '@b2b-catalog-platform/ui/choices/checkbox';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
+import { Announce } from '@b2b-catalog-platform/ui/core/announce';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
@@ -63,6 +64,7 @@ function isCategoryPanel(panel: Panel): panel is CategoryFilters {
 @Component({
   selector: 'app-category-filters-page',
   imports: [
+    Announce,
     RovingGroup,
     RovingItem,
     CancelButton,
@@ -215,7 +217,7 @@ function isCategoryPanel(panel: Panel): panel is CategoryFilters {
             </div>
 
             @if (wasReset()) {
-              <p class="mt-4 text-sm text-ink" role="status">
+              <p uiAnnounce class="mt-4 text-sm text-ink">
                 {{ text.resetDone }}
               </p>
             }
