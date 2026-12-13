@@ -1,4 +1,4 @@
-import { Controller, Inject, UseGuards } from '@nestjs/common';
+import { Controller, Headers, Inject, UseGuards } from '@nestjs/common';
 import { Implement, implement } from '@orpc/nest';
 import { eq } from 'drizzle-orm';
 
@@ -30,10 +30,13 @@ export class OpeningController {
   @BeaconThrottle()
   @UseGuards(OptionalAuthGuard)
   @Implement(openingContract.record)
-  record(@CurrentUserOptional() user: AuthUser | null) {
+  record(
+    @CurrentUserOptional() user: AuthUser | null,
+    @Headers('user-agent') userAgent: string | undefined,
+  ) {
     return implement(openingContract.record).handler(
       async ({ input: { body } }) => {
-        if (countedVisitor(user)) {
+        if (countedVisitor(user, userAgent)) {
           const id = await this.idOf(body.page, body.slug);
           if (id) await this.tally.add(OPENED_KINDS[body.page], id);
         }

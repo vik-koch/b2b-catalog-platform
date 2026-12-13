@@ -80,8 +80,12 @@ test.describe('statistics', () => {
     page,
     browser,
   }) => {
-    // A visitor of their own: the admin's session is never counted.
-    const visitor = await browser.newPage();
+    // A visitor of their own: the admin's session is never counted. Named as
+    // a person's browser, as a headless one is left out like a crawler.
+    const visitor = await browser.newPage({
+      userAgent:
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
+    });
     const reported = visitor.waitForResponse(
       (response) =>
         response.url().endsWith('/statistics/search') && response.ok(),
