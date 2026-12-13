@@ -50,6 +50,8 @@ export default defineConfig({
     { name: 'sign-in', testMatch: /sign-in\.setup\.ts/ },
     ...(base.projects ?? []).map((project) => ({
       ...project,
+      // Not a project's own choice of e2e specs: every engine takes the audit.
+      testMatch: /\.spec\.ts$/,
       dependencies: ['sign-in'],
     })),
   ],

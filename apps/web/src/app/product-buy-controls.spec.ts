@@ -1,3 +1,4 @@
+import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -91,6 +92,7 @@ async function render(
   /** The row lays the facts out beside the stepper; the stack leaves them to
    * its caller, which is why only the row states the minimum. */
   layout: 'stack' | 'row' = 'stack',
+  platform: 'browser' | 'server' = 'browser',
 ) {
   localStorage.clear();
   TestBed.resetTestingModule();
@@ -104,6 +106,7 @@ async function render(
       { provide: STOREFRONT_TEXT, useValue: defaultStorefrontText },
       { provide: SHARED_TEXT, useValue: defaultSharedText },
       { provide: DEPLOYMENT_CONFIG, useValue: defaultDeploymentConfig },
+      { provide: PLATFORM_ID, useValue: platform },
     ],
   });
 
@@ -185,6 +188,20 @@ async function render(
 }
 
 describe('ProductBuyControls', () => {
+  // A quantity typed before hydration is overwritten by the first binding
+  // (NFR-SEO-05).
+  it('takes no quantity as the server renders it', async () => {
+    const view = await render(packaged, true, false, 'stack', 'server');
+
+    expect(view.quantityInput().hasAttribute('readonly')).toBe(true);
+  });
+
+  it('takes a quantity once the browser has rendered', async () => {
+    const view = await render(packaged);
+
+    expect(view.quantityInput().hasAttribute('readonly')).toBe(false);
+  });
+
   // The segments are one control and have to read as a scale, so each says
   // only its unit; what a pack holds is stated once, by the packaging line.
   it('names every unit the product is sold in, and nothing else', async () => {

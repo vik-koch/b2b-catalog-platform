@@ -277,6 +277,7 @@ export interface BuyableProduct {
             [attr.aria-label]="text.quantityAria"
             [disabled]="!sellable()"
             [value]="fieldText()"
+            [attr.readonly]="interactive() ? null : ''"
             (input)="onQuantityInput($event)"
             (keydown)="onQuantityKey($event)"
             (blur)="onQuantityBlur($event)"
@@ -383,6 +384,8 @@ export class ProductBuyControls {
   protected readonly shoppingBasketIcon = shoppingBasketIcon;
   private readonly cart = inject(ProductCart);
   private readonly firstRender = inject(FirstRender);
+  /** Typing into the server's markup would be overwritten (NFR-SEO-05). */
+  protected readonly interactive = this.firstRender.interactive;
   private readonly units = useProductUnits();
   private readonly currency = moneyFormat(inject(DEPLOYMENT_CONFIG));
 
