@@ -344,6 +344,15 @@ a:active .logo-mark {
 }
 
 /*
+ * The same at the top, for the header where it sticks: Shift+Tab scrolls the
+ * page up only as far as the focused control, which leaves it under the
+ * header. The header writes its height; zero where it scrolls away.
+ */
+html {
+  scroll-padding-top: var(--sticky-header, 0px);
+}
+
+/*
  * While the phone's search field is open over the page. The page behind a
  * keyboard must not move: it would take the field with it, which is the whole
  * reason the field left the header.

@@ -1,9 +1,10 @@
 import {
+  afterNextRender,
   Component,
   computed,
-  effect,
   ElementRef,
   inject,
+  Injector,
   signal,
   viewChild,
 } from '@angular/core';
@@ -32,7 +33,6 @@ import { ChangePasswordForm } from './change-password-form';
     @defer (when open()) {
       @if (open()) {
         <dialog
-          #dialog
           (cancel)="$event.preventDefault()"
           aria-labelledby="force-password-change-heading"
           uiDialogPanel
@@ -41,10 +41,21 @@ import { ChangePasswordForm } from './change-password-form';
             <h2 id="force-password-change-heading" uiDialogTitle class="mb-2">
               {{ text.heading }}
             </h2>
-            <p class="mb-6 text-sm text-ink-subtle" role="status">
+            <!-- Read with the button that takes the focus: inside the modal, as
+                 the rest of the page is inert. -->
+            <p
+              id="force-password-change-done"
+              class="mb-6 text-sm text-ink-subtle"
+            >
               {{ text.success }}
             </p>
-            <button uiButton type="button" (click)="changed.set(false)">
+            <button
+              #continue
+              uiButton
+              type="button"
+              aria-describedby="force-password-change-done"
+              (click)="changed.set(false)"
+            >
               {{ text.forcedContinue }}
             </button>
           } @else {
@@ -55,7 +66,7 @@ import { ChangePasswordForm } from './change-password-form';
 
             <app-change-password-form
               idPrefix="forced-change-password"
-              (changed)="changed.set(true)"
+              (changed)="onChanged()"
             />
 
             <button
@@ -79,8 +90,9 @@ export class ForcePasswordChange {
 
   protected readonly authText = inject(STOREFRONT_ACCOUNTS_TEXT).auth;
   protected readonly text = this.authText.changePassword;
-
-  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly injector = inject(Injector);
+  private readonly continueButton =
+    viewChild<ElementRef<HTMLElement>>('continue');
 
   /** `user()` is null until the session resolves, so nothing flashes. */
   private readonly mustChange = computed(
@@ -92,14 +104,12 @@ export class ForcePasswordChange {
 
   protected readonly open = computed(() => this.mustChange() || this.changed());
 
-  constructor() {
-    // The `open` attribute alone is non-modal: no focus trap, no backdrop.
-    // Closing needs nothing: `open()` going false removes the element.
-    effect(() => {
-      const element = this.dialog()?.nativeElement;
-      if (element && !element.open) {
-        element.showModal();
-      }
+  /** The form goes with the success, and its focus with it: on to the one
+   * way on. */
+  protected onChanged(): void {
+    this.changed.set(true);
+    afterNextRender(() => this.continueButton()?.nativeElement.focus(), {
+      injector: this.injector,
     });
   }
 

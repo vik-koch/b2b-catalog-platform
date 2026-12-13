@@ -3,6 +3,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { formatAttributeValue } from '@b2b-catalog-platform/shared/core/catalog';
 import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Facet } from '@b2b-catalog-platform/shared/storefront/catalog';
+import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { xIcon } from '@b2b-catalog-platform/ui/icons/glyphs/x';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 
@@ -20,7 +21,7 @@ interface AppliedFilter {
  * a phone, where the disclosure's count says the same. */
 @Component({
   selector: 'app-applied-filters',
-  imports: [Icon],
+  imports: [Icon, IconButton],
   providers: [FacetSelection],
   template: `
     @if (applied().length) {
@@ -37,13 +38,12 @@ interface AppliedFilter {
             <span>{{ filter.label }}</span>
             <button
               type="button"
-              class="flex items-center justify-center cursor-pointer
-                     rounded-full p-0.5 text-ink-subtle
-                     hover:text-danger"
+              uiIconButton
+              variant="danger"
               [attr.aria-label]="removeLabel(filter)"
               (click)="remove(filter)"
             >
-              <ui-icon [glyph]="xIcon" class="size-3.5" />
+              <ui-icon [glyph]="xIcon" />
             </button>
           </li>
         }

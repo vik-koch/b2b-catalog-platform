@@ -40,4 +40,16 @@ describe('Outcome', () => {
     expect(actions.childElementCount).toBe(0);
     expect(actions.classList).toContain('empty:hidden');
   });
+
+  // The form's button went with the form, and its focus with it.
+  it('takes the focus where it replaces a form', async () => {
+    (document.activeElement as HTMLElement | null)?.blur();
+    TestBed.configureTestingModule({ imports: [Host] });
+    const fixture = TestBed.createComponent(Host);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+
+    expect(document.activeElement?.textContent?.trim()).toBe('Done');
+    fixture.nativeElement.remove();
+  });
 });

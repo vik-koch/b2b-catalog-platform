@@ -34,7 +34,14 @@ const variants = {
   /** A control whose glyph already says something has been set. */
   marked: 'text-primary hover:text-accent active:text-primary-press',
   danger: 'text-ink-subtle hover:text-danger active:text-danger-press',
+  /** On the dark strip over a photo: white, and so is its ring. */
+  overlay: `text-white/90
+            hover:text-white
+            focus-visible:outline-white
+            disabled:text-white/40`,
 } as const;
+
+export type IconButtonVariant = keyof typeof variants;
 
 /**
  * A glyph-sized control inside a line of content (a row's actions, the bin on
@@ -49,7 +56,7 @@ const variants = {
   host: { '[class]': 'classes()' },
 })
 export class IconButton {
-  readonly variant = input<keyof typeof variants>('default');
+  readonly variant = input<IconButtonVariant>('default');
   readonly size = input<IconButtonSize>('sm');
 
   protected readonly classes = computed(

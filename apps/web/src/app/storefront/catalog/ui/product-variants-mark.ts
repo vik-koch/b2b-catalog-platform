@@ -62,7 +62,6 @@ import { SHARED_TEXT } from '../../../platform/config/shared-text';
     @if (open()) {
       @if (narrow()) {
         <dialog
-          #dialog
           uiDialogPanel
           [attr.aria-label]="productName()"
           (cancel)="open.set(false)"
@@ -124,7 +123,6 @@ export class ProductVariantsMark {
 
   /** Safe on the server: nothing reads it until the mark is pressed. */
   protected readonly narrow = injectNarrowScreen('sm');
-  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
 
   /** A badge's box with nothing drawn in it, level with the badges beside. */
   protected readonly trigger = `inline-flex min-w-0 cursor-pointer
@@ -164,11 +162,6 @@ export class ProductVariantsMark {
   }
 
   constructor() {
-    // `showModal()` for the focus trap and top layer; removing it closes it.
-    afterRenderEffect(() => {
-      const dialog = this.dialog()?.nativeElement;
-      if (dialog && !dialog.open) dialog.showModal();
-    });
     // A bubble below the window's edge is scrolled into view.
     afterRenderEffect(() => {
       // The panel: the popover's host is an anchor box with no height.

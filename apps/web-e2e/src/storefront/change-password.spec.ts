@@ -80,9 +80,9 @@ test.describe('changing your own password', () => {
     await page.getByLabel('Confirm new password').fill(NEW_PASSWORD);
     await page.getByRole('button', { name: 'Change password' }).click();
 
-    await expect(page.getByRole('status')).toContainText(
-      'Your password has been changed',
-    );
+    await expect(
+      page.getByRole('main').getByText('Your password has been changed'),
+    ).toBeVisible();
 
     // The session survives its own password change (the server re-issues the
     // cookie), so we stay put rather than being bounced to /login.
@@ -122,9 +122,9 @@ test.describe('changing your own password', () => {
     await dialog.getByLabel('Confirm new password').fill(NEW_PASSWORD);
     await dialog.getByRole('button', { name: 'Change password' }).click();
 
-    await expect(dialog.getByRole('status')).toContainText(
-      'Your password has been changed',
-    );
+    await expect(
+      dialog.getByText('Your password has been changed'),
+    ).toBeVisible();
     await dialog.getByRole('button', { name: 'Continue' }).click();
     await expect(dialog).toBeHidden();
 

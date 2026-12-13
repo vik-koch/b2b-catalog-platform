@@ -36,7 +36,11 @@ import { PRODUCT_GRID, ProductTile } from './product-tile';
     <!-- The filter heading's height, so the first card starts on the first
          facet's line. -->
     <div class="mb-4 flex h-8 items-center justify-between gap-4">
-      <p class="text-sm text-ink-subtle">{{ countLabel() }}</p>
+      <!-- Said as a filter or a page changes it: the listing stays drawn
+           while the next loads, so the region is there before its text. -->
+      <p class="text-sm text-ink-subtle" aria-live="polite">
+        {{ countLabel() }}
+      </p>
       <div class="flex items-center gap-3">
         <ng-content />
       </div>

@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { IconButton } from '../actions/icon-button';
 import { debounced } from '../core/debounced';
 import { searchIcon } from '../icons/glyphs/search';
 import { xIcon } from '../icons/glyphs/x';
@@ -25,7 +26,7 @@ const SEARCH_DEBOUNCE_MS = 200;
  */
 @Component({
   selector: 'ui-grid-search-field',
-  imports: [Input, Icon],
+  imports: [Input, Icon, IconButton],
   template: `
     <div class="relative w-full min-w-0 flex-1">
       <!-- A label for the field, not a control: muted, no pointer events. -->
@@ -45,19 +46,20 @@ const SEARCH_DEBOUNCE_MS = 200;
         [value]="value()"
         (input)="value.set($any($event.target).value)"
         (keydown.escape)="clear()"
-        class="w-full pr-8 pl-9 text-sm
+        class="w-full pr-11 pl-9 text-sm
+               sm:pr-8
                [&::-webkit-search-cancel-button]:hidden"
       />
       @if (value()) {
+        <!-- The field's right padding clears it, at a finger's size too. -->
         <button
           type="button"
-          class="absolute top-1/2 right-1.5 flex -translate-y-1/2
-                 cursor-pointer items-center rounded-full p-1 text-ink-subtle
-                 hover:text-accent"
+          uiIconButton
+          class="absolute top-1/2 right-1.5 -translate-y-1/2"
           [title]="clearLabel()"
           (click)="clear()"
         >
-          <ui-icon [glyph]="xIcon" class="size-4" />
+          <ui-icon [glyph]="xIcon" />
           <span class="sr-only">{{ clearLabel() }}</span>
         </button>
       }

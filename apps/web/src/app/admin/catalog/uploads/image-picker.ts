@@ -2,6 +2,7 @@ import { Component, inject, input, output, signal } from '@angular/core';
 
 import { CatalogImage } from '@b2b-catalog-platform/shared/core/catalog';
 import { ACCEPTED_IMAGE_MIME_TYPES } from '@b2b-catalog-platform/shared/platform';
+import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { imagePlusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/image-plus';
@@ -19,7 +20,7 @@ import { CatalogUploadsService } from './catalog-uploads.service';
  * handle. */
 @Component({
   selector: 'app-image-picker',
-  imports: [Icon, FileTarget, ErrorText, DropZone],
+  imports: [IconButton, Icon, FileTarget, ErrorText, DropZone],
   template: `
     @if (value(); as image) {
       <div
@@ -32,14 +33,12 @@ import { CatalogUploadsService } from './catalog-uploads.service';
         >
           <button
             type="button"
-            class="cursor-pointer p-1.5 inline-flex items-center
-                   justify-center text-white/90
-                   hover:text-white
-                   md:p-1"
+            uiIconButton
+            variant="overlay"
             [attr.aria-label]="actionText.remove"
             (click)="valueChange.emit(null)"
           >
-            <ui-icon [glyph]="trash2Icon" class="size-5 md:size-4" />
+            <ui-icon [glyph]="trash2Icon" />
           </button>
         </div>
       </div>

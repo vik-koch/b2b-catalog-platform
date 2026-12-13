@@ -1,13 +1,10 @@
 import {
-  afterNextRender,
   Component,
   computed,
-  ElementRef,
   input,
   linkedSignal,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 
 import { Button } from '../actions/button';
@@ -66,15 +63,17 @@ export interface ConfirmAnswer {
   ],
   template: `
     <dialog
-      #dialog
       (cancel)="cancelled.emit()"
       aria-labelledby="confirm-dialog-heading"
+      aria-describedby="confirm-dialog-message"
       uiDialogPanel
     >
       <h2 id="confirm-dialog-heading" uiDialogTitle>
         {{ heading() }}
       </h2>
-      <p class="mt-3 text-ink-subtle">{{ message() }}</p>
+      <p id="confirm-dialog-message" class="mt-3 text-ink-subtle">
+        {{ message() }}
+      </p>
 
       <!-- Amber, never red: it refuses nothing. -->
       @if (warning(); as note) {
@@ -155,9 +154,6 @@ export interface ConfirmAnswer {
   `,
 })
 export class ConfirmDialog {
-  private readonly dialog =
-    viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-
   readonly heading = input.required<string>();
   readonly message = input.required<string>();
   /** A consequence to weigh, drawn under the question. */
@@ -213,11 +209,5 @@ export class ConfirmDialog {
       }
       return next;
     });
-  }
-
-  constructor() {
-    // showModal() must be called imperatively for the focus trap and backdrop;
-    // the host destroys this component to close, and a removed dialog is closed.
-    afterNextRender(() => this.dialog().nativeElement.showModal());
   }
 }

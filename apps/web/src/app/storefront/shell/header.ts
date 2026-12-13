@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   Component,
   computed,
   DestroyRef,
@@ -50,6 +51,7 @@ import { headerContact } from './contact-mark';
     <!-- Collapsing slides the header up by its 40px top row, a transform
          that reserves both rows, so nothing below reflows. -->
     <header
+      #bar
       class="z-20 border-b border-edge bg-surface-subtle/85 backdrop-blur-sm
              transition-transform duration-300
              sm:sticky sm:top-0"
@@ -170,6 +172,7 @@ export class Header {
     this.headerCollapse.update(window.scrollY);
   }
 
+  private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
   private readonly searchRow =
     viewChild.required<ElementRef<HTMLElement>>('searchRow');
   private readonly field = viewChild.required<SearchField>('field');
@@ -186,6 +189,45 @@ export class Header {
       };
       mobileSearch.register(anchor);
       destroyRef.onDestroy(() => mobileSearch.release(anchor));
+    });
+
+    this.keepFocusClear(destroyRef);
+  }
+
+  /**
+   * Publishes the sticky header's height for `scroll-padding-top` (see
+   * styles.css), so a control focused by Shift+Tab is scrolled to below it,
+   * not under it. Zero where it scrolls away. The whole height even while
+   * collapsed: going back up unfolds it.
+   */
+  private keepFocusClear(destroyRef: DestroyRef): void {
+    const root = () => document.documentElement.style;
+    const write = () => {
+      const header = this.bar().nativeElement;
+      const sticky = getComputedStyle(header).position === 'sticky';
+      root().setProperty(
+        '--sticky-header',
+        sticky ? `${header.offsetHeight}px` : '0px',
+      );
+    };
+    // Sticky or not by the breakpoint and the page, and taller as it wraps.
+    afterRenderEffect(() => {
+      this.onSearchPage();
+      write();
+    });
+    afterNextRender(() => {
+      // jsdom has none.
+      const observer =
+        typeof ResizeObserver === 'undefined'
+          ? null
+          : new ResizeObserver(write);
+      observer?.observe(this.bar().nativeElement);
+      window.addEventListener('resize', write);
+      destroyRef.onDestroy(() => {
+        observer?.disconnect();
+        window.removeEventListener('resize', write);
+        root().removeProperty('--sticky-header');
+      });
     });
   }
 }

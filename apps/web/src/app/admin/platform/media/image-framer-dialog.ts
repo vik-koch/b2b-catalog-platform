@@ -1,5 +1,4 @@
 import {
-  afterNextRender,
   Component,
   computed,
   ElementRef,
@@ -45,7 +44,6 @@ const ZOOM_KEY_FACTOR = 1.1;
   imports: [DialogTitle, Button, DialogActions, DialogPanel, TextButton],
   template: `
     <dialog
-      #dialog
       uiDialogPanel
       size="lg"
       aria-labelledby="image-framer-heading"
@@ -58,8 +56,10 @@ const ZOOM_KEY_FACTOR = 1.1;
 
       <!-- Capped by the screen's height too, so the controls under it stay in
            view on a phone held sideways. -->
+      <!-- The stage takes the opening focus: arrow keys frame the picture. -->
       <div
         #stage
+        autofocus
         tabindex="0"
         class="relative mx-auto mt-4 aspect-square w-full max-w-[55vh]
                cursor-grab touch-none overflow-hidden rounded-md border
@@ -143,8 +143,6 @@ export class ImageFramerDialog {
   protected readonly zoomMax = ZOOM_MAX * 100;
   protected readonly fitted = FITTED;
 
-  private readonly dialog =
-    viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>('stage');
   private readonly picture =
     viewChild.required<ElementRef<HTMLImageElement>>('picture');
@@ -176,13 +174,6 @@ export class ImageFramerDialog {
 
   /** The pointer's last position while dragging. */
   protected dragFrom: { x: number; y: number } | null = null;
-
-  constructor() {
-    afterNextRender(() => {
-      this.dialog().nativeElement.showModal();
-      this.stage().nativeElement.focus();
-    });
-  }
 
   protected onLoad(): void {
     const img = this.picture().nativeElement;

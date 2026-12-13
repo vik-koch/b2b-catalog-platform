@@ -1,7 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
-  afterRenderEffect,
   Component,
   computed,
   DestroyRef,
@@ -25,6 +24,7 @@ import {
   RICH_TEXT_LINK_SCHEMES,
 } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
+import { Announce } from '@b2b-catalog-platform/ui/core/announce';
 import { injectNarrowScreen } from '@b2b-catalog-platform/ui/core/narrow-screen';
 import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
@@ -72,6 +72,7 @@ interface ToolbarAction {
 @Component({
   selector: 'app-rich-text-editor',
   imports: [
+    Announce,
     RovingGroup,
     RovingItem,
     Icon,
@@ -158,7 +159,7 @@ interface ToolbarAction {
     />
 
     @if (uploading()) {
-      <p class="mt-2 text-sm text-ink-subtle" role="status">
+      <p uiAnnounce class="mt-2 text-sm text-ink-subtle">
         {{ adminText.upload.progress }}
       </p>
     }
@@ -310,7 +311,6 @@ interface ToolbarAction {
 
     @if (linkPanelOpen() && narrow()) {
       <dialog
-        #linkDialog
         uiDialogPanel
         [attr.aria-label]="link.headingAria"
         (cancel)="closeLinkPanel()"
@@ -321,7 +321,6 @@ interface ToolbarAction {
 
     @if (imagePanelOpen() && narrow()) {
       <dialog
-        #imageDialog
         uiDialogPanel
         [attr.aria-label]="image.headingAria"
         (cancel)="closeImagePanel()"
@@ -365,10 +364,6 @@ export class RichTextEditor {
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
   private readonly linkInput =
     viewChild<ElementRef<HTMLInputElement>>('linkInput');
-  private readonly linkDialog =
-    viewChild<ElementRef<HTMLDialogElement>>('linkDialog');
-  private readonly imageDialog =
-    viewChild<ElementRef<HTMLDialogElement>>('imageDialog');
   private readonly fileInput =
     viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
@@ -523,7 +518,6 @@ export class RichTextEditor {
 
   constructor() {
     afterNextRender(() => this.createEditor());
-    afterRenderEffect(() => this.openDialogs());
     inject(DestroyRef).onDestroy(() => this.editor?.destroy());
   }
 
@@ -643,18 +637,6 @@ export class RichTextEditor {
     );
   }
 
-  /**
-   * `showModal()` has to be called imperatively for the focus trap, the inert
-   * background and the top layer; the `@if` above is what closes them, a
-   * removed <dialog> being a closed one.
-   */
-  private openDialogs(): void {
-    for (const ref of [this.linkDialog(), this.imageDialog()]) {
-      const dialog = ref?.nativeElement;
-      if (dialog && !dialog.open) dialog.showModal();
-    }
-  }
-
   protected run(action: ToolbarAction): void {
     if (this.editor) {
       action.run(this.editor);
@@ -706,7 +688,15 @@ export class RichTextEditor {
   protected closeLinkPanel(): void {
     this.linkPanelOpen.set(false);
     this.linkRange = null;
-    this.editor?.chain().focus().run();
+    this.focusEditorAfterClose();
+  }
+
+  /** Once drawn: on a phone the panel is a modal, and the page behind it
+   * takes no focus until it is gone. */
+  private focusEditorAfterClose(): void {
+    afterNextRender(() => this.editor?.chain().focus().run(), {
+      injector: this.injector,
+    });
   }
 
   protected removeLink(): void {
@@ -856,7 +846,7 @@ export class RichTextEditor {
 
   protected closeImagePanel(): void {
     this.imagePanelOpen.set(false);
-    this.editor?.chain().focus().run();
+    this.focusEditorAfterClose();
   }
 }
 

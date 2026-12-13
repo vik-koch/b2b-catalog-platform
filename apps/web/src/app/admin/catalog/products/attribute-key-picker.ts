@@ -1,13 +1,10 @@
 import {
-  afterNextRender,
   Component,
   computed,
-  ElementRef,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 
 import { fillText } from '@b2b-catalog-platform/shared/platform';
@@ -46,7 +43,6 @@ import { AttributeHint } from './attribute-hints';
   ],
   template: `
     <dialog
-      #dialog
       uiDialogPanel
       size="lg"
       aria-labelledby="attribute-key-picker-heading"
@@ -136,15 +132,7 @@ export class AttributeKeyPicker {
   /** Cancelled or dismissed; the host removes the dialog. */
   readonly closed = output<void>();
 
-  private readonly dialog =
-    viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly checked = signal<string[]>([]);
-
-  constructor() {
-    // showModal() for the focus trap and backdrop; the host removes this
-    // component to close it, and a removed dialog is closed.
-    afterNextRender(() => this.dialog().nativeElement.showModal());
-  }
 
   /** A name already in the grid is neither counted nor added again. */
   protected readonly picked = computed(() =>

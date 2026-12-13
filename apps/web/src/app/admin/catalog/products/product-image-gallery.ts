@@ -13,6 +13,7 @@ import {
   ProductVariantInput,
 } from '@b2b-catalog-platform/shared/admin/catalog';
 import { ACCEPTED_IMAGE_MIME_TYPES } from '@b2b-catalog-platform/shared/platform';
+import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
@@ -43,6 +44,7 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
 @Component({
   selector: 'app-product-image-gallery',
   imports: [
+    IconButton,
     RovingGroup,
     RovingItem,
     Icon,
@@ -101,37 +103,27 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
                 class="absolute inset-x-0 bottom-0 flex justify-between
                        rounded-b-md bg-black/45 p-1"
               >
-                <app-drag-grip
-                  buttonClass="text-white/70! hover:text-white!
-                               focus-visible:outline-white"
-                />
+                <app-drag-grip variant="overlay" />
                 <span class="flex">
                   <button
                     type="button"
-                    class="cursor-pointer rounded-md p-1.5 inline-flex
-                           items-center justify-center text-white/90
-                           hover:text-white
-                           focus-visible:outline-white
-                           disabled:cursor-not-allowed disabled:text-white/40
-                           md:p-1"
+                    uiIconButton
+                    variant="overlay"
                     [attr.aria-label]="text.reframe"
                     [title]="text.reframe"
                     [disabled]="uploading()"
                     (click)="reframe(image)"
                   >
-                    <ui-icon [glyph]="cropIcon" class="size-5 md:size-4" />
+                    <ui-icon [glyph]="cropIcon" />
                   </button>
                   <button
                     type="button"
-                    class="cursor-pointer rounded-md p-1.5 inline-flex
-                           items-center justify-center text-white/90
-                           hover:text-white
-                           focus-visible:outline-white
-                           md:p-1"
+                    uiIconButton
+                    variant="overlay"
                     [attr.aria-label]="actionText.remove"
                     (click)="remove($index)"
                   >
-                    <ui-icon [glyph]="trash2Icon" class="size-5 md:size-4" />
+                    <ui-icon [glyph]="trash2Icon" />
                   </button>
                 </span>
               </div>

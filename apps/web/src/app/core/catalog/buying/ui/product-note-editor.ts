@@ -1,14 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  afterRenderEffect,
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  input,
-  output,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 
 import { CART_NOTE_MAX } from '@b2b-catalog-platform/shared/core/catalog';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
@@ -86,7 +77,6 @@ import { SHARED_CATALOG_TEXT } from '../../catalog-text';
            anything, and it needs a way out other than the page behind. -->
       @if (narrow()) {
         <dialog
-          #dialog
           uiDialogPanel
           [attr.aria-label]="text.noteLabel"
           (cancel)="cancelled.emit()"
@@ -147,16 +137,6 @@ export class ProductNoteEditor {
 
   /** Safe under SSR: nothing reads it before the note is opened. */
   protected readonly narrow = injectNarrowScreen('sm');
-  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
-
-  constructor() {
-    // `showModal()` for the focus trap and top layer; removing the <dialog>
-    // closes it.
-    afterRenderEffect(() => {
-      const dialog = this.dialog()?.nativeElement;
-      if (dialog && !dialog.open) dialog.showModal();
-    });
-  }
 
   protected onInput(event: Event): void {
     this.valueChange.emit((event.target as HTMLTextAreaElement).value);
