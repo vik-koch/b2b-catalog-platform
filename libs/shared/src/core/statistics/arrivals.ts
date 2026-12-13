@@ -35,3 +35,6 @@ export const ARRIVAL_TAG_MAX_LENGTH = 64;
 
 /** Sources listed per channel; the rest are in the channel's total only. */
 export const ARRIVAL_SOURCES_PER_CHANNEL = 10;
+
+/** Campaigns listed per source; the rest are in the source's total only. */
+export const ARRIVAL_CAMPAIGNS_PER_SOURCE = 5;

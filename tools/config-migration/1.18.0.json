@@ -3,6 +3,9 @@
   "keys": {
     "texts/admin.json:editMode.emptyPageNotFound": {
       "new": "Visitors are shown “Page not found” until it has content."
+    },
+    "texts/admin.json:statistics.arrivals.tagging.campaign": {
+      "new": "To tell two advertisements at one source apart, give each a name with &utm_campaign=, such as &utm_campaign=spring-sale. Each campaign is listed beside its source."
     }
   },
   "drop": [],

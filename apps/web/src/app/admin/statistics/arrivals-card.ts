@@ -19,8 +19,8 @@ import { SeriesBar, SeriesBars } from './ui/series-bars';
 
 /**
  * Where visits came from over the period (FR-ADM-24): by day or week, and by
- * channel with its sources; beneath, how to tag the links whose channel only
- * a campaign tag tells.
+ * channel with its sources and their campaigns; beneath, how to tag the links
+ * whose channel only a campaign tag tells.
  */
 @Component({
   selector: 'app-arrivals-card',
@@ -66,6 +66,7 @@ import { SeriesBar, SeriesBars } from './ui/series-bars';
         <li>{{ text.tagging.ad }}</li>
       </ul>
       <p class="text-ink-subtle">{{ text.tagging.note }}</p>
+      <p class="mt-2 text-ink-subtle">{{ text.tagging.campaign }}</p>
     </section>
   `,
 })

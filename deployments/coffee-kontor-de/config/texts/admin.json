@@ -1658,7 +1658,8 @@
         "intro": "Ein Besuch über einen Karteneintrag oder eine Anzeige kommt von der Adresse der Suchmaschine selbst. Der Shop erkennt ihn nur an einer Markierung im Link, den Sie dort hinterlegen. Hängen Sie die Markierung an diesen Link an:",
         "map": "Karteneintrag: ?utm_source=google&utm_medium=maps",
         "ad": "Anzeige: ?utm_source=google&utm_medium=cpc",
-        "note": "Benennen Sie die Quelle nach dem Ort des Links, etwa google oder bing. Enthält der Link bereits ein ?, hängen Sie die Markierung stattdessen mit & an."
+        "note": "Benennen Sie die Quelle nach dem Ort des Links, etwa google oder bing. Enthält der Link bereits ein ?, hängen Sie die Markierung stattdessen mit & an.",
+        "campaign": "Um zwei Anzeigen derselben Quelle zu unterscheiden, geben Sie jeder mit &utm_campaign= einen Namen, etwa &utm_campaign=fruehjahr. Jede Kampagne wird neben ihrer Quelle aufgeführt."
       }
     },
     "searches": {

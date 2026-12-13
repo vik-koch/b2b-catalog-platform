@@ -76,6 +76,20 @@ describe('ArrivalController', () => {
     },
   );
 
+  it('counts a tagged campaign beside its source', async () => {
+    await send({
+      referrerHost: 'www.google.de',
+      source: 'google',
+      medium: 'cpc',
+      campaign: 'Spring-Sale',
+    });
+
+    expect(tally.add.mock.calls).toEqual([
+      ['arrival', 'ad:google'],
+      ['arrival-campaign', '["ad","google","spring-sale"]'],
+    ]);
+  });
+
   it('leaves out a crawler that runs the page and answers the same', async () => {
     const response = await send({ referrerHost: 'www.bing.com' }, BOT);
 

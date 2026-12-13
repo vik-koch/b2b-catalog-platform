@@ -54,6 +54,8 @@ export const adminStatisticsTextShape = {
           map: z.string(),
           ad: z.string(),
           note: z.string(),
+          /** How to tell two links of one source apart. */
+          campaign: z.string(),
         })
         .strict(),
     })

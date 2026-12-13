@@ -28,7 +28,7 @@ export interface PageLoad {
  * The arrival a page load reports, or null when it is no new visit
  * (NFR-LEGAL-15): a reload or a step back keeps the first load's referrer, and
  * a load from the shop's own pages (a link opened in a new tab) was counted
- * when that visit began. Only the referrer's host, the campaign tag and which
+ * when that visit began. Only the referrer's host, the campaign tags and which
  * ad network's click id the address carries leave the page, never the id.
  */
 export function arrivalOf({
@@ -52,6 +52,7 @@ export function arrivalOf({
     referrerHost: from?.replace(/:\d+$/, ''),
     source: tag('source'),
     medium: tag('medium'),
+    campaign: tag('campaign'),
     adNetwork: clicked?.[1],
   };
 }

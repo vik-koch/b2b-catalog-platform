@@ -10,12 +10,16 @@ describe('ArrivalReporter', () => {
 
   beforeEach(() => {
     tally.series.mockResolvedValue([{ start: '2026-12-07', count: 9 }]);
-    tally.totals.mockResolvedValue([
-      { key: 'search:google', count: 5 },
-      { key: 'search:bing', count: 1 },
-      { key: 'direct:', count: 3 },
-      { key: 'retired:channel', count: 4 },
-    ]);
+    tally.totals.mockImplementation(async (kind: string) =>
+      kind === 'arrival'
+        ? [
+            { key: 'search:google', count: 5 },
+            { key: 'search:bing', count: 1 },
+            { key: 'direct:', count: 3 },
+            { key: 'retired:channel', count: 4 },
+          ]
+        : [],
+    );
   });
 
   it('reads a short period day by day, as picked', async () => {
@@ -73,9 +77,49 @@ describe('ArrivalReporter', () => {
       ['website', 0],
     ]);
     expect(report.channels[0].sources).toEqual([
-      { source: 'google', count: 5 },
-      { source: 'bing', count: 1 },
+      { source: 'google', count: 5, campaigns: [] },
+      { source: 'bing', count: 1, campaigns: [] },
     ]);
     expect(report.channels[1].sources).toEqual([]);
+  });
+
+  it('lists the campaigns under their source, the most first', async () => {
+    tally.totals.mockImplementation(async (kind: string) =>
+      kind === 'arrival'
+        ? [
+            { key: 'ad:google', count: 9 },
+            { key: 'ad:bing', count: 2 },
+          ]
+        : [
+            { key: '["ad","google","autumn"]', count: 2 },
+            { key: '["ad","google","spring"]', count: 6 },
+            // A source may hold a colon, which the JSON key keeps apart.
+            { key: '["ad","bing:ads","x"]', count: 1 },
+            { key: '["retired","google","old"]', count: 3 },
+            { key: 'not json', count: 3 },
+          ],
+    );
+
+    const report = await reporter.report({
+      from: '2026-12-07',
+      to: '2026-12-13',
+    });
+
+    expect(tally.totals).toHaveBeenCalledWith('arrival-campaign', {
+      from: '2026-12-07',
+      end: '2026-12-13',
+    });
+    const ad = report.channels.find(({ channel }) => channel === 'ad');
+    expect(ad?.sources).toEqual([
+      {
+        source: 'google',
+        count: 9,
+        campaigns: [
+          { campaign: 'spring', count: 6 },
+          { campaign: 'autumn', count: 2 },
+        ],
+      },
+      { source: 'bing', count: 2, campaigns: [] },
+    ]);
   });
 });

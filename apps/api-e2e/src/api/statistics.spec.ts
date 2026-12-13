@@ -35,7 +35,7 @@ describe('statistics (FR-ADM-24)', () => {
     client = new Client({ connectionString: requireEnv('DATABASE_URL') });
     await client.connect();
     await client.query(
-      `DELETE FROM daily_counts WHERE kind IN ('arrival', 'search', 'search-empty', 'search-suggested')`,
+      `DELETE FROM daily_counts WHERE kind IN ('arrival', 'arrival-campaign', 'search', 'search-empty', 'search-suggested')`,
     );
     const passwordHash = await hash(PASSWORD);
     for (const [email, role] of [
@@ -55,7 +55,7 @@ describe('statistics (FR-ADM-24)', () => {
 
   afterAll(async () => {
     await client.query(
-      `DELETE FROM daily_counts WHERE kind IN ('arrival', 'search', 'search-empty', 'search-suggested')`,
+      `DELETE FROM daily_counts WHERE kind IN ('arrival', 'arrival-campaign', 'search', 'search-empty', 'search-suggested')`,
     );
     await client.query('DELETE FROM users WHERE email = ANY($1)', [
       [ADMIN_EMAIL, MANAGER_EMAIL, REGISTRANT_EMAIL],
@@ -75,6 +75,7 @@ describe('statistics (FR-ADM-24)', () => {
       referrerHost: 'www.google.com',
       source: 'google',
       medium: 'maps',
+      campaign: 'Opening-Week',
     });
     await send({});
     await send({ referrerHost: 'www.google.de' }, adminCookie);
@@ -88,6 +89,13 @@ describe('statistics (FR-ADM-24)', () => {
       { key: 'direct:', count: 1 },
       { key: 'map:google', count: 1 },
       { key: 'search:google', count: 2 },
+    ]);
+    const campaigns = await client.query(
+      `SELECT key, sum(count)::int AS count FROM daily_counts
+       WHERE kind = 'arrival-campaign' GROUP BY key`,
+    );
+    expect(campaigns.rows).toEqual([
+      { key: '["map","google","opening-week"]', count: 1 },
     ]);
   });
 
@@ -104,8 +112,18 @@ describe('statistics (FR-ADM-24)', () => {
     expect(search).toEqual({
       channel: 'search',
       count: 2,
-      sources: [{ source: 'google', count: 2 }],
+      sources: [{ source: 'google', count: 2, campaigns: [] }],
     });
+    const map = res.data.channels.find(
+      (line: { channel: string }) => line.channel === 'map',
+    );
+    expect(map.sources).toEqual([
+      {
+        source: 'google',
+        count: 1,
+        campaigns: [{ campaign: 'opening-week', count: 1 }],
+      },
+    ]);
     expect(res.data.unit).toBe('day');
     const daily = res.data.series.reduce(
       (sum: number, day: { arrivals: number }) => sum + day.arrivals,

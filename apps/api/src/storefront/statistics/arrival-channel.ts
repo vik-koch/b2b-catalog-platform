@@ -95,3 +95,11 @@ function named(
 ): string | undefined {
   return Object.entries(table).find(([, pattern]) => pattern.test(host))?.[0];
 }
+
+/** The campaign a tagged link names, merged across letter case as the source
+ * is. Control characters go: no browser sends them. */
+export function campaignOf(arrival: Arrival): string | undefined {
+  // eslint-disable-next-line no-control-regex
+  const name = arrival.campaign?.replace(/[\u0000-\u001f\u007f]/g, '').trim();
+  return name ? name.toLowerCase() : undefined;
+}
