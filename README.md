@@ -84,6 +84,9 @@ The full list, linked to the requirements, is in [docs/features.md](docs/feature
 - **Operators:** one image for every shop, configured per deployment in its own language;
   Compose on one VM, CI/CD, logs, alerts, encrypted off-host backups; consent records,
   versioned legal pages and a personal-data inventory.
+- **Everyone:** the storefront in Chrome, Edge, Firefox and Safari, on a desk or a phone, the
+  back office in all of them but Safari, and all of it usable from the keyboard alone, to WCAG
+  2.2 AA.
 
 ## Working with a back office
 
