@@ -7,6 +7,11 @@
     "delete": "Delete",
     "restore": "Restore",
     "reorder": "Drag to reorder",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "moveToTop": "Move to the top",
+    "moveToBottom": "Move to the bottom",
+    "movedAria": "Moved to position {position} of {count}",
     "rowActionsAria": "Actions for {name}"
   },
   "discard": {

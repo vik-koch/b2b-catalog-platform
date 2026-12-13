@@ -53,6 +53,7 @@ import {
   isNoOpDropTarget,
   moveCategoryEntries,
   resolveDropTarget,
+  siblingPlaces,
 } from './category-tree';
 
 /** Pixels per tree level, for the rows and the drop line alike. */
@@ -188,7 +189,15 @@ const EDGE_SLACK = 24;
                     [style.marginLeft.px]="node.depth * indent"
                   >
                     <ui-record-row [compact]="true">
-                      <app-drag-grip recordControl size="lead" />
+                      <!-- Without dragging it moves among its siblings; the
+                           editor's parent field moves it elsewhere. -->
+                      <app-drag-grip
+                        recordControl
+                        size="lead"
+                        [sortsList]="false"
+                        [place]="places().get(node.category.id) ?? null"
+                        (moved)="moveAmongSiblings(node, $event)"
+                      />
                       <!-- Wraps rather than truncating: the name is what the
                            tree is scanned for. Greyed where the storefront
                            leaves it out (FR-ADM-19). -->
@@ -488,6 +497,26 @@ export class CategoryListPage {
     const order = moveCategoryEntries(categories, dragged.category.id, target);
     if (order.length === 0) return;
 
+    const previous = currentOrderEntries(
+      categories,
+      order.map((entry) => entry.id),
+    );
+    void this.persist(order, previous);
+  }
+
+  protected readonly places = computed(() =>
+    siblingPlaces(this.categories.value() ?? []),
+  );
+
+  protected moveAmongSiblings(node: CategoryTreeNode, index: number): void {
+    const categories = this.categories.value() ?? [];
+    const target = {
+      parentId: node.category.parentId,
+      index,
+      depth: node.depth,
+    };
+    if (isNoOpDropTarget(categories, node.category.id, target)) return;
+    const order = moveCategoryEntries(categories, node.category.id, target);
     const previous = currentOrderEntries(
       categories,
       order.map((entry) => entry.id),

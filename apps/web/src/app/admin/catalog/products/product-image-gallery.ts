@@ -17,7 +17,6 @@ import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { cropIcon } from '@b2b-catalog-platform/ui/icons/glyphs/crop';
-import { gripVerticalIcon } from '@b2b-catalog-platform/ui/icons/glyphs/grip-vertical';
 import { imagePlusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/image-plus';
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
@@ -30,6 +29,7 @@ import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { ImageFramerService } from '../../platform/media/image-framer.service';
 import { ADMIN_CATALOG_TEXT } from '../catalog-text';
+import { DragGrip } from '../ui/drag-grip';
 import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
 
 /**
@@ -52,6 +52,7 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
     SelectInput,
     ErrorText,
     DropZone,
+    DragGrip,
   ],
   template: `
     <fieldset class="max-w-xl">
@@ -70,29 +71,30 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
               *cdkDragPlaceholder
               class="h-26 w-1 self-center rounded-full bg-primary"
             ></div>
+            <!-- Unclipped, so the grip's menu can hang below; the photo and
+                 the bar round their own corners. -->
             <div
               cdkDragHandle
-              class="relative size-26 cursor-grab overflow-hidden rounded-md
-                     border border-edge bg-white
+              class="relative size-26 cursor-grab rounded-md border
+                     border-edge bg-white
                      active:cursor-grabbing"
               [attr.aria-label]="adminText.actions.reorder"
             >
               <img
                 [src]="image.thumb"
                 alt=""
-                class="pointer-events-none size-full bg-white object-contain"
+                class="pointer-events-none size-full rounded-md bg-white
+                       object-contain"
               />
               <!-- Its buttons ring in white: primary is lost on the dark bar. -->
               <div
                 class="absolute inset-x-0 bottom-0 flex justify-between
-                       bg-black/45 p-1"
+                       rounded-b-md bg-black/45 p-1"
               >
-                <span class="p-1.5 inline-flex text-white/70 md:p-1">
-                  <ui-icon
-                    [glyph]="gripVerticalIcon"
-                    class="size-5 md:size-4"
-                  />
-                </span>
+                <app-drag-grip
+                  buttonClass="text-white/70! hover:text-white!
+                               focus-visible:outline-white"
+                />
                 <span class="flex">
                   <button
                     type="button"
@@ -186,7 +188,6 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
 })
 export class ProductImageGallery {
   protected readonly cropIcon = cropIcon;
-  protected readonly gripVerticalIcon = gripVerticalIcon;
   protected readonly imagePlusIcon = imagePlusIcon;
   protected readonly trash2Icon = trash2Icon;
   private readonly uploads = inject(CatalogUploadsService);

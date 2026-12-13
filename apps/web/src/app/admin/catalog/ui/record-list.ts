@@ -55,9 +55,12 @@ export interface SortEntry {
           @if (editing()?.id === item.id) {
             <ng-container [ngTemplateOutlet]="editor()" />
           } @else {
+            <!-- The outlet's injector, so the row's grip finds its cdkDrag: a
+                 template otherwise injects from where it was written. -->
             <ng-container
               [ngTemplateOutlet]="row()"
               [ngTemplateOutletContext]="{ $implicit: item }"
+              ngTemplateOutletInjector="outlet"
             />
           }
         </li>

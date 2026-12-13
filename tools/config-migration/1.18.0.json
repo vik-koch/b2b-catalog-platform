@@ -12,6 +12,21 @@
     },
     "texts/admin.json:actions.rowActionsAria": {
       "new": "Actions for {name}"
+    },
+    "texts/admin.json:actions.moveUp": {
+      "new": "Move up"
+    },
+    "texts/admin.json:actions.moveDown": {
+      "new": "Move down"
+    },
+    "texts/admin.json:actions.moveToTop": {
+      "new": "Move to the top"
+    },
+    "texts/admin.json:actions.moveToBottom": {
+      "new": "Move to the bottom"
+    },
+    "texts/admin.json:actions.movedAria": {
+      "new": "Moved to position {position} of {count}"
     }
   },
   "drop": [],

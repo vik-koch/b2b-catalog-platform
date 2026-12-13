@@ -7,6 +7,11 @@
     "delete": "Löschen",
     "restore": "Wiederherstellen",
     "reorder": "Zum Umsortieren ziehen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "moveToTop": "An den Anfang",
+    "moveToBottom": "Ans Ende",
+    "movedAria": "Verschoben an Position {position} von {count}",
     "rowActionsAria": "Aktionen für {name}"
   },
   "discard": {

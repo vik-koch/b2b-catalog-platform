@@ -22,6 +22,13 @@ export const adminTextShape = {
       delete: z.string(),
       restore: z.string(),
       reorder: z.string(),
+      /** The grip's menu, the single-press way to reorder. */
+      moveUp: z.string(),
+      moveDown: z.string(),
+      moveToTop: z.string(),
+      moveToBottom: z.string(),
+      /** Read out after a move; `{position}` and `{count}`. */
+      movedAria: z.string(),
       /** A record's actions as one toolbar; `{name}` is the record's. */
       rowActionsAria: z.string(),
     })

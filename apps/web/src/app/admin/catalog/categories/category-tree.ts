@@ -114,6 +114,23 @@ export function isNoOpDropTarget(
   return index === target.index;
 }
 
+/** Each category's place among its siblings, by id. */
+export function siblingPlaces(
+  categories: readonly AdminCategory[],
+): Map<string, { index: number; count: number }> {
+  const byParent = new Map<string | null, AdminCategory[]>();
+  for (const c of categories) {
+    byParent.set(c.parentId, [...(byParent.get(c.parentId) ?? []), c]);
+  }
+  const out = new Map<string, { index: number; count: number }>();
+  for (const siblings of byParent.values()) {
+    siblings
+      .sort(bySortThenName)
+      .forEach((c, index) => out.set(c.id, { index, count: siblings.length }));
+  }
+  return out;
+}
+
 /** The old sibling group and the new one, often the same, re-indexed from
  * zero. The reorder route applies whatever set it is given. */
 export function moveCategoryEntries(

@@ -39,7 +39,7 @@ import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { ADMIN_CATALOG_TEXT } from '../catalog-text';
-import { DragGrip } from '../ui/drag-grip';
+import { DragGrip, isGripDrop } from '../ui/drag-grip';
 import {
   applyPastedGrid,
   clearRange,
@@ -433,7 +433,8 @@ export class ProductAttributesEditor {
     if (event.previousIndex === event.currentIndex) return;
     this.remember();
     this.dropCaret();
-    this.caretPending = { row: event.currentIndex, col: 0 };
+    if (!isGripDrop(event))
+      this.caretPending = { row: event.currentIndex, col: 0 };
     const rows = this.current();
     moveItemInArray(rows, event.previousIndex, event.currentIndex);
     this.valueChange.emit(rows);
