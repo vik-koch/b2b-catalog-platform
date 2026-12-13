@@ -1,0 +1,21 @@
+# Overlay for a shop whose `www.` name points at the VM as well: sends it to
+# the shop's own address for good, path and query kept, so a visitor who types
+# www. lands in the shop rather than on Traefik's 404 and a self-signed
+# certificate. Pass it to infra/deploy.sh beside any other overlay.
+#
+# Only where `www.<APP_DOMAIN>` resolves to this VM: the certificate for it is
+# issued over HTTP-01 like the shop's, and a name that does not resolve fails
+# every issue Traefik attempts.
+services:
+  web:
+    labels:
+      - traefik.http.routers.${STACK_NAME:?}-www.rule=Host(`www.${APP_DOMAIN:?}`)
+      - traefik.http.routers.${STACK_NAME:?}-www.entrypoints=websecure
+      - traefik.http.routers.${STACK_NAME:?}-www.tls.certresolver=letsencrypt
+      - traefik.http.routers.${STACK_NAME:?}-www.service=${STACK_NAME:?}-web
+      - traefik.http.routers.${STACK_NAME:?}-www.middlewares=${STACK_NAME:?}-www
+      # Plain http reaches here through the entrypoint's own redirect, so the
+      # match is on https alone. `$$` is Compose's escape for a literal `$`.
+      - traefik.http.middlewares.${STACK_NAME:?}-www.redirectregex.regex=^https://www\.(.*)
+      - traefik.http.middlewares.${STACK_NAME:?}-www.redirectregex.replacement=https://$${1}
+      - traefik.http.middlewares.${STACK_NAME:?}-www.redirectregex.permanent=true

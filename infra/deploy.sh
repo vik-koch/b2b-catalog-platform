@@ -5,13 +5,15 @@
 # keep it free of anything GitHub-Actions-specific.
 #
 # Usage:
-#   infra/deploy.sh <host> <app-env-file> <traefik-env-file> [overlay-compose-file]
+#   infra/deploy.sh <host> <app-env-file> <traefik-env-file> [overlay-compose-file...]
 # e.g.
 #   infra/deploy.sh 1.2.3.4 .env.demo infra/traefik/.env
 #
-# The optional overlay is copied to the VM as compose.override.yml (which Compose
-# auto-merges): non-prod stacks pass compose.mailpit.yml to add the Mailpit sink
-# + reviewer inbox; prod passes nothing and stays Mailpit-free.
+# The optional overlays are copied beside compose.yml and named, in order, in
+# the stack's COMPOSE_FILE, which every compose command in its directory reads:
+# non-prod stacks pass compose.mailpit.yml to add the Mailpit sink + reviewer
+# inbox; a shop whose www. name points at the VM adds compose.www.yml. Prod
+# without either passes nothing.
 #
 # SSH: connects as the "deploy" user (see cloud-init.yml). Supply the key via
 # ssh-agent/ssh config, or SSH_OPTS, e.g. for a rehearsal from the workstation:
@@ -37,10 +39,14 @@
 #   docker save IMAGE... | gzip | ssh deploy@HOST 'gunzip | docker load'
 set -euo pipefail
 
-host=${1:?usage: deploy.sh <host> <app-env-file> <traefik-env-file> [overlay-compose-file]}
-app_env=${2:?usage: deploy.sh <host> <app-env-file> <traefik-env-file> [overlay-compose-file]}
-traefik_env=${3:?usage: deploy.sh <host> <app-env-file> <traefik-env-file> [overlay-compose-file]}
-overlay=${4:-}
+usage='usage: deploy.sh <host> <app-env-file> <traefik-env-file> [overlay-compose-file...]'
+host=${1:?$usage}
+app_env=${2:?$usage}
+traefik_env=${3:?$usage}
+overlays=("${@:4}")
+for overlay in "${overlays[@]}"; do
+  [ -f "$overlay" ] || { echo "Overlay $overlay not found" >&2; exit 1; }
+done
 obs_env=${OBSERVABILITY_ENV:-}
 
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
@@ -105,14 +111,17 @@ run "printf 'APP_VERSION=%s\nAPP_DEPLOYED_AT=%s\n' '$app_version' '$deployed_at'
 run "mkdir -p /srv/b2b/$stack/infra/media && rm -rf /srv/b2b/$stack/infra/media/media.conf"
 put "$repo_root/infra/media/media.conf" "/srv/b2b/$stack/infra/media/media.conf"
 
-# Optional overlay -> compose.override.yml (auto-merged by every compose command
-# in the dir). When absent, clear any override a previous deploy left behind, so
-# a stack never silently keeps an overlay it should no longer have.
-if [ -n "$overlay" ]; then
-  put "$overlay" "/srv/b2b/$stack/compose.override.yml"
-else
-  run "rm -f /srv/b2b/$stack/compose.override.yml"
-fi
+# Optional overlays, each under its own name and listed in COMPOSE_FILE after
+# compose.yml. Every earlier overlay goes first, compose.override.yml included,
+# so a stack never silently keeps one it should no longer have.
+run "rm -f /srv/b2b/$stack/compose.?*.yml"
+compose_files=compose.yml
+for overlay in "${overlays[@]}"; do
+  name=$(basename "$overlay")
+  put "$overlay" "/srv/b2b/$stack/$name"
+  compose_files="$compose_files:$name"
+done
+run "printf 'COMPOSE_FILE=%s\n' '$compose_files' >> /srv/b2b/$stack/.env"
 
 # Per-deployment config/text: the web + api mount ./config read-only
 # and load their branding/text/wording WHOLE from it — there is no baked default,

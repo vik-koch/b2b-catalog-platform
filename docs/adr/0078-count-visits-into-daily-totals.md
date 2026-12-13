@@ -98,3 +98,12 @@ Hydration alone keeps out only the crawlers and previews that read the HTML.
   `…bot/` and link their docs; headless browsers and Lighthouse say so too. A crawler that
   passes as a browser is counted, as it was before.
 - (−) The pattern needs a look when a new kind of crawler shows up in the counts.
+
+## Amendment — 2026-12-13 (v1.18.0): a campaign within a source
+
+Two advertisements at one provider shared one source, so the owner could not tell which drew
+the visit. The page now also sends `utm_campaign`, and the API counts it beside the source under
+a kind of its own, `arrival-campaign`, keyed by channel, source and campaign as a JSON triple:
+a source or a campaign may hold a colon, which the `channel:source` key of `arrival` reads as
+its end. The source's own total is unchanged, so a campaign is a breakdown of it, never a
+second count. A campaign is merged across letter case, as a source is.
