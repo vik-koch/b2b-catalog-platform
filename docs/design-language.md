@@ -44,7 +44,7 @@ under the site notice, a pressed outlined button or menu row and a bottom-bar ta
 
 ## Contrast
 
-The floors are WCAG 2.1 AA.
+The floors are WCAG 2.2 AA.
 
 <!-- prettier-ignore -->
 | What | Floor | Against |
@@ -223,7 +223,7 @@ them as `LICENSE` and ships on the `/licenses` page
 - **Mail** draws in the same greys: the API's layout takes `ink`, `inkSubtle`, `edge`, `surface`
   and `surfaceSubtle` from the theme where they are hex, the defaults above otherwise.
 - **The audit** (`npx nx run web-e2e:audit`) screenshots every page on desktop and phone and
-  runs axe against WCAG 2.1 AA, so a contrast slip shows up as a new finding next to its ratio.
+  runs axe against WCAG 2.2 AA, so a contrast slip shows up as a new finding next to its ratio.
 - **A new role** gets a name by the grammar above, a default in `ui.css`, a key of the same
   name in [theme-config.ts](../libs/shared/src/platform/theme-config.ts) so a deployment can
   set it, a row here, and a measured ratio if it carries text. A renamed role also moves its key

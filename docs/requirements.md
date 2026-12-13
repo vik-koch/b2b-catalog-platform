@@ -242,6 +242,7 @@ survives a retitling; the Contents block below is generated from those headings 
 - [NFR-SEO-07](#nfr-seo-07) — Pages described to search engines
 - [NFR-SEO-08](#nfr-seo-08) — Search engines told of changes
 - [NFR-SEO-09](#nfr-seo-09) — Supported browsers
+- [NFR-SEO-10](#nfr-seo-10) — Usable without a mouse
 
 **[Operability (NFR-OPS)](#nfr-ops)**
 
@@ -1116,6 +1117,10 @@ Where the deployment is indexable ([NFR-SEO-02](#nfr-seo-02)), the shop tells th
 #### <a id="nfr-seo-09"></a>NFR-SEO-09 — Supported browsers
 
 The shop works in the current releases of the three browser engines: Chromium (Chrome, Edge), Firefox and Safari. The storefront works in each of them, on a desktop and on a phone. The back office works in Chrome and Firefox, the browsers staff work in at a desk, and on a phone in Chrome. Every change is checked in these before it ships. An engine is checked, not every browser built on it, so what Safari adds around its engine on an iPhone, such as its collapsing toolbar or zooming into a small field, is checked by hand on a device. Older releases are not refused, but nothing is built for them alone.
+
+#### <a id="nfr-seo-10"></a>NFR-SEO-10 — Usable without a mouse
+
+The storefront and the back office meet WCAG 2.2 at level AA. Everything a pointer does, the keyboard does too, reordering a list included, and dragging always has a way without it. Where the focus is always shows, drawn alike on every control and seen on any ground, a filled button's included, and never hidden under a bar that stays on screen. A set of like controls, such as a toolbar, a row of choices or a row of products, is one stop on the way through the page, and the arrow keys move within it, so a long page is crossed in a few presses. Text, the edges of fields and the states of controls meet the contrast the standard sets, and colour is never the only cue. Targets are large enough to hit, or spaced so that a miss lands on nothing. Every control, picture and region carries the name and role a screen reader needs, and what changes without a new page is announced. This is checked on every audited page by an automated test and by walking each changed view with the keyboard; what a screen reader then says is not tested end to end.
 
 ---
 
