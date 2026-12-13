@@ -160,7 +160,6 @@ function knownValues<T extends string>(
         [columns]="columns()"
         [rows]="data.items"
         [trackBy]="bySlug"
-        [muted]="isDeleted"
         [rowError]="rowErrorOf"
         [cellsLoaded]="!categories.isLoading()"
         [sort]="headerSort()"
@@ -255,13 +254,13 @@ function knownValues<T extends string>(
               </span>
             }
           </td>
-          <td data-keep>
+          <td>
             <app-product-state-badge [state]="stateOf(item)" [live]="true" />
           </td>
           <td class="text-ink-subtle">
             <app-grid-timestamp [value]="item.updatedAt" />
           </td>
-          <td data-keep>
+          <td>
             <app-product-row-actions
               [product]="item"
               [returnParams]="editorFrom()"
@@ -277,14 +276,11 @@ function knownValues<T extends string>(
         <!-- On a phone the photo stays, the fastest way to recognise one; the
              category is detail for the editor. -->
         <ng-template uiGridCard [of]="data.items" let-item>
-          <!-- A deleted product is greyed, never the badge or the buttons
-               that undo it, as in the table. -->
           <ui-record-row>
             <div
               recordLead
               class="size-14 shrink-0 overflow-hidden rounded-sm border
                      border-edge bg-white"
-              [class.opacity-50]="isDeleted(item)"
             >
               @if (item.thumb) {
                 <img
@@ -298,7 +294,6 @@ function knownValues<T extends string>(
               [routerLink]="['/product', item.slug]"
               [queryParams]="editorFrom()"
               class="font-medium wrap-break-word line-clamp-2 text-ink"
-              [class.opacity-50]="isDeleted(item)"
             >
               {{ item.name }}
             </a>
@@ -307,15 +302,13 @@ function knownValues<T extends string>(
               [state]="stateOf(item)"
               [live]="true"
             />
-            <span uiGridKey [class.opacity-50]="isDeleted(item)">{{
-              item.sourceId
-            }}</span>
+            <span uiGridKey>{{ item.sourceId }}</span>
             <ng-container
               [ngTemplateOutlet]="content"
               [ngTemplateOutletContext]="{ $implicit: item, card: true }"
             />
             <ng-container recordMeta>
-              <span class="text-ink" [class.opacity-50]="isDeleted(item)">
+              <span class="text-ink">
                 @if (item.priceMinor === null) {
                   {{ productStates.unpriced }}
                 } @else {
@@ -328,15 +321,10 @@ function knownValues<T extends string>(
                   variant="dot"
                   [tone]="stockTone(item)"
                   [attr.aria-label]="stockLabel(item)"
-                  [class.opacity-50]="isDeleted(item)"
                   >{{ item.stockPieces }}&nbsp;{{ pieceSuffix }}</span
                 >
               }
-              <app-grid-timestamp
-                [value]="item.updatedAt"
-                inline
-                [class.opacity-50]="isDeleted(item)"
-              />
+              <app-grid-timestamp [value]="item.updatedAt" inline />
             </ng-container>
             <app-product-row-actions
               recordActions
@@ -367,7 +355,6 @@ function knownValues<T extends string>(
         <div
           class="flex flex-wrap items-center gap-x-2 gap-y-1"
           [class.mt-1]="!card"
-          [class.opacity-50]="isDeleted(item)"
         >
           @if (features.length) {
             <app-product-feature-glyphs [features]="features" />
@@ -712,12 +699,6 @@ export class ProductListPage {
   });
 
   protected readonly bySlug = (item: { slug: string }): string => item.slug;
-
-  /** Greyed while out of the catalogue; an unpublished one is not, since it is
-   * waiting on somebody. */
-  protected readonly isDeleted = (item: {
-    deletedAt: string | null;
-  }): boolean => !!item.deletedAt;
 
   protected readonly stateOf = productState;
 

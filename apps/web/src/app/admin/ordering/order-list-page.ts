@@ -107,7 +107,6 @@ import { OrderRowActions } from './ui/order-row-actions';
         [trackBy]="byReference"
         [sort]="sortKey()"
         [defaultSort]="defaultSort"
-        [muted]="isEnded"
         [busy]="orders.isLoading()"
         [filtered]="filtered()"
         [emptyMessage]="filtered() ? text.noResults : text.empty"
@@ -143,14 +142,14 @@ import { OrderRowActions } from './ui/order-row-actions';
           <td class="tabular-nums">{{ total(order) }}</td>
           <!-- The quiet badge: two solid pills read as statuses that disagree.
                Empty while nothing is owed. -->
-          <td data-keep>
+          <td>
             @if (paymentBadge(order); as badge) {
               <span uiStatusBadge variant="dot" [tone]="badge.tone">
                 {{ badge.label }}
               </span>
             }
           </td>
-          <td data-keep>
+          <td>
             <span uiStatusBadge [tone]="statusTone(order)">
               {{ statusLabel(order) }}
             </span>
@@ -158,7 +157,7 @@ import { OrderRowActions } from './ui/order-row-actions';
           <td class="text-ink-subtle">
             <app-grid-timestamp [value]="order.createdAt" />
           </td>
-          <td data-keep>
+          <td>
             <app-order-row-actions
               [order]="order"
               [locked]="locked()"
@@ -177,7 +176,6 @@ import { OrderRowActions } from './ui/order-row-actions';
               class="truncate font-medium"
               data-roving-entry
               data-card-entry
-              [class.opacity-50]="isEnded(order)"
               [routerLink]="titleLink(order)"
               >{{ order.reference }}</a
             >
@@ -202,19 +200,11 @@ import { OrderRowActions } from './ui/order-row-actions';
             >
               {{ statusLabel(order) }}
             </span>
-            <p
-              recordBody
-              class="mt-1 truncate text-ink-subtle"
-              [class.opacity-50]="isEnded(order)"
-            >
+            <p recordBody class="mt-1 truncate text-ink-subtle">
               {{ order.contactName }}
             </p>
             <!-- The buttons take the card's bottom-right corner. -->
-            <span
-              recordMeta
-              class="flex min-w-0 items-baseline gap-1"
-              [class.opacity-50]="isEnded(order)"
-            >
+            <span recordMeta class="flex min-w-0 items-baseline gap-1">
               <app-grid-timestamp [value]="order.createdAt" inline />
               <span class="truncate">
                 · {{ lineCount(order.itemCount) }} ·
@@ -378,12 +368,6 @@ export class AdminOrderListPage {
 
   protected readonly byReference = (order: StaffOrderSummary): string =>
     order.reference;
-
-  /** Ended orders grey like a deleted product: listed, but not work. */
-  protected readonly isEnded = (order: StaffOrderSummary): boolean =>
-    order.status === 'declined' ||
-    order.status === 'cancelled' ||
-    order.status === 'completed';
 
   /** `ready` once, in the delivery wording, which names the shop's own work. */
   protected readonly statusOptions: GridFilterOption[] = [

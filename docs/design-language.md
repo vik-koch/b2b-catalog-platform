@@ -40,7 +40,10 @@ fields, black only ever translucent (a shadow, the dimming behind an overlay). A
 opacity is a tint of it and keeps its name: the scrim behind a dialog (`ink/50`), the brand wash
 under the site notice, a pressed outlined button or menu row and a bottom-bar tab (`primary/10`,
 `/20` pressed), a search match (`accent/25`), the set badge and a variant that is out for now
-(`ink/5`).
+(`ink/5`). Text is faded only while it is being replaced (figures reloading, a branch being
+dragged): opacity takes it under its floor. A record that is over (an
+ended order, a closed account, a deleted product) says so with its badge alone, and an
+unavailable unit is struck through as well as quieter.
 
 ## Contrast
 

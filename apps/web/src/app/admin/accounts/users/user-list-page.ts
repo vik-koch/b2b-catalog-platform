@@ -147,7 +147,6 @@ function resolveUserSort(raw: string): UserSort {
         [trackBy]="byId"
         [sort]="sortKey()"
         [defaultSort]="defaultSort"
-        [muted]="isClosed"
         [cellsLoaded]="!tierList.isLoading()"
         [busy]="users.isLoading()"
         [filtered]="filtered()"
@@ -189,7 +188,7 @@ function resolveUserSort(raw: string): UserSort {
               {{ tierName(user.tierId) }}
             </td>
           }
-          <td data-keep>
+          <td>
             <span uiStatusBadge [tone]="statusTone(user.status)">{{
               statusLabel(user.status)
             }}</span>
@@ -197,7 +196,7 @@ function resolveUserSort(raw: string): UserSort {
           <td class="text-ink-subtle">
             <app-grid-timestamp [value]="user.createdAt" />
           </td>
-          <td data-keep>
+          <td>
             <app-user-row-actions
               [user]="user"
               [returnParams]="editorFrom()"
@@ -208,11 +207,9 @@ function resolveUserSort(raw: string): UserSort {
         </ng-template>
 
         <ng-template uiGridCard [of]="data" let-user>
-          <!-- Greyed when closed, but never the badge that says so. -->
           <ui-record-row>
             <a
               class="line-clamp-2 font-medium wrap-break-word text-ink"
-              [class.opacity-50]="isClosed(user)"
               [routerLink]="['/admin/users', user.id]"
               [queryParams]="editorFrom()"
             >
@@ -226,11 +223,9 @@ function resolveUserSort(raw: string): UserSort {
               >{{ statusLabel(user.status) }}</span
             >
             @if (user.sourceId) {
-              <span uiGridKey [class.opacity-50]="isClosed(user)">{{
-                user.sourceId
-              }}</span>
+              <span uiGridKey>{{ user.sourceId }}</span>
             }
-            <div recordBody [class.opacity-50]="isClosed(user)">
+            <div recordBody>
               <p class="mt-1 truncate text-sm text-ink-subtle">
                 {{ user.email }}
               </p>
@@ -240,11 +235,7 @@ function resolveUserSort(raw: string): UserSort {
                 </p>
               }
             </div>
-            <span
-              recordMeta
-              class="flex min-w-0 items-baseline gap-1"
-              [class.opacity-50]="isClosed(user)"
-            >
+            <span recordMeta class="flex min-w-0 items-baseline gap-1">
               <span class="truncate">
                 {{ isStaff() ? roleLabel(user.role) : tierName(user.tierId) }} ·
               </span>
@@ -461,10 +452,6 @@ export class UserListPage {
   ]);
 
   protected readonly byId = (user: StaffUser): string => user.id;
-
-  /** Switched off or closed; a pending one is work, so it is not greyed. */
-  protected readonly isClosed = (user: StaffUser): boolean =>
-    user.status === 'disabled' || user.status === 'anonymized';
 
   protected readonly statusOptions: GridFilterOption[] = [
     { value: '', label: this.text.statusAll },

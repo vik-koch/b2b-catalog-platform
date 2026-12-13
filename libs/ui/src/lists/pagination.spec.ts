@@ -61,14 +61,16 @@ describe('Pagination', () => {
     expect(find('.linked nav').textContent).toContain('Page 1 of 3');
   });
 
-  it('links the next page with its query, and leaves the first step as words', async () => {
+  it('links the next page with its query, and switches the first step off', async () => {
     const { find } = await render();
 
-    expect(find('.linked a').getAttribute('href')).toBe(
+    expect(find('.linked a[href]').getAttribute('href')).toBe(
       '/orders?page=2&state=open',
     );
-    expect(find('.linked a').textContent).toContain('Next');
-    expect(find('.linked span[uiButtonBox]').textContent).toContain('Previous');
+    expect(find('.linked a[href]').textContent).toContain('Next');
+    const dead = find('.linked a[aria-disabled="true"]');
+    expect(dead.textContent).toContain('Previous');
+    expect(dead.hasAttribute('href')).toBe(false);
   });
 
   it('hands the page back where there is no link', async () => {

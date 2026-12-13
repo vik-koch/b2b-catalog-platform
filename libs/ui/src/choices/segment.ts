@@ -8,6 +8,7 @@ const base = `text-center transition-colors select-none
 /**
  * The chosen segment, one that can be chosen, and one that cannot but is
  * still shown: it answers a press by saying why, so it answers a pointer too.
+ * That one is struck through, as the grey alone sits barely 3:1 from `ink`.
  */
 export type SegmentState = 'selected' | 'available' | 'unavailable';
 
@@ -24,7 +25,7 @@ const brand: Record<SegmentState, string> = {
   available: `text-ink
               hover:bg-surface-subtle-hover hover:text-accent-strong
               active:bg-surface-subtle-press active:text-primary`,
-  unavailable: `text-ink-subtle
+  unavailable: `text-ink-subtle line-through
                 hover:bg-surface-subtle-hover
                 active:bg-surface-subtle-press`,
 };
@@ -37,7 +38,9 @@ const neutral: Record<SegmentState, string> = {
   available: `text-ink-subtle
               hover:bg-surface-hover hover:text-accent-strong
               active:bg-surface-press active:text-primary-press`,
-  unavailable: 'text-ink-subtle hover:bg-surface-hover active:bg-surface-press',
+  unavailable: `text-ink-subtle line-through
+                hover:bg-surface-hover
+                active:bg-surface-press`,
 };
 
 const palettes: Record<SegmentTone, Record<SegmentState, string>> = {
@@ -51,7 +54,10 @@ const radii: Record<SegmentTone, string> = {
   neutral: 'rounded-md',
 };
 
-/** A pill where nothing can be chosen keeps its reading and drops every affordance. */
+/**
+ * A pill where nothing can be chosen keeps its reading and drops every
+ * affordance. No strike here: the whole pill is off, not one unit.
+ */
 const locked: Record<SegmentState, string> = {
   selected: 'bg-ink-disabled text-white',
   available: 'text-ink-disabled',

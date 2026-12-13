@@ -10,8 +10,8 @@ import { UI_TEXT } from '../core/ui-text';
 /**
  * Previous, where we are, next. With a `link` each step is a router link, its
  * query built per page; without one a button that hands the page back. A step
- * past either end stays as words in the button's box, so the row keeps its
- * place. Nothing at all for a single page.
+ * past either end stays as a switched-off link in the button's box, so the
+ * row keeps its place. Nothing at all for a single page.
  *
  *   <ui-pagination class="mt-8" link="/orders" [page]="p.page"
  *     [totalPages]="p.totalPages" [queryParams]="pageParams" />
@@ -47,7 +47,16 @@ import { UI_TEXT } from '../core/ui-text';
 
     <ng-template #step let-target let-label="label">
       @if (target < 1 || target > totalPages()) {
-        <span uiButtonBox size="sm" class="text-ink-disabled">{{ label }}</span>
+        <!-- A link switched off, not words: an inactive control is exempt
+             from the text contrast floor, plain text is not. -->
+        <a
+          uiButtonBox
+          size="sm"
+          role="link"
+          aria-disabled="true"
+          class="text-ink-disabled"
+          >{{ label }}</a
+        >
       } @else if (link(); as link) {
         <a
           uiButton
