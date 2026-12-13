@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import type { DeploymentConfigFile } from '@b2b-catalog-platform/shared/deployment';
 
@@ -44,7 +44,7 @@ function service() {
   };
 }
 
-async function render(view?: string) {
+async function render(view?: string, period?: string) {
   const statistics = service();
   TestBed.configureTestingModule({
     imports: [StatisticsPage],
@@ -57,6 +57,7 @@ async function render(view?: string) {
   });
   const fixture = TestBed.createComponent(StatisticsPage);
   fixture.componentRef.setInput('view', view);
+  fixture.componentRef.setInput('period', period);
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
@@ -178,6 +179,57 @@ describe('StatisticsPage', () => {
       from,
       to: '2026-12-10',
     });
+  });
+
+  it('opens on the period the address names', async () => {
+    const { el, statistics } = await render(undefined, 'weeks-13');
+
+    expect((el.querySelector('select') as HTMLSelectElement).value).toBe(
+      'weeks-13',
+    );
+    expect(statistics.figures).toHaveBeenCalledWith({
+      from: '2026-09-17',
+      to: '2026-12-10',
+    });
+  });
+
+  it('opens on the default for a period it does not know', async () => {
+    const { el } = await render(undefined, 'days-3');
+
+    expect((el.querySelector('select') as HTMLSelectElement).value).toBe(
+      'days-28',
+    );
+  });
+
+  // So a step back from a page linked off the statistics returns to it.
+  it('writes the period picked into the address, the default as none', async () => {
+    const { el, fixture } = await render('arrivals');
+    const router = TestBed.inject(Router);
+
+    pick(el, 'days-7');
+    await fixture.whenStable();
+    expect(router.url).toBe('/?period=days-7');
+
+    pick(el, 'days-28');
+    await fixture.whenStable();
+    expect(router.url).toBe('/');
+  });
+
+  it('keeps the period in the view links', async () => {
+    const { el, fixture } = await render();
+
+    pick(el, 'days-7');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const links = [...el.querySelectorAll('nav a')].map((link) =>
+      link.getAttribute('href'),
+    );
+    expect(links).toEqual([
+      '/?period=days-7',
+      '/?period=days-7&view=arrivals',
+      '/?period=days-7&view=searches',
+    ]);
   });
 
   it('keeps the period picked when the view changes', async () => {

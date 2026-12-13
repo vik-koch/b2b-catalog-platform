@@ -4,9 +4,8 @@ import {
   inject,
   input,
   linkedSignal,
-  signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import {
   addIsoDays,
@@ -70,8 +69,8 @@ type View = (typeof VIEWS)[number];
     <ui-page-header [title]="text.page.title" [intro]="text.page.intro" />
 
     <div class="max-w-3xl">
-      <!-- The view in the address, so a reload or a step back keeps it; the
-           period is the page's, so it stays when the view changes. -->
+      <!-- The view and the period in the address, so a reload, a step back
+           or a return from a linked page keeps them. -->
       <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <nav [attr.aria-label]="text.views.label">
           <div uiSegmentGroup>
@@ -89,6 +88,7 @@ type View = (typeof VIEWS)[number];
                          focus-visible:outline-none"
                   routerLink="."
                   [queryParams]="{ view: option === views[0] ? null : option }"
+                  queryParamsHandling="merge"
                   [attr.aria-current]="option === current() ? 'page' : null"
                 >
                   {{ text.views[option] }}
@@ -105,7 +105,7 @@ type View = (typeof VIEWS)[number];
                  its options exist, and the browser shows the first. -->
             <select uiInput class="w-full" (change)="pick($event)">
               @for (option of periods; track option.key) {
-                <option [value]="option.key" [selected]="option === period()">
+                <option [value]="option.key" [selected]="option === picked()">
                   {{ periodLabel(option) }}
                 </option>
               }
@@ -145,6 +145,11 @@ type View = (typeof VIEWS)[number];
 export class StatisticsPage {
   /** The `view` query parameter; one the page does not know shows the first. */
   readonly view = input<string>();
+  /** The `period` query parameter; one the page does not know is the default. */
+  readonly period = input<string>();
+
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly text = inject(ADMIN_STATISTICS_TEXT);
   private readonly config = inject(DEPLOYMENT_CONFIG);
@@ -174,13 +179,17 @@ export class StatisticsPage {
   );
 
   protected readonly periods = PERIODS;
-  protected readonly period = signal<Period>(DEFAULT_PERIOD);
+  /** Set on picking, before the address it writes comes back as the input. */
+  protected readonly picked = linkedSignal<Period>(
+    () =>
+      PERIODS.find((option) => option.key === this.period()) ?? DEFAULT_PERIOD,
+  );
 
   /** Days in the shop's zone up to today; the API widens a period it reads
    * by the week to whole weeks. */
   protected readonly range = computed(() => {
     const to = shopToday(shopTimeZone(this.config));
-    const period = this.period();
+    const period = this.picked();
     const back = 'days' in period ? period.days - 1 : 7 * (period.weeks - 1);
     return { from: addIsoDays(to, -back), to };
   });
@@ -195,9 +204,14 @@ export class StatisticsPage {
 
   protected pick(event: Event): void {
     const key = (event.target as HTMLSelectElement).value;
-    this.period.set(
-      PERIODS.find((option) => option.key === key) ?? DEFAULT_PERIOD,
-    );
+    const picked =
+      PERIODS.find((option) => option.key === key) ?? DEFAULT_PERIOD;
+    this.picked.set(picked);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { period: picked === DEFAULT_PERIOD ? null : picked.key },
+      queryParamsHandling: 'merge',
+    });
   }
 
   protected periodLabel(period: Period): string {

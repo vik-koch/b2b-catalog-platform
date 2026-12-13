@@ -1,9 +1,14 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-/** One line: its name, total, a fact beside it and, for a channel, the
- * sources inside it with their tagged campaigns. */
+import { Link } from '@b2b-catalog-platform/ui/actions/link';
+
+/** One line: its name, where it leads, its total, a fact beside it and, for
+ * a channel, the sources inside it with their tagged campaigns. */
 export interface RankedLine {
   readonly label: string;
+  /** Router commands to the page the line counts. */
+  readonly link?: readonly string[];
   readonly count: number;
   readonly detail?: string;
   readonly sources?: readonly {
@@ -23,15 +28,26 @@ export interface RankedLine {
  */
 @Component({
   selector: 'app-ranked-list',
+  imports: [RouterLink, Link],
   template: `
     <ul class="flex flex-col gap-3">
       @for (line of shown(); track line.label) {
         <li>
           <div class="flex justify-between gap-4 text-sm">
             <!-- A query is what was typed, which may be one long word. -->
-            <span class="min-w-0 font-medium wrap-break-word">
-              {{ line.label }}
-            </span>
+            @if (line.link) {
+              <a
+                uiLink
+                class="min-w-0 wrap-break-word"
+                [routerLink]="line.link"
+              >
+                {{ line.label }}
+              </a>
+            } @else {
+              <span class="min-w-0 font-medium wrap-break-word">
+                {{ line.label }}
+              </span>
+            }
             <span class="tabular-nums">{{ line.count }}</span>
           </div>
           <div class="mt-1 h-1.5 rounded-full bg-chip">
@@ -72,9 +88,12 @@ export class RankedList {
   protected campaignList(
     campaigns: readonly { campaign: string; count: number }[] | undefined,
   ): string {
-    return (campaigns ?? [])
-      .map(({ campaign, count }) => `${campaign} ${count}`)
-      .join(', ');
+    return (
+      (campaigns ?? [])
+        // A no-break space, so a long name never wraps away from its count.
+        .map(({ campaign, count }) => `${campaign}\u00a0${count}`)
+        .join(', ')
+    );
   }
 
   protected readonly shown = computed(() => {

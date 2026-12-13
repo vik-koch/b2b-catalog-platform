@@ -54,7 +54,7 @@ type OpenedList = InterestReport['products'];
         >
           <app-ranked-card
             [heading]="text.products"
-            [lines]="lines(report.products)"
+            [lines]="lines(report.products, '/product')"
             [empty]="text.noProducts"
             [moreLabel]="moreLabel(report.products)"
             [busy]="interest.report.isLoading()"
@@ -62,7 +62,7 @@ type OpenedList = InterestReport['products'];
           />
           <app-ranked-card
             [heading]="text.categories"
-            [lines]="lines(report.categories)"
+            [lines]="lines(report.categories, '/catalog')"
             [empty]="text.noCategories"
             [moreLabel]="moreLabel(report.categories)"
             [busy]="interest.report.isLoading()"
@@ -107,9 +107,12 @@ export class InterestCards {
     });
   }
 
-  protected lines({ ranked }: OpenedList): RankedLine[] {
-    return ranked.map(({ name, count, ordered }) => ({
+  /** Each to its storefront page, which shows an admin an unpublished or
+   * deleted product too; a purged one is in no list. */
+  protected lines({ ranked }: OpenedList, path: string): RankedLine[] {
+    return ranked.map(({ slug, name, count, ordered }) => ({
       label: name,
+      link: [path, slug],
       count,
       detail: fillText(this.text.ordered, { count: ordered }),
     }));
