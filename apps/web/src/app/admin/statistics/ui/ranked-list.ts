@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 
 /** One line: its name, total, a fact beside it and, for a channel, the
- * sources inside it. */
+ * sources inside it with their tagged campaigns. */
 export interface RankedLine {
   readonly label: string;
   readonly count: number;
@@ -9,6 +9,10 @@ export interface RankedLine {
   readonly sources?: readonly {
     readonly source: string;
     readonly count: number;
+    readonly campaigns?: readonly {
+      readonly campaign: string;
+      readonly count: number;
+    }[];
   }[];
 }
 
@@ -48,6 +52,11 @@ export interface RankedLine {
                 <li>
                   {{ source.source }}
                   <span class="tabular-nums">{{ source.count }}</span>
+                  @if (source.campaigns?.length) {
+                    <span class="wrap-break-word">
+                      ({{ campaignList(source.campaigns) }})
+                    </span>
+                  }
                 </li>
               }
             </ul>
@@ -59,6 +68,14 @@ export interface RankedLine {
 })
 export class RankedList {
   readonly lines = input.required<readonly RankedLine[]>();
+
+  protected campaignList(
+    campaigns: readonly { campaign: string; count: number }[] | undefined,
+  ): string {
+    return (campaigns ?? [])
+      .map(({ campaign, count }) => `${campaign} ${count}`)
+      .join(', ');
+  }
 
   protected readonly shown = computed(() => {
     const top = Math.max(1, ...this.lines().map(({ count }) => count));

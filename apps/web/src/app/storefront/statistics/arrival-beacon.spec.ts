@@ -18,15 +18,29 @@ describe('arrivalOf', () => {
     });
   });
 
-  it('sends the link’s campaign tag', () => {
+  it('sends the link’s campaign tags', () => {
     expect(
-      arrivalOf(load('/?utm_source=google&utm_medium=maps&utm_campaign=x')),
+      arrivalOf(
+        load('/?utm_source=google&utm_medium=cpc&utm_campaign=spring-sale'),
+      ),
     ).toEqual({
       referrerHost: undefined,
       source: 'google',
-      medium: 'maps',
+      medium: 'cpc',
+      campaign: 'spring-sale',
       adNetwork: undefined,
     });
+  });
+
+  // Ad platforms add tags of their own; the page sends the three it names.
+  it('sends no other tag', () => {
+    expect(
+      Object.keys(
+        arrivalOf(
+          load('/?utm_source=google&utm_term=espresso&utm_content=a'),
+        ) ?? {},
+      ).sort(),
+    ).toEqual(['adNetwork', 'campaign', 'medium', 'referrerHost', 'source']);
   });
 
   it('reports a visit with nothing to go by, which is a direct one', () => {

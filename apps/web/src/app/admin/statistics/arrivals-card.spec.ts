@@ -32,13 +32,27 @@ const report = (over: Partial<ArrivalReport> = {}): ArrivalReport => ({
       channel: 'search',
       count: 6,
       sources: [
-        { source: 'google', count: 5 },
-        { source: 'bing', count: 1 },
+        { source: 'google', count: 5, campaigns: [] },
+        { source: 'bing', count: 1, campaigns: [] },
       ],
     },
     { channel: 'direct', count: 3, sources: [] },
+    {
+      channel: 'ad',
+      count: 2,
+      sources: [
+        {
+          source: 'google',
+          count: 2,
+          campaigns: [
+            { campaign: 'spring-sale', count: 1 },
+            { campaign: 'autumn', count: 1 },
+          ],
+        },
+      ],
+    },
     ...emptyChannels().filter(
-      ({ channel }) => channel !== 'search' && channel !== 'direct',
+      ({ channel }) => !['search', 'direct', 'ad'].includes(channel),
     ),
   ],
   ...over,
@@ -103,7 +117,7 @@ describe('ArrivalsCard', () => {
 
     expect(el.querySelector('app-series-bars')).toBeNull();
     expect(el.textContent).toContain(
-      text.arrivals.total.replace('{count}', '9'),
+      text.arrivals.total.replace('{count}', '11'),
     );
   });
 
@@ -148,8 +162,21 @@ describe('ArrivalsCard', () => {
     expect(lines[1].textContent).toContain(text.arrivals.channels.direct);
     expect(lines[1].querySelector('ul')).toBeNull();
     expect(el.textContent).toContain(
-      text.arrivals.total.replace('{count}', '9'),
+      text.arrivals.total.replace('{count}', '11'),
     );
+  });
+
+  it('lists the campaigns beside their source, and none where untagged', async () => {
+    const { el } = await render(async () => report());
+
+    const lines = [...el.querySelectorAll('app-ranked-list > ul > li')];
+    const ad = lines.find((line) =>
+      line.textContent?.includes(text.arrivals.channels.ad),
+    );
+    expect(
+      ad?.querySelector('ul')?.textContent?.replace(/\s+/g, ' '),
+    ).toContain('google 2 (spring-sale 1, autumn 1)');
+    expect(lines[0].textContent).not.toContain('(');
   });
 
   it('says so when nothing was counted, and draws nothing', async () => {
@@ -175,5 +202,6 @@ describe('ArrivalsCard', () => {
 
     expect(el.textContent).toContain('utm_medium=maps');
     expect(el.textContent).toContain('utm_medium=cpc');
+    expect(el.textContent).toContain(text.arrivals.tagging.campaign);
   });
 });

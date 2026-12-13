@@ -24,9 +24,47 @@ export function arrivalKey({ channel, source }: ArrivalSource): string {
 export function readArrivalKey(key: string): ArrivalSource | null {
   const colon = key.indexOf(':');
   const channel = key.slice(0, colon);
-  return colon > 0 && (ARRIVAL_CHANNELS as readonly string[]).includes(channel)
-    ? { channel: channel as ArrivalChannel, source: key.slice(colon + 1) }
+  return isChannel(channel) && colon > 0
+    ? { channel, source: key.slice(colon + 1) }
     : null;
+}
+
+/** A visit that came by a tagged campaign, beside its source. */
+export interface ArrivalCampaign extends ArrivalSource {
+  readonly campaign: string;
+}
+
+/** The tally kind for a visit's campaign, counted beside `arrival`. Its key
+ * is a JSON triple, as a source and a campaign may each hold a colon. */
+export const ARRIVAL_CAMPAIGN_KIND = 'arrival-campaign';
+
+export function arrivalCampaignKey({
+  channel,
+  source,
+  campaign,
+}: ArrivalCampaign): string {
+  return JSON.stringify([channel, source, campaign]);
+}
+
+/** The key read back; null for one no channel names any more. */
+export function readArrivalCampaignKey(key: string): ArrivalCampaign | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(key);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed) || parsed.length !== 3) return null;
+  const [channel, source, campaign] = parsed as unknown[];
+  return isChannel(channel) &&
+    typeof source === 'string' &&
+    typeof campaign === 'string'
+    ? { channel, source, campaign }
+    : null;
+}
+
+function isChannel(value: unknown): value is ArrivalChannel {
+  return (ARRIVAL_CHANNELS as readonly unknown[]).includes(value);
 }
 
 /** The tally kinds for a search: every one, those that found nothing and

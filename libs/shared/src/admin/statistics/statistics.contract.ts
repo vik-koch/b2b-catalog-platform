@@ -63,7 +63,18 @@ export const arrivalReportSchema = z
         .object({
           channel: z.enum(ARRIVAL_CHANNELS),
           count,
-          sources: z.array(z.object({ source: z.string(), count }).strict()),
+          sources: z.array(
+            z
+              .object({
+                source: z.string(),
+                count,
+                /** The tagged campaigns among them, the most first. */
+                campaigns: z.array(
+                  z.object({ campaign: z.string(), count }).strict(),
+                ),
+              })
+              .strict(),
+          ),
         })
         .strict(),
     ),

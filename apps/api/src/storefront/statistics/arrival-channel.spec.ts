@@ -1,4 +1,4 @@
-import { arrivalSource } from './arrival-channel';
+import { arrivalSource, campaignOf } from './arrival-channel';
 
 describe('arrivalSource', () => {
   it.each([
@@ -88,5 +88,21 @@ describe('arrivalSource', () => {
       channel: 'direct',
       source: '',
     });
+  });
+});
+
+describe('campaignOf', () => {
+  it('takes the campaign in lower case, so one name is one campaign', () => {
+    expect(campaignOf({ campaign: 'Spring-Sale' })).toBe('spring-sale');
+  });
+
+  it('is none without a tag', () => {
+    expect(campaignOf({})).toBeUndefined();
+  });
+
+  // No browser sends them, and they would bloat the stored key.
+  it('drops control characters, and is none when nothing else is left', () => {
+    expect(campaignOf({ campaign: 'spring\u0000sale' })).toBe('springsale');
+    expect(campaignOf({ campaign: '\u0007' })).toBeUndefined();
   });
 });
