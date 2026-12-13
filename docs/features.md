@@ -282,6 +282,9 @@ compared in [exchange-areas.md](exchange-areas.md).
 - **Works on a phone** — every storefront, account and admin view works on a phone,
   with a bottom tab bar and a search overlay on narrow screens.
   [NFR-SEO-03](requirements.md#nfr-seo-03)
+- **The major browsers** — the storefront in Chrome, Edge, Firefox and Safari, the back office in
+  Chrome, Edge and Firefox, each engine checked on every change.
+  [NFR-SEO-09](requirements.md#nfr-seo-09)
 - **Search-engine friendly** — server-side rendering with full content in the first HTML, a
   sitemap and robots.txt, and listing variants kept out of the index; link previews for
   messengers, structured data for products and the business, and changed pages announced

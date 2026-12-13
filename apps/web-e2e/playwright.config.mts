@@ -61,11 +61,12 @@ export default defineConfig({
       name: 'mobile-chrome',
       use: { ...devices['Pixel 7'] },
     },
+    // NFR-SEO-09 (supported browsers): the other two engines. WebKit runs as
+    // an iPhone, so on the storefront alone: staff work on desktops.
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
     },
-    // Staff work on desktops, so the admin stays off the phone engines.
     {
       name: 'mobile-safari',
       use: { ...devices['iPhone 15'] },
