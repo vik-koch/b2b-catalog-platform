@@ -50,7 +50,7 @@ The floors are WCAG 2.2 AA.
 | What | Floor | Against |
 |---|---|---|
 | Text, except `ink-disabled` | 4.5:1 | every ground it is drawn on |
-| A glyph that identifies a control (an icon button, a chevron), a dot that stands alone, a focus indicator | 3:1 | the ground beside it |
+| A glyph that identifies a control (an icon button, a chevron), the edge of a field or tick box, a dot that stands alone, a focus indicator | 3:1 | the ground beside it |
 | `ink-disabled`, lines, separators, a dot beside its own words | none | |
 
 A state keeps its floor: text that turns `accent` on hover still reaches 4.5:1 on the ground it
@@ -73,6 +73,7 @@ How the defaults meet the floors:
 | White on `danger` / `danger-hover` / `danger-press` | 6.4 / 8.4 / 10.0 |
 | White on `secondary`, the chosen state | 4.7 |
 | A `-dot` on `surface-subtle` (danger, warning, success, info) | 4.6 / 3.1 / 3.1 / 3.9 |
+| `edge-input` on white / on `surface-subtle` | 3.5 / 3.3 |
 | `ink-disabled` on white | 2.6 |
 
 Known exceptions:
@@ -80,10 +81,6 @@ Known exceptions:
 - **The cart's count** is white on `warning-dot`, 3.2:1. The count is the same dot as the
   account's waiting-work marker, and white figures were chosen over dark ones that read as a
   foreign colour in the header.
-- **`edge-strong`**, the edge of a field, is 1.5:1 on white. Read strictly, an edge that
-  identifies a control wants 3:1; the field's label and position identify it here, and a darker
-  edge everywhere is a decision of its own.
-- **An unavailable unit option** differs from an available one by its shade alone.
 
 ## The roles
 
@@ -119,7 +116,8 @@ on the recessed grounds.
 |---|---|---|
 | `edge-subtle` | stone-100 | Rows that repeat: grid and list dividers |
 | `edge` | stone-200 | Structure: card edges, dividers, table rules |
-| `edge-strong` | stone-300 | The edge that makes a control look operable: fields, secondary buttons; breadcrumb separators |
+| `edge-strong` | stone-300 | The edge of a control its words identify: secondary buttons, panels; breadcrumb separators |
+| `edge-input` | stone-450, halfway from 400 to 500 | The edge of a field or tick box, the one thing that shows it is there to type into or tick; a segmented pill too, which sits among fields |
 
 ### Grounds and their states
 

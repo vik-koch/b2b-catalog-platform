@@ -78,8 +78,11 @@ export const themeConfigSchema = z
     inkDisabled: z.string().optional(),
     /** Structural lines: card edges, dividers, table rules. */
     edge: z.string().optional(),
-    /** Control edges: inputs, secondary buttons. */
+    /** Control edges that words identify: secondary buttons, segments. */
     edgeStrong: z.string().optional(),
+    /** The edge of a field or a tick box, which alone shows it is one: 3:1
+     * on the page. */
+    edgeInput: z.string().optional(),
     /** Rows that repeat; `surface` unless set. */
     edgeSubtle: z.string().optional(),
     /** The page, and the level of the white things on it. */

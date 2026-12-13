@@ -38,7 +38,7 @@ describe('Segment', () => {
   it('draws the chosen segment in its group’s tone', async () => {
     const { fixture, group, segment } = await render();
 
-    expect(group.classList).toContain('border-edge-strong');
+    expect(group.classList).toContain('border-edge-input');
     expect(segment.classList).toContain('bg-primary');
     expect(segment.classList).toContain('rounded');
 

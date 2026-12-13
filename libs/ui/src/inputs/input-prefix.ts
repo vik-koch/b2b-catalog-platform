@@ -14,7 +14,7 @@ import { Directive } from '@angular/core';
   selector: '[uiInputPrefix]',
   host: {
     class: `inline-flex items-center rounded-l-md border border-r-0
-            border-edge-strong bg-surface px-3 text-ink-subtle`,
+            border-edge-input bg-surface px-3 text-ink-subtle`,
   },
 })
 export class InputPrefix {}

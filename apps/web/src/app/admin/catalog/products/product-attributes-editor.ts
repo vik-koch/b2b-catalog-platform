@@ -144,7 +144,7 @@ import { ProductAttributesNarrow } from './product-attributes-narrow';
                 <td
                   [attr.data-row]="$index"
                   data-col="0"
-                  class="h-10 border border-edge-strong bg-white px-2 py-1.5
+                  class="h-10 border border-edge-input bg-white px-2 py-1.5
                          leading-6 align-middle wrap-break-word"
                   [class]="
                     cellFocus($index, 0) +
@@ -154,7 +154,7 @@ import { ProductAttributesNarrow } from './product-attributes-narrow';
                 <td
                   [attr.data-row]="$index"
                   data-col="1"
-                  class="h-10 border border-edge-strong bg-white px-2 py-1.5
+                  class="h-10 border border-edge-input bg-white px-2 py-1.5
                          leading-6 align-middle wrap-break-word"
                   [class]="
                     cellFocus($index, 1) +

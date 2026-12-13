@@ -138,8 +138,9 @@ Everything else keeps the app's own default unless set.
 - **The greys** are set one role at a time. The three grounds (`surfaceSubtle`,
   the page; `surface`; `surfaceStrong`) carry their hovers, presses, the chip
   and the loading blocks with them, so a cool palette is about ten keys: the
-  grounds, `ink`, `inkSubtle`, `inkDisabled`, `edge` and `edgeStrong`, and
-  `chip` if the mix of the grounds is not right for it. Written as `#rrggbb`,
+  grounds, `ink`, `inkSubtle`, `inkDisabled`, `edge`, `edgeStrong` and
+  `edgeInput` (a field's edge, which needs 3:1 on the page), and `chip` if the
+  mix of the grounds is not right for it. Written as `#rrggbb`,
   `ink`, `inkSubtle`, `edge`, `surface` and `surfaceSubtle` colour the mails
   too; a mail client reads no other form, so another keeps the mails on the
   defaults.

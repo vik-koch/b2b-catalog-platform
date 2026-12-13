@@ -11,7 +11,7 @@ const track = `relative inline-flex h-6 w-11 shrink-0 cursor-pointer
  */
 const tracks = {
   on: 'bg-primary hover:bg-accent active:bg-primary-press',
-  off: `bg-surface-strong ring-1 ring-edge-strong
+  off: `bg-surface-strong ring-1 ring-edge-input
         hover:bg-accent hover:ring-accent
         active:ring-primary`,
 } as const;
