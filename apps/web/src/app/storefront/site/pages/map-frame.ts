@@ -1,4 +1,12 @@
-import { Component, computed, inject, input } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 
 import { MapEmbed } from '@b2b-catalog-platform/shared/core/site';
@@ -13,13 +21,23 @@ import { STOREFRONT_SITE_TEXT } from '../site-text';
  * consent behind a placeholder. */
 @Component({
   selector: 'app-map-frame',
+  host: {
+    '(document:keydown.tab)': 'noteTab()',
+    '(document:keydown.shift.tab)': 'noteTab()',
+    '(window:blur)': 'followFocus()',
+    '(window:focus)': 'framed.set(false)',
+  },
   imports: [Button],
   template: `
     @if (visible()) {
+      <!-- Focus inside another site's document matches nothing here, not even
+           :focus-within, so the frame's focus is followed by hand. -->
       <iframe
+        #frame
         [src]="safeUrl()"
         [title]="title()"
         class="w-full rounded-lg border border-edge"
+        [class.focus-ring]="framed()"
         [class]="shapeClass()"
         loading="lazy"
         referrerpolicy="strict-origin-when-cross-origin"
@@ -65,6 +83,25 @@ export class MapFrame {
   protected readonly safeUrl = computed(() =>
     this.sanitizer.bypassSecurityTrustResourceUrl(this.map().url),
   );
+
+  private readonly frame = viewChild<ElementRef<HTMLIFrameElement>>('frame');
+  /** Whether the keyboard is inside the map: the page loses focus to it. A
+   * click in loses it too, so only a Tab just before counts, as
+   * :focus-visible would judge it. */
+  protected readonly framed = signal(false);
+  private tabbedAt = -Infinity;
+
+  protected noteTab(): void {
+    this.tabbedAt = performance.now();
+  }
+
+  protected followFocus(): void {
+    const frame = this.frame()?.nativeElement;
+    const tabbed = performance.now() - this.tabbedAt < 500;
+    this.framed.set(
+      tabbed && !!frame && frame.ownerDocument.activeElement === frame,
+    );
+  }
 
   protected readonly visible = computed(
     () => !this.map().consentRequired || this.consent.canUse(),

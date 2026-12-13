@@ -8,6 +8,7 @@ import {
   isNoOpDropTarget,
   moveCategoryEntries,
   resolveDropTarget,
+  siblingPlaces,
 } from './category-tree';
 
 const cat = (
@@ -271,5 +272,23 @@ describe('isNoOpDropTarget', () => {
         depth: 0,
       }),
     ).toBe(false);
+  });
+});
+
+describe('siblingPlaces', () => {
+  it('places each category among its siblings, in tree order', () => {
+    const places = siblingPlaces([
+      cat('b', null, 2),
+      cat('a', null, 1),
+      cat('a2', 'a', 0, 'Zeta'),
+      cat('a1', 'a', 0, 'Alpha'),
+    ]);
+
+    expect(Object.fromEntries(places)).toEqual({
+      a: { index: 0, count: 2 },
+      b: { index: 1, count: 2 },
+      a1: { index: 0, count: 2 },
+      a2: { index: 1, count: 2 },
+    });
   });
 });

@@ -18,6 +18,8 @@ import { HintBadge } from '@b2b-catalog-platform/ui/content/hint-badge';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { chevronDownIcon } from '@b2b-catalog-platform/ui/icons/glyphs/chevron-down';
 import { chevronRightIcon } from '@b2b-catalog-platform/ui/icons/glyphs/chevron-right';
@@ -52,6 +54,8 @@ type RenameTarget =
 @Component({
   selector: 'app-attribute-inventory-page',
   imports: [
+    RovingGroup,
+    RovingItem,
     CancelButton,
     SaveButton,
     PageHeader,
@@ -83,10 +87,12 @@ type RenameTarget =
           <p class="text-sm text-ink-subtle">{{ text.empty }}</p>
         } @else {
           <div class="border-y border-edge">
-            <ul class="divide-y divide-edge">
+            <!-- One stop, the arrows between keys; an opened key's values are
+                 one more. -->
+            <ul uiRovingGroup class="divide-y divide-edge">
               @for (entry of keys.value(); track entry.key) {
                 <!-- scroll-mt clears the sticky header. -->
-                <li [id]="rowId(entry.key)" class="scroll-mt-24">
+                <li uiRovingItem [id]="rowId(entry.key)" class="scroll-mt-24">
                   <div class="py-3">
                     @if (isRenaming({ kind: 'key', key: entry.key })) {
                       <ng-container [ngTemplateOutlet]="form" />
@@ -97,8 +103,9 @@ type RenameTarget =
                         <button
                           recordControl
                           type="button"
-                          class="flex cursor-pointer items-center gap-2
-                                 self-stretch text-left font-medium text-ink
+                          class="focus-box flex cursor-pointer items-center
+                                 gap-2 self-stretch text-left font-medium
+                                 text-ink
                                  hover:text-accent"
                           [attr.aria-expanded]="expanded() === entry.key"
                           (click)="toggle(entry.key)"
@@ -161,6 +168,7 @@ type RenameTarget =
                             <span
                               uiIconButton
                               class="pointer-events-none opacity-40"
+                              role="img"
                               [attr.aria-label]="text.notFilterable"
                               [title]="text.notFilterable"
                             >
@@ -191,9 +199,9 @@ type RenameTarget =
                           {{ adminText.loadError }}
                         </p>
                       } @else if (values.hasValue()) {
-                        <ul class="divide-y divide-edge">
+                        <ul uiRovingGroup class="divide-y divide-edge">
                           @for (value of values.value(); track value.value) {
-                            <li class="py-3">
+                            <li uiRovingItem class="py-3">
                               @if (
                                 isRenaming({
                                   kind: 'value',

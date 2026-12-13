@@ -19,6 +19,8 @@ import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { StatusBadge } from '@b2b-catalog-platform/ui/content/status-badge';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FORM_FIELDS } from '@b2b-catalog-platform/ui/fields/form-fields';
 import { submitAttempt } from '@b2b-catalog-platform/ui/fields/submit-attempt';
@@ -83,6 +85,8 @@ const SCOPE_ROWS: readonly {
 @Component({
   selector: 'app-api-token-list-page',
   imports: [
+    RovingGroup,
+    RovingItem,
     CancelButton,
     SaveButton,
     PageHeader,
@@ -160,9 +164,9 @@ const SCOPE_ROWS: readonly {
       @if (tokens.error()) {
         <p class="text-ink-subtle" role="alert">{{ adminText.loadError }}</p>
       } @else if (tokens.hasValue()) {
-        <div class="divide-y divide-edge border-y border-edge">
+        <div uiRovingGroup class="divide-y divide-edge border-y border-edge">
           @for (token of tokens.value(); track token.id) {
-            <div class="py-3">
+            <div uiRovingItem class="py-3">
               <ui-record-row [stackMeta]="true">
                 <span
                   class="font-medium"

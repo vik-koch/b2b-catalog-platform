@@ -29,6 +29,8 @@ import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { TextButton } from '@b2b-catalog-platform/ui/actions/text-button';
 import { HintBadge } from '@b2b-catalog-platform/ui/content/hint-badge';
 import { injectNarrowScreen } from '@b2b-catalog-platform/ui/core/narrow-screen';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { funnelIcon } from '@b2b-catalog-platform/ui/icons/glyphs/funnel';
 import { plusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/plus';
@@ -39,7 +41,7 @@ import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { ADMIN_CATALOG_TEXT } from '../catalog-text';
-import { DragGrip } from '../ui/drag-grip';
+import { DragGrip, isGripDrop } from '../ui/drag-grip';
 import {
   applyPastedGrid,
   clearRange,
@@ -69,6 +71,8 @@ import { ProductAttributesNarrow } from './product-attributes-narrow';
 @Component({
   selector: 'app-product-attributes-editor',
   imports: [
+    RovingGroup,
+    RovingItem,
     DragGrip,
     Icon,
     IconButton,
@@ -103,8 +107,11 @@ import { ProductAttributesNarrow } from './product-attributes-narrow';
               <th class="w-48"></th>
             </tr>
           </thead>
+          <!-- The rows' controls are one stop after the cells, Up and Down
+               between rows, Left and Right along one. -->
           <tbody
             #grid
+            uiRovingGroup
             cdkDropList
             contenteditable="true"
             class="focus:outline-none"
@@ -196,9 +203,10 @@ import { ProductAttributesNarrow } from './product-attributes-narrow';
                     >
                   }
                   <div class="flex items-center">
-                    <app-drag-grip />
+                    <app-drag-grip uiRovingItem [name]="row.key" />
                     <button
                       uiIconButton
+                      uiRovingItem
                       type="button"
                       [attr.aria-label]="text.addAria"
                       (click)="addBelow($index)"
@@ -207,6 +215,7 @@ import { ProductAttributesNarrow } from './product-attributes-narrow';
                     </button>
                     <button
                       uiIconButton
+                      uiRovingItem
                       variant="danger"
                       type="button"
                       [attr.aria-label]="actionText.remove"
@@ -351,9 +360,7 @@ export class ProductAttributesEditor {
   /** An input's focus outline, inside the cell's border so it never overlaps
    * a neighbour. */
   protected cellFocus(row: number, col: number): string {
-    return this.activeCell() === `${row}:${col}`
-      ? 'outline-1 -outline-offset-1 outline-secondary'
-      : '';
+    return this.activeCell() === `${row}:${col}` ? 'focus-ring-inset' : '';
   }
 
   // --- Undo ----------------------------------------------------------------
@@ -435,7 +442,8 @@ export class ProductAttributesEditor {
     if (event.previousIndex === event.currentIndex) return;
     this.remember();
     this.dropCaret();
-    this.caretPending = { row: event.currentIndex, col: 0 };
+    if (!isGripDrop(event))
+      this.caretPending = { row: event.currentIndex, col: 0 };
     const rows = this.current();
     moveItemInArray(rows, event.previousIndex, event.currentIndex);
     this.valueChange.emit(rows);
@@ -488,6 +496,8 @@ export class ProductAttributesEditor {
         return;
       }
     }
+    // The rows' buttons inside take their own keys: Enter presses them.
+    if (event.target !== event.currentTarget) return;
     if (event.key === 'Enter') {
       event.preventDefault(); // cells are single-line
       return;

@@ -16,7 +16,8 @@ import { gridParam, injectGridNav } from './grid-nav';
   template: `
     <button
       type="button"
-      class="inline-flex cursor-pointer items-center gap-1 hover:text-accent"
+      class="focus-box inline-flex cursor-pointer items-center gap-1
+             hover:text-accent"
       [class.text-ink]="active()"
       (click)="toggle()"
     >

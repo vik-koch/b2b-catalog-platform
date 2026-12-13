@@ -10,7 +10,8 @@ import { Directive } from '@angular/core';
 @Directive({
   selector: '[uiTextButton]',
   host: {
-    class: `cursor-pointer font-medium underline-offset-2 text-primary
+    class: `focus-box cursor-pointer font-medium underline-offset-2
+            text-primary
             hover:text-accent hover:underline`,
   },
 })

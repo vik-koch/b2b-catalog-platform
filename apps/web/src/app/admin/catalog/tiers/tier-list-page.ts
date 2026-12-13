@@ -106,7 +106,7 @@ import { TiersService } from './tiers.service';
         >
           <ng-template #row let-tier>
             <ui-record-row [compact]="true">
-              <app-drag-grip recordControl size="lead" />
+              <app-drag-grip recordControl size="lead" [name]="tier.label" />
               <span class="font-medium text-ink">{{ tier.label }}</span>
               <code class="rounded-sm bg-surface px-1.5 py-0.5 text-xs">
                 {{ tier.key }}

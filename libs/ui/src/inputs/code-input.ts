@@ -19,8 +19,7 @@ const slot = `flex h-12 w-10 items-center justify-center rounded-md border
 
 /** The box the next digit lands in, a refused code, and every other box. */
 const slots = {
-  active: `border-secondary outline outline-1 -outline-offset-1
-           outline-secondary`,
+  active: 'border-primary',
   refused: 'border-danger',
   idle: 'border-edge-strong group-hover:border-accent',
 } as const;
@@ -43,7 +42,9 @@ const slots = {
   template: `
     <!-- Block-level: as an inline box, the caret appearing on focus moved
          everything below it. -->
-    <div class="group relative flex w-fit gap-2">
+    <div
+      class="group relative flex w-fit gap-2 rounded-md field-focus:focus-ring"
+    >
       @for (slot of slots(); track $index) {
         <div aria-hidden="true" [class]="slotClass($index)">
           @if (slot) {

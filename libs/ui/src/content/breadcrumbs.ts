@@ -34,7 +34,7 @@ export interface Crumb {
             <a
               [routerLink]="crumb.link"
               [queryParams]="crumb.queryParams ?? null"
-              class="hover:text-accent"
+              class="focus-box hover:text-accent"
             >
               {{ crumb.label }}
             </a>

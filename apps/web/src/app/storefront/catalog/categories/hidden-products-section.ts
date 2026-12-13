@@ -75,16 +75,20 @@ import {
                         }}</span>
                       }
                     </p>
-                    <h3
-                      class="line-clamp-2 text-sm text-ink-subtle"
-                      [title]="item.name"
+                    <!-- The link holds the clamped heading, as on a tile: a
+                         clamp round the link would cut its focus ring. -->
+                    <a
+                      [routerLink]="['/product', item.slug]"
+                      class="group block"
                     >
-                      <a
-                        [routerLink]="['/product', item.slug]"
-                        class="hover:text-accent"
-                        >{{ item.name }}</a
+                      <h3
+                        class="line-clamp-2 text-sm text-ink-subtle
+                               group-hover:text-accent"
+                        [title]="item.name"
                       >
-                    </h3>
+                        {{ item.name }}
+                      </h3>
+                    </a>
                     <p class="mt-auto pt-2 font-emphasis text-ink-subtle">
                       @if (item.prices; as prices) {
                         {{ prices.piece | price }}

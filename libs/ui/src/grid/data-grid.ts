@@ -21,6 +21,8 @@ import { TextButton } from '../actions/text-button';
 import { COUNT_DOT } from '../content/count-dot';
 import { fill } from '../core/fill';
 import { injectNarrowScreen, NarrowBreakpoint } from '../core/narrow-screen';
+import { RovingGroup } from '../core/roving-group';
+import { RovingItem } from '../core/roving-item';
 import { ErrorText } from '../fields/error-text';
 import { funnelIcon } from '../icons/glyphs/funnel';
 import { Icon } from '../icons/icon';
@@ -78,6 +80,8 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
     Icon,
     Popover,
     ErrorText,
+    RovingGroup,
+    RovingItem,
   ],
   template: `
     @if (narrow()) {
@@ -102,11 +106,16 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
              Absent when empty: two borders with nothing between read as one. -->
         @if (rows().length) {
           <ul
+            uiRovingGroup
             class="divide-y divide-edge border-y border-edge"
             [attr.aria-busy]="busy() ? 'true' : null"
           >
             @for (row of rows(); track trackBy()(row)) {
-              <li class="py-3" [class]="rowClass()(row)">
+              <li
+                uiRovingItem
+                class="py-3"
+                [class]="rowClass()(row) + ' ' + rowRing"
+              >
                 <ng-container
                   [ngTemplateOutlet]="card().template"
                   [ngTemplateOutletContext]="{ $implicit: row }"
@@ -183,7 +192,9 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
               </div>
             </div>
           }
-          <div class="overflow-x-auto">
+          <!-- The padding, given back by the margin, is the edge columns'
+               focus ring room: the scroller clips. -->
+          <div class="-m-1 overflow-x-auto p-1">
             <!-- Rendered without rows too: its header holds the filters that
                emptied it. -->
             <table
@@ -272,7 +283,8 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
 
                       <!-- A boundary trades width between its neighbours, so the
                          table never outgrows the page; only between two
-                         flexible columns. -->
+                         flexible columns. Focused, the line itself thickens:
+                         a ring round the 12px strip read as a stray box. -->
                       @if (widths() && handleAt()[$index] >= 0) {
                         <div
                           role="separator"
@@ -280,8 +292,12 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
                           tabindex="0"
                           class="group/handle absolute top-0 right-0 z-10 flex
                                  h-full w-3 translate-x-1/2 cursor-col-resize
-                                 touch-none items-stretch justify-center"
+                                 touch-none items-stretch justify-center
+                                 focus-visible:outline-none"
                           [attr.aria-label]="resizeLabel(column)"
+                          aria-valuemin="0"
+                          aria-valuemax="100"
+                          [attr.aria-valuenow]="handleValue(handleAt()[$index])"
                           [title]="gridText.resizeColumn"
                           (pointerdown)="startDrag($event, handleAt()[$index])"
                           (dblclick)="resetWidths()"
@@ -290,7 +306,8 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
                           <span
                             class="w-px bg-transparent
                                    group-hover/handle:bg-edge-strong
-                                   group-focus/handle:bg-accent"
+                                   group-focus-visible/handle:w-0.5
+                                   group-focus-visible/handle:bg-primary"
                           ></span>
                         </div>
                       }
@@ -298,11 +315,17 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
                   }
                 </tr>
               </thead>
-              <tbody class="divide-y divide-edge-subtle">
+              <!-- One stop, the arrows between rows; a row is entered at its
+                   title and wears its ring. -->
+              <tbody uiRovingGroup class="divide-y divide-edge-subtle">
                 @for (row of rows(); track trackBy()(row)) {
                   @let message = rowError()(row);
                   <!-- The line under the row joins it: no divider between. -->
-                  <tr [class]="rowClasses(row)" [class.border-b-0]="!!message">
+                  <tr
+                    uiRovingItem
+                    [class]="rowClasses(row) + ' ' + rowRing"
+                    [class.border-b-0]="!!message"
+                  >
                     <ng-container
                       [ngTemplateOutlet]="cells().template"
                       [ngTemplateOutletContext]="{ $implicit: row }"
@@ -330,6 +353,11 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
   `,
 })
 export class DataGrid<T> {
+  /** Drawn in: the table's scroller and the list's hairlines are flush with
+   * the row, and would clip or cross a ring outside it. */
+  protected readonly rowRing = `has-[[data-card-entry]:focus-visible]:focus-ring-inset
+    [&_[data-card-entry]:focus-visible]:outline-none`;
+
   private readonly store = inject(GridWidthsStore);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
@@ -556,6 +584,13 @@ export class DataGrid<T> {
   protected rowClasses(row: T): string {
     const own = this.rowClass()(row);
     return this.muted()(row) ? `${own} ${MUTED_CELLS}` : own;
+  }
+
+  /** A focusable separator states where it stands: the share of the flexible
+   * columns' room held by the column before it, in percent. */
+  protected handleValue(index: number): number {
+    const share = this.widths()?.[this.keys()[index]] ?? 0;
+    return Math.round(share * 100);
   }
 
   protected resizeLabel(column: GridColumn): string {

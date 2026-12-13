@@ -19,6 +19,8 @@ import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { HintBadge } from '@b2b-catalog-platform/ui/content/hint-badge';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { funnelIcon } from '@b2b-catalog-platform/ui/icons/glyphs/funnel';
 import { pencilIcon } from '@b2b-catalog-platform/ui/icons/glyphs/pencil';
@@ -48,6 +50,8 @@ import { AttributeRowMarks } from './attribute-hints';
 @Component({
   selector: 'app-product-attributes-narrow',
   imports: [
+    RovingGroup,
+    RovingItem,
     CancelButton,
     DragGrip,
     Icon,
@@ -64,13 +68,14 @@ import { AttributeRowMarks } from './attribute-hints';
   ],
   template: `
     <ul
+      uiRovingGroup
       class="max-w-xl divide-y divide-edge border-y border-edge"
       cdkDropList
       [cdkDropListDisabled]="editing() !== null"
       (cdkDropListDropped)="onDrop($event)"
     >
       @for (row of rows(); track $index) {
-        <li class="py-3" cdkDrag [cdkDragData]="row">
+        <li uiRovingItem class="py-3" cdkDrag [cdkDragData]="row">
           @let mark = marks()[$index];
           @if (editing() === $index) {
             <form uiRecordFields (submit)="commit($event)">
@@ -117,7 +122,7 @@ import { AttributeRowMarks } from './attribute-hints';
             </form>
           } @else {
             <ui-record-row>
-              <app-drag-grip recordControl size="lead" />
+              <app-drag-grip recordControl size="lead" [name]="row.key" />
               <span
                 class="font-medium wrap-break-word text-ink"
                 [class.text-ink-subtle]="row.key.trim() === ''"

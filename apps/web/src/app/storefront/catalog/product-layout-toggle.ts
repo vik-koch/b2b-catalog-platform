@@ -2,6 +2,8 @@ import { Component, inject } from '@angular/core';
 
 import { Segment } from '@b2b-catalog-platform/ui/choices/segment';
 import { SegmentGroup } from '@b2b-catalog-platform/ui/choices/segment-group';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { layoutGridIcon } from '@b2b-catalog-platform/ui/icons/glyphs/layout-grid';
 import { layoutListIcon } from '@b2b-catalog-platform/ui/icons/glyphs/layout-list';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
@@ -18,10 +20,11 @@ import { ProductLayoutService } from './product-layout';
   // own container at LISTING_NARROW, not to `sm`: the two disagree by the
   // frame's padding and the scrollbar.
   host: { class: 'hidden @min-[38rem]/listing:block' },
-  imports: [Icon, Segment, SegmentGroup],
+  imports: [Icon, RovingGroup, RovingItem, Segment, SegmentGroup],
   template: `
     <div
       uiSegmentGroup
+      uiRovingGroup
       tone="neutral"
       role="group"
       class="h-8 items-center"
@@ -31,6 +34,8 @@ import { ProductLayoutService } from './product-layout';
         <button
           type="button"
           uiSegment
+          uiRovingItem
+          [current]="chosen() === option.layout"
           [state]="chosen() === option.layout ? 'selected' : 'available'"
           class="flex h-full items-center px-2"
           [attr.aria-pressed]="chosen() === option.layout"

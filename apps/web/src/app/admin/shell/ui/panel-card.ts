@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 
 import { Card } from '@b2b-catalog-platform/ui/content/card';
 import { SectionTitle } from '@b2b-catalog-platform/ui/content/section-title';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { Glyph } from '@b2b-catalog-platform/ui/icons/glyph';
 
 /**
@@ -11,7 +12,7 @@ import { Glyph } from '@b2b-catalog-platform/ui/icons/glyph';
  */
 @Component({
   selector: 'app-panel-card',
-  imports: [Card, SectionTitle],
+  imports: [RovingGroup, Card, SectionTitle],
   host: { class: 'block' },
   template: `
     <section>
@@ -20,8 +21,10 @@ import { Glyph } from '@b2b-catalog-platform/ui/icons/glyph';
       </h2>
       <!-- overflow-hidden: a row's square hover ground would paint over the
            card's corners. -->
+      <!-- One stop per card, the arrows between its rows. -->
       <ul
         uiCard
+        uiRovingGroup
         [padded]="false"
         class="divide-y divide-edge overflow-hidden"
         [attr.aria-labelledby]="headingId()"

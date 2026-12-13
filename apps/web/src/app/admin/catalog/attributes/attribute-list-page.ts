@@ -136,7 +136,11 @@ const blankAttribute = (): AttributeDraft => ({
           <ng-template #row let-definition>
             <ui-record-row [compact]="true">
               <!-- The order is the filter panel's and nothing else. -->
-              <app-drag-grip recordControl size="lead" />
+              <app-drag-grip
+                recordControl
+                size="lead"
+                [name]="definition.name"
+              />
               <span class="font-medium text-ink">
                 {{ definition.name }}
               </span>

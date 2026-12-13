@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { MapEmbed } from '@b2b-catalog-platform/shared/core/site';
@@ -50,8 +51,43 @@ async function render(map: MapEmbed, consent: ConsentState = {}) {
   return fixture.nativeElement as HTMLElement;
 }
 
+/** The page losing focus to the frame, as a Tab into another site's map
+ * does; `tabbed` presses the key first. */
+async function focusFrame(el: HTMLElement, tabbed: boolean) {
+  const iframe = el.querySelector('iframe') as HTMLIFrameElement;
+  document.body.appendChild(el);
+  if (tabbed) {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+  }
+  Object.defineProperty(document, 'activeElement', {
+    configurable: true,
+    get: () => iframe,
+  });
+  window.dispatchEvent(new Event('blur'));
+  await TestBed.inject(ApplicationRef).whenStable();
+  delete (document as { activeElement?: unknown }).activeElement;
+  return iframe;
+}
+
 describe('MapFrame', () => {
   beforeEach(() => localStorage.clear());
+
+  // Focus inside another site's frame matches no selector on this page.
+  it('rings the frame when the keyboard moves into it', async () => {
+    const el = await render({ url: 'https://maps.example/x' });
+
+    const iframe = await focusFrame(el, true);
+
+    expect(iframe.classList).toContain('focus-ring');
+  });
+
+  it('leaves a frame clicked into without a ring', async () => {
+    const el = await render({ url: 'https://maps.example/x' });
+
+    const iframe = await focusFrame(el, false);
+
+    expect(iframe.classList).not.toContain('focus-ring');
+  });
 
   it('renders a no-consent map as an iframe bound to the configured URL', async () => {
     const el = await render({ url: 'https://maps.example/x' });

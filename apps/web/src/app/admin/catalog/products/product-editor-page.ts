@@ -394,6 +394,7 @@ interface ProductDraft {
           <span uiFieldLabel>{{ product.description }}</span>
           <app-rich-text-editor
             preset="product"
+            [label]="product.description"
             [value]="description()"
             (contentChange)="description.set($event)"
           />

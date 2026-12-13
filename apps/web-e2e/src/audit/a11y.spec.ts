@@ -5,13 +5,15 @@ import { openRoute } from './open-route';
 import { AUDIT_ROUTES, stateFile } from './routes';
 
 /*
- * The axe findings per audited page against WCAG 2.1 A and AA, kept as a text
+ * The axe findings per audited page against WCAG 2.2 A and AA, kept as a text
  * baseline in tmp/baselines/a11y/. A run that adds a finding fails with the
  * line it added; one that fixes a finding fails too, until the baseline is
  * retaken, so progress is recorded rather than assumed.
  */
 
-const WCAG_21_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+// 2.2 adds one rule axe can judge, target size (2.5.8); the rest of 2.2 is
+// checked by hand.
+const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 /** What axe measured, for a contrast finding: the colour decision it needs. */
 function measured(node: { any: { data?: unknown }[] }): string {
@@ -46,7 +48,7 @@ for (const route of AUDIT_ROUTES) {
       const { violations } = await excluded
         .reduce(
           (builder, selector) => builder.exclude(selector),
-          new AxeBuilder({ page }).withTags(WCAG_21_AA),
+          new AxeBuilder({ page }).withTags(WCAG_22_AA),
         )
         .analyze();
       const report = violations

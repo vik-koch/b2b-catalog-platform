@@ -32,6 +32,8 @@ import {
   Breadcrumbs,
   Crumb,
 } from '@b2b-catalog-platform/ui/content/breadcrumbs';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { disclosureState } from '@b2b-catalog-platform/ui/disclosure/disclosure-state';
 import { ShowMoreToggle } from '@b2b-catalog-platform/ui/disclosure/show-more-toggle';
 
@@ -128,6 +130,8 @@ interface Listing {
     HiddenProductsSection,
     NotFoundView,
     LoadErrorView,
+    RovingGroup,
+    RovingItem,
   ],
   template: `
     <!-- Everything inside measures this container, not the window, so all
@@ -209,20 +213,13 @@ interface Listing {
             <div class="mt-6">
               <ul
                 #subsList
+                uiRovingGroup
                 [id]="subsListId"
                 [class]="subsListClass()"
                 [style.--subs-full]="subsFullHeight()"
               >
                 @for (sub of data.subcategories; track sub.slug) {
-                  <li class="relative">
-                    @if (editControls(); as editText) {
-                      <app-edit-actions
-                        variant="tile"
-                        [editLink]="['/admin/categories', sub.slug, 'edit']"
-                        [editParams]="editorFrom()"
-                        [editLabel]="editText.editCategory"
-                      />
-                    }
+                  <li uiRovingItem class="relative">
                     <!-- Sort and selection go down too, as much of the
                          selection as the subcategory offers; a chip it leaves
                          empty is greyed and leads in unfiltered. -->
@@ -234,6 +231,16 @@ interface Listing {
                         attr: sub.count && sub.attr.length ? sub.attr : null,
                       }"
                     />
+                    <!-- Pinned to the corner; after the chip, the entry, so
+                         Tab reaches it from there. -->
+                    @if (editControls(); as editText) {
+                      <app-edit-actions
+                        variant="tile"
+                        [editLink]="['/admin/categories', sub.slug, 'edit']"
+                        [editParams]="editorFrom()"
+                        [editLabel]="editText.editCategory"
+                      />
+                    }
                   </li>
                 }
               </ul>

@@ -20,7 +20,9 @@ const rows = {
 
 const rowMotion = 'transition-[grid-template-rows] duration-200 ease-out';
 
-const content = 'min-h-0 overflow-hidden';
+/** Clipped for the opening; the side padding, given back by the margin, is a
+ * focus ring's room. Not top and bottom, where a closed row would keep it. */
+const content = '-mx-1.5 min-h-0 overflow-hidden px-1.5';
 
 const contents = {
   open: 'visible',

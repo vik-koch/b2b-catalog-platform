@@ -28,7 +28,7 @@ const base = `peer w-full appearance-none pl-9
  * Only WebKit exposes the segments; elsewhere this is inert.
  */
 const segments =
-  '[&::-webkit-datetime-edit-day-field:focus,&::-webkit-datetime-edit-month-field:focus,&::-webkit-datetime-edit-year-field:focus]:bg-secondary [&::-webkit-datetime-edit-day-field:focus,&::-webkit-datetime-edit-month-field:focus,&::-webkit-datetime-edit-year-field:focus]:text-white';
+  '[&::-webkit-datetime-edit-day-field:focus,&::-webkit-datetime-edit-month-field:focus,&::-webkit-datetime-edit-year-field:focus]:bg-primary [&::-webkit-datetime-edit-day-field:focus,&::-webkit-datetime-edit-month-field:focus,&::-webkit-datetime-edit-year-field:focus]:text-white';
 
 /**
  * An empty field hides the engine's own placeholder (different in every
@@ -60,14 +60,15 @@ const tappable = 'cursor-pointer select-none';
          opens the picker; opening it on every click made the field impossible
          to type in. Under a finger, a tap anywhere opens the picker: a segment
          is too small a target. The glyph is a pointer affordance only, so it
-         is out of the tab order and unnamed. -->
+         is out of the tab order and unnamed. Above the field, which a focus
+         raises over its neighbours. -->
     <div class="relative flex items-center">
       <button
         type="button"
         tabindex="-1"
         aria-hidden="true"
-        class="absolute left-2 flex cursor-pointer items-center justify-center
-               rounded-sm p-1 text-ink-subtle transition-colors
+        class="absolute left-2 z-2 flex cursor-pointer items-center
+               justify-center rounded-sm p-1 text-ink-subtle transition-colors
                hover:text-accent"
         (click)="openPicker(dateInput()?.nativeElement)"
       >

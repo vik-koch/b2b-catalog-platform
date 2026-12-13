@@ -60,14 +60,18 @@ import { headerContact } from './contact-mark';
         class="flex mt-2 h-8 w-full items-center justify-between gap-4 px-4
                sm:hidden"
       >
-        <a [routerLink]="'/'" [attr.aria-label]="homeLabel" class="shrink-0">
+        <a
+          [routerLink]="'/'"
+          [attr.aria-label]="homeLabel"
+          class="focus-box shrink-0"
+        >
           <span
             aria-hidden="true"
             class="logo-mark block h-8"
             [style.aspect-ratio]="logoRatio"
           ></span>
         </a>
-        <app-contact-info class="-mr-2 min-w-0 flex-1 justify-end" />
+        <app-contact-info class="min-w-0 flex-1 justify-end" />
       </div>
 
       <!-- The utility bar: the links keep their width, the pills take the
@@ -94,7 +98,7 @@ import { headerContact } from './contact-mark';
             }
           </nav>
           @if (contact.length) {
-            <app-contact-info class="min-w-0 flex-1 justify-end pr-1" />
+            <app-contact-info class="min-w-0 flex-1 justify-end" />
           }
         </div>
       </div>
@@ -108,7 +112,7 @@ import { headerContact } from './contact-mark';
         <a
           [routerLink]="'/'"
           [attr.aria-label]="homeLabel"
-          class="hidden sm:block"
+          class="focus-box hidden sm:block"
         >
           <span
             aria-hidden="true"

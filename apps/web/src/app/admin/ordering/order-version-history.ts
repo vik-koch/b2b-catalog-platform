@@ -126,8 +126,10 @@ import { OrderAdjustChanges, OrderChange } from './ui/order-adjust-changes';
                        are twenty whole-order diffs. -->
                   @if (entry.kind === 'adjustment') {
                     <div class="mt-2">
+                      <!-- Across its panel, so its ring is drawn inside. -->
                       <ui-disclosure-toggle
-                        class="-mx-4 block"
+                        class="-mx-4 block
+                               [&>button:focus-visible]:focus-ring-inset"
                         [label]="text.changes"
                         [open]="diffOpen().has(entry.number)"
                         [panelId]="diffPanelId(entry.number)"

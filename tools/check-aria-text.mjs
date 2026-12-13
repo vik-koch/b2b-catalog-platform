@@ -8,10 +8,12 @@
  * key is put on screen, so this follows every read of one in the web app and
  * fails on any that does not end where only assistive technology reads it:
  *
- * - an `aria-label`-like binding, or a component input that only renders one
+ * - an `aria-label`-like binding, in a template or a `host`, or a component
+ *   input that only renders one
  *   (`ariaLabel`, `searchLabel`, the `label` of a `ui-switch` or an
  *   `app-switch-card`);
- * - an interpolation inside a `sr-only` element;
+ * - an interpolation inside a `sr-only` element, or the message of a live
+ *   announcer's `announce(…)`;
  * - a config field that only renders one (`ariaLabel`, `srLabel`,
  *   `clearLabel`), or one named `…Aria` itself, which carries the promise on
  *   to wherever it is read: the UI library's reads are checked too;
@@ -81,6 +83,13 @@ function templatePlace({ source, templates }, at) {
   return 'shown';
 }
 
+/** A member read by a `host` binding: `'[attr.aria-label]': 'name()'`. */
+function hostReads({ source }, name) {
+  return [...source.matchAll(/'\[([\w.-]+)\]':\s*'([^']*)'/g)]
+    .filter(([, , expression]) => new RegExp(`\\b${name}\\b`).test(expression))
+    .map(([, binding]) => (ARIA_BINDINGS.has(binding) ? 'aria' : 'shown'));
+}
+
 /** The class member a code position belongs to. */
 function memberAt(source, at) {
   for (const line of source.slice(0, at).split('\n').reverse()) {
@@ -96,10 +105,12 @@ function memberAt(source, at) {
 /** Every template read of a member: in its own file, or failing that in any
  * file, for a helper class other components call. */
 function memberReads(name, own) {
-  const readsIn = (unit) =>
-    [...unit.source.matchAll(new RegExp(`\\b${name}\\b`, 'g'))]
+  const readsIn = (unit) => [
+    ...[...unit.source.matchAll(new RegExp(`\\b${name}\\b`, 'g'))]
       .map((match) => templatePlace(unit, match.index))
-      .filter(Boolean);
+      .filter(Boolean),
+    ...hostReads(unit, name),
+  ];
   const reads = readsIn(own);
   return reads.length ? reads : files.flatMap(readsIn);
 }
@@ -119,6 +130,13 @@ for (const unit of files) {
       source.slice(source.lastIndexOf('\n', match.index), match.index),
     )?.[1];
     if (field && (ARIA_FIELDS.has(field) || /Aria$/.test(field))) continue;
+    // Handed to a live announcer, which only reads it out.
+    if (
+      /\.announce\(\s*(?:fillText\(\s*)?[\w.]*$/.test(
+        source.slice(0, match.index),
+      )
+    )
+      continue;
     const member = memberAt(source, match.index);
     const reads = member ? memberReads(member, unit) : [];
     if (reads.length === 0 || reads.some((read) => read !== 'aria')) {

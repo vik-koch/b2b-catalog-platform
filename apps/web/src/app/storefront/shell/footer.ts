@@ -186,7 +186,7 @@ export class Footer {
   protected readonly column = `flex-[1_1_max-content]
                                md:min-w-[calc(50%-1rem)]
                                lg:min-w-0 lg:flex-initial`;
-  protected readonly link = 'transition-colors hover:text-accent';
+  protected readonly link = 'focus-box transition-colors hover:text-accent';
 
   /** The range ends this year, so nothing needs updating in January. */
   protected readonly copyright = this.buildCopyright();

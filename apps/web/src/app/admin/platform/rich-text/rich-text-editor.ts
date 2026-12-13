@@ -26,6 +26,8 @@ import {
 } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { injectNarrowScreen } from '@b2b-catalog-platform/ui/core/narrow-screen';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { Hint } from '@b2b-catalog-platform/ui/fields/hint';
@@ -70,6 +72,8 @@ interface ToolbarAction {
 @Component({
   selector: 'app-rich-text-editor',
   imports: [
+    RovingGroup,
+    RovingItem,
     Icon,
     Button,
     DialogActions,
@@ -86,16 +90,18 @@ interface ToolbarAction {
          own top corners instead. -->
     <div
       class="rounded-md border border-edge-strong bg-white
-             focus-within:outline-1 focus-within:-outline-offset-1
-             focus-within:outline-secondary"
+             focus-within:focus-edge
+             field-focus:focus-ring"
     >
       <!-- Sticks under the header while the box is on screen, so a long page
            body never sends the author back up for a button. The panels hang
            off it for the same reason: they belong to the toolbar's buttons,
            not to the top of a document that may be a screen away. -->
       <div [class]="toolbarClass()">
+        <!-- One stop, the arrows along it, as a toolbar is. -->
         <div
           role="toolbar"
+          uiRovingGroup
           [attr.aria-label]="text.toolbar.labelAria"
           class="flex flex-wrap items-center gap-0.5 rounded-t-md border-b
                  border-edge bg-surface p-1.5"
@@ -103,6 +109,7 @@ interface ToolbarAction {
           @for (action of visibleActions(); track action.id) {
             <button
               type="button"
+              uiRovingItem
               [attr.aria-label]="action.label"
               [attr.title]="action.label"
               [attr.aria-pressed]="activeIds().includes(action.id)"
@@ -245,9 +252,11 @@ interface ToolbarAction {
 
       <div class="mt-3">
         <span uiFieldLabel>{{ image.alignLabel }}</span>
-        <div class="flex gap-1">
+        <div uiRovingGroup class="flex gap-1">
           <button
             type="button"
+            uiRovingItem
+            [current]="imageAlign() === null"
             [class]="alignButtonClass(imageAlign() === null)"
             (click)="setImageAlign(null)"
           >
@@ -256,6 +265,8 @@ interface ToolbarAction {
           @for (a of alignments; track a) {
             <button
               type="button"
+              uiRovingItem
+              [current]="imageAlign() === a"
               [class]="alignButtonClass(imageAlign() === a)"
               (click)="setImageAlign(a)"
             >
@@ -368,6 +379,10 @@ export class RichTextEditor {
   /** `product` drops headings, links and images (PRODUCT_RICH_TEXT_TAGS) from
    * the toolbar and the schema alike. */
   readonly preset = input<'page' | 'product'>('page');
+
+  /** The document's name for a screen reader: the editing area is a textbox
+   * no `<label>` can point at. */
+  readonly label = input.required<string>();
 
   /** Toolbar buttons the product preset hides (everything else stays). */
   private readonly productHiddenIds = [
@@ -548,6 +563,7 @@ export class RichTextEditor {
             RichTextImage.configure({ inline: false, allowBase64: false }),
           ],
       editorProps: {
+        attributes: () => ({ 'aria-label': this.label() }),
         // Pasted or dropped image files go through the media store, or the
         // browser inserts a blob URL that dies with the tab. Swallowed entirely
         // in the product preset, whose schema has no image node.

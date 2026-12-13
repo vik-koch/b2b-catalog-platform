@@ -14,10 +14,11 @@ import {
 } from '@b2b-catalog-platform/shared/admin/catalog';
 import { ACCEPTED_IMAGE_MIME_TYPES } from '@b2b-catalog-platform/shared/platform';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { cropIcon } from '@b2b-catalog-platform/ui/icons/glyphs/crop';
-import { gripVerticalIcon } from '@b2b-catalog-platform/ui/icons/glyphs/grip-vertical';
 import { imagePlusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/image-plus';
 import { trash2Icon } from '@b2b-catalog-platform/ui/icons/glyphs/trash-2';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
@@ -30,6 +31,7 @@ import { ADMIN_TEXT } from '../../../platform/config/admin-text';
 import { SHARED_TEXT } from '../../../platform/config/shared-text';
 import { ImageFramerService } from '../../platform/media/image-framer.service';
 import { ADMIN_CATALOG_TEXT } from '../catalog-text';
+import { DragGrip } from '../ui/drag-grip';
 import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
 
 /**
@@ -41,6 +43,8 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
 @Component({
   selector: 'app-product-image-gallery',
   imports: [
+    RovingGroup,
+    RovingItem,
     Icon,
     CdkDropList,
     CdkDrag,
@@ -52,52 +56,62 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
     SelectInput,
     ErrorText,
     DropZone,
+    DragGrip,
   ],
   template: `
     <fieldset class="max-w-xl">
       <legend uiFieldLabel>{{ text.heading }}</legend>
 
       <ul
+        uiRovingGroup
         class="flex flex-wrap items-stretch gap-3.5"
         cdkDropList
         cdkDropListOrientation="mixed"
         (cdkDropListDropped)="onDrop($event)"
       >
         @for (image of value(); track image.thumb) {
-          <li cdkDrag [cdkDragData]="image" class="flex w-26 flex-col gap-1.5">
+          <li
+            cdkDrag
+            uiRovingItem
+            [cdkDragData]="image"
+            class="flex w-26 flex-col gap-1.5"
+          >
             <!-- A caret, not a full-size box: it reads as "drops here". -->
             <div
               *cdkDragPlaceholder
               class="h-26 w-1 self-center rounded-full bg-primary"
             ></div>
+            <!-- Unclipped, so the grip's menu can hang below; the photo and
+                 the bar round their own corners. -->
             <div
               cdkDragHandle
-              class="relative size-26 cursor-grab overflow-hidden rounded-md
-                     border border-edge bg-white
+              class="relative size-26 cursor-grab rounded-md border
+                     border-edge bg-white
                      active:cursor-grabbing"
               [attr.aria-label]="adminText.actions.reorder"
             >
               <img
                 [src]="image.thumb"
                 alt=""
-                class="pointer-events-none size-full bg-white object-contain"
+                class="pointer-events-none size-full rounded-md bg-white
+                       object-contain"
               />
+              <!-- Its buttons ring in white: primary is lost on the dark bar. -->
               <div
                 class="absolute inset-x-0 bottom-0 flex justify-between
-                       bg-black/45 p-1"
+                       rounded-b-md bg-black/45 p-1"
               >
-                <span class="p-1.5 inline-flex text-white/70 md:p-1">
-                  <ui-icon
-                    [glyph]="gripVerticalIcon"
-                    class="size-5 md:size-4"
-                  />
-                </span>
+                <app-drag-grip
+                  buttonClass="text-white/70! hover:text-white!
+                               focus-visible:outline-white"
+                />
                 <span class="flex">
                   <button
                     type="button"
-                    class="cursor-pointer p-1.5 inline-flex items-center
-                           justify-center text-white/90
+                    class="cursor-pointer rounded-md p-1.5 inline-flex
+                           items-center justify-center text-white/90
                            hover:text-white
+                           focus-visible:outline-white
                            disabled:cursor-not-allowed disabled:text-white/40
                            md:p-1"
                     [attr.aria-label]="text.reframe"
@@ -109,9 +123,10 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
                   </button>
                   <button
                     type="button"
-                    class="cursor-pointer p-1.5 inline-flex items-center
-                           justify-center text-white/90
+                    class="cursor-pointer rounded-md p-1.5 inline-flex
+                           items-center justify-center text-white/90
                            hover:text-white
+                           focus-visible:outline-white
                            md:p-1"
                     [attr.aria-label]="actionText.remove"
                     (click)="remove($index)"
@@ -183,7 +198,6 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
 })
 export class ProductImageGallery {
   protected readonly cropIcon = cropIcon;
-  protected readonly gripVerticalIcon = gripVerticalIcon;
   protected readonly imagePlusIcon = imagePlusIcon;
   protected readonly trash2Icon = trash2Icon;
   private readonly uploads = inject(CatalogUploadsService);

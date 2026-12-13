@@ -8,12 +8,17 @@ import { computed, Directive, input } from '@angular/core';
  */
 const rest = 'ring-1 ring-edge';
 
+/** A focus ring clears the frame's own ring, which is outside the box, by the
+ * usual gap rather than touching it. */
+const focus = '[--focus-offset:4px]';
+
 /**
  * The chosen one of several, heavier as well as coloured, so it is found on a
  * page of photos that may share the colour. It grows outwards, so the photo
- * inside keeps its size.
+ * inside keeps its size. Secondary, the chosen state's colour, so it never
+ * reads as the focus ring beyond it, which is primary.
  */
-const selected = 'bg-primary ring-2 ring-primary';
+const selected = 'bg-secondary ring-2 ring-secondary';
 
 const pressable = 'hover:bg-accent hover:ring-accent';
 
@@ -34,6 +39,6 @@ export class Frame {
 
   protected readonly classes = computed(
     () =>
-      `${this.selected() ? selected : rest} ${this.pressable() ? pressable : ''}`,
+      `${focus} ${this.selected() ? selected : rest} ${this.pressable() ? pressable : ''}`,
   );
 }

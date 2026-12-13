@@ -51,6 +51,9 @@ export const sharedTextShape = {
   /** The anti-spam decoy field's label: off screen and never read out, but
    * a bot reads it, so it is in the shop's language. */
   honeypot: z.string(),
+  /** The page's first link, shown when tabbed to: past the header to the
+   * page's own content. */
+  skipToContent: z.string(),
   /** The toggle under a list or a description that is cut short. */
   showMore: z.string(),
   showLess: z.string(),

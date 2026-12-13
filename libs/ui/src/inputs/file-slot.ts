@@ -1,6 +1,7 @@
 import {
   booleanAttribute,
   Component,
+  computed,
   ElementRef,
   input,
   output,
@@ -13,6 +14,8 @@ import { uploadIcon } from '../icons/glyphs/upload';
 import { Icon } from '../icons/icon';
 import { DropZone } from './drop-zone';
 import { FileTarget } from './file-target';
+
+let nextId = 0;
 
 /**
  * A place for one file: a drop zone while empty, the file's row once filled,
@@ -59,7 +62,7 @@ import { FileTarget } from './file-target';
         uiDropZone
         class="h-15.5 w-full flex-row gap-2 text-sm font-medium"
         [attr.id]="controlId()"
-        [attr.aria-labelledby]="labelledBy()"
+        [attr.aria-labelledby]="name()"
         [attr.aria-describedby]="describedBy()"
         [uiFileTarget]="accept()"
         [disabled]="busy()"
@@ -67,7 +70,9 @@ import { FileTarget } from './file-target';
         (filesReceived)="take($event[0])"
       >
         <ui-icon [glyph]="uploadIcon" class="size-4" />
-        {{ showBusy() ? busyLabel() : chooseLabel() }}
+        <span [id]="textId">{{
+          showBusy() ? busyLabel() : chooseLabel()
+        }}</span>
       </button>
     }
   `,
@@ -87,6 +92,13 @@ export class FileSlot {
   readonly controlId = input<string>();
   readonly labelledBy = input<string>();
   readonly describedBy = input<string>();
+
+  protected readonly textId = `file-slot-text-${nextId++}`;
+  /** The field's label, then the button's own words: a name that leaves out
+   * what the button says fails a voice command naming it (WCAG 2.5.3). */
+  protected readonly name = computed(() =>
+    [this.labelledBy(), this.textId].filter(Boolean).join(' '),
+  );
 
   readonly picked = output<File>();
 

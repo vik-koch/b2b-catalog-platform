@@ -27,6 +27,8 @@ import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { funnelIcon } from '@b2b-catalog-platform/ui/icons/glyphs/funnel';
 import { pencilIcon } from '@b2b-catalog-platform/ui/icons/glyphs/pencil';
@@ -53,6 +55,7 @@ import {
   isNoOpDropTarget,
   moveCategoryEntries,
   resolveDropTarget,
+  siblingPlaces,
 } from './category-tree';
 
 /** Pixels per tree level, for the rows and the drop line alike. */
@@ -71,6 +74,8 @@ const EDGE_SLACK = 24;
 @Component({
   selector: 'app-category-list-page',
   imports: [
+    RovingGroup,
+    RovingItem,
     DragGrip,
     PageHeader,
     RouterLink,
@@ -162,8 +167,10 @@ const EDGE_SLACK = 24;
           <p class="text-ink-subtle">{{ text.empty }}</p>
         } @else {
           <div class="relative">
+            <!-- One stop, the arrows between rows. -->
             <ul
               #list
+              uiRovingGroup
               cdkDropList
               cdkDropListSortingDisabled
               [cdkDropListDisabled]="busy()"
@@ -175,6 +182,7 @@ const EDGE_SLACK = 24;
               ) {
                 <li
                   cdkDrag
+                  uiRovingItem
                   [cdkDragData]="node"
                   [class.opacity-40]="draggedSubtreeIds().has(node.category.id)"
                   (cdkDragStarted)="dragging.set(node)"
@@ -188,12 +196,21 @@ const EDGE_SLACK = 24;
                     [style.marginLeft.px]="node.depth * indent"
                   >
                     <ui-record-row [compact]="true">
-                      <app-drag-grip recordControl size="lead" />
+                      <!-- Without dragging it moves among its siblings; the
+                           editor's parent field moves it elsewhere. -->
+                      <app-drag-grip
+                        recordControl
+                        size="lead"
+                        [name]="node.category.name"
+                        [sortsList]="false"
+                        [place]="places().get(node.category.id) ?? null"
+                        (moved)="moveAmongSiblings(node, $event)"
+                      />
                       <!-- Wraps rather than truncating: the name is what the
                            tree is scanned for. Greyed where the storefront
                            leaves it out (FR-ADM-19). -->
                       <a
-                        class="wrap-break-word font-medium text-ink
+                        class="focus-box wrap-break-word font-medium text-ink
                                hover:text-accent"
                         [class.opacity-50]="!node.category.liveProductCount"
                         [routerLink]="['/catalog', node.category.slug]"
@@ -488,6 +505,26 @@ export class CategoryListPage {
     const order = moveCategoryEntries(categories, dragged.category.id, target);
     if (order.length === 0) return;
 
+    const previous = currentOrderEntries(
+      categories,
+      order.map((entry) => entry.id),
+    );
+    void this.persist(order, previous);
+  }
+
+  protected readonly places = computed(() =>
+    siblingPlaces(this.categories.value() ?? []),
+  );
+
+  protected moveAmongSiblings(node: CategoryTreeNode, index: number): void {
+    const categories = this.categories.value() ?? [];
+    const target = {
+      parentId: node.category.parentId,
+      index,
+      depth: node.depth,
+    };
+    if (isNoOpDropTarget(categories, node.category.id, target)) return;
+    const order = moveCategoryEntries(categories, node.category.id, target);
     const previous = currentOrderEntries(
       categories,
       order.map((entry) => entry.id),

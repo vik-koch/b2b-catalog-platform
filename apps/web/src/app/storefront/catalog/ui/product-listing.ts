@@ -3,6 +3,7 @@ import { Component, input } from '@angular/core';
 import { Params } from '@angular/router';
 
 import { ProductListItem } from '@b2b-catalog-platform/shared/core/catalog';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { Pagination } from '@b2b-catalog-platform/ui/lists/pagination';
 
 import { useTaxStatement } from '../../../core/catalog/tax-statement';
@@ -22,7 +23,14 @@ import { PRODUCT_GRID, ProductTile } from './product-tile';
  */
 @Component({
   selector: 'app-product-listing',
-  imports: [EditActions, NgTemplateOutlet, Pagination, ProductRow, ProductTile],
+  imports: [
+    EditActions,
+    NgTemplateOutlet,
+    Pagination,
+    ProductRow,
+    ProductTile,
+    RovingGroup,
+  ],
   host: { class: 'block' },
   template: `
     <!-- The filter heading's height, so the first card starts on the first
@@ -33,8 +41,13 @@ import { PRODUCT_GRID, ProductTile } from './product-tile';
         <ng-content />
       </div>
     </div>
-    <!-- Faded while the next page, sort or filter loads. -->
-    <ul [class]="cards() ? grid : rows" [class.listing-held]="loading()">
+    <!-- Faded while the next page, sort or filter loads. One stop, the
+         arrows between products. -->
+    <ul
+      uiRovingGroup
+      [class]="cards() ? grid : rows"
+      [class.listing-held]="loading()"
+    >
       <!-- One cluster for a card's corner and a line's photo. -->
       <ng-template #productEdit let-slug>
         @if (editText(); as editText) {

@@ -1,7 +1,10 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { Params, RouterLink } from '@angular/router';
 
+import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { bookCheckIcon } from '@b2b-catalog-platform/ui/icons/glyphs/book-check';
 import { bookDashedIcon } from '@b2b-catalog-platform/ui/icons/glyphs/book-dashed';
 import { pencilIcon } from '@b2b-catalog-platform/ui/icons/glyphs/pencil';
@@ -37,13 +40,20 @@ export interface ProductRowState {
  */
 @Component({
   selector: 'app-product-row-actions',
-  imports: [RouterLink, Icon, IconButton],
-  host: { class: 'flex items-center justify-end gap-2 sm:gap-1' },
+  imports: [RouterLink, Icon, IconButton, RovingItem],
+  // One stop in the row, the arrows between actions.
+  hostDirectives: [RovingGroup],
+  host: {
+    class: 'flex items-center justify-end gap-2 sm:gap-1',
+    role: 'toolbar',
+    '[attr.aria-label]': 'toolbarAria()',
+  },
   template: `
     <a
       [routerLink]="['/admin/products', product().slug, 'edit']"
       [queryParams]="returnParams()"
       uiIconButton
+      uiRovingItem
       [attr.aria-label]="editText.editProduct"
       [title]="editText.editProduct"
     >
@@ -57,6 +67,7 @@ export interface ProductRowState {
       <button
         type="button"
         uiIconButton
+        uiRovingItem
         [attr.aria-label]="adminText.actions.restore"
         [title]="adminText.actions.restore"
         (click)="onRestoreClick()"
@@ -69,6 +80,7 @@ export interface ProductRowState {
       <button
         type="button"
         uiIconButton
+        uiRovingItem
         [variant]="purgeRefusal() ? 'default' : 'danger'"
         [attr.aria-label]="editText.purgeProduct"
         [title]="purgeRefusal() ?? editText.purgeProduct"
@@ -83,6 +95,7 @@ export interface ProductRowState {
       <button
         type="button"
         uiIconButton
+        uiRovingItem
         [disabled]="busy()"
         [attr.aria-label]="editText.unpublishProduct"
         [title]="editText.unpublishProduct"
@@ -95,6 +108,7 @@ export interface ProductRowState {
       <button
         type="button"
         uiIconButton
+        uiRovingItem
         [disabled]="busy()"
         [attr.aria-label]="editText.publishProduct"
         [title]="
@@ -107,6 +121,7 @@ export interface ProductRowState {
       <button
         type="button"
         uiIconButton
+        uiRovingItem
         variant="danger"
         [disabled]="busy()"
         [attr.aria-label]="editText.deleteProduct"
@@ -133,6 +148,11 @@ export class ProductRowActions {
   protected readonly actionText = inject(SHARED_TEXT).actions;
 
   readonly product = input.required<ProductRowState>();
+
+  private readonly actions = inject(ADMIN_TEXT).actions;
+  protected readonly toolbarAria = computed(() =>
+    fillText(this.actions.rowActionsAria, { name: this.product().name }),
+  );
   /** So an editor opened here returns to this list, filters and all. */
   readonly returnParams = input<Params>({});
   /** While this row's publication is being switched. */

@@ -24,7 +24,7 @@ const SHOWN = 4;
       (toggled)="open.set(!open())"
     >
       <ng-template let-child>
-        <li>
+        <li class="py-0.5">
           <a [routerLink]="['/catalog', child.slug]" [class]="lineClass">
             {{ displayName(child) }}
           </a>
@@ -46,5 +46,5 @@ export class CategoryChildren {
   protected readonly bySlug = (child: CategoryNode) => child.slug;
 
   protected readonly lineClass =
-    'block py-0.5 hover:text-accent [overflow-wrap:anywhere]';
+    'focus-box block hover:text-accent [overflow-wrap:anywhere]';
 }

@@ -14,6 +14,7 @@ import {
 
 import { FEATURED_ROW_SIZE } from '@b2b-catalog-platform/shared/storefront/catalog';
 import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { chevronRightIcon } from '@b2b-catalog-platform/ui/icons/glyphs/chevron-right';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 
@@ -36,7 +37,7 @@ const CARD_WIDTH = 'auto-cols-[15rem]';
  */
 @Component({
   selector: 'app-featured-row',
-  imports: [ProductTile, EditActions, Icon, IconButton],
+  imports: [ProductTile, EditActions, Icon, IconButton, RovingGroup],
   template: `
     @if (shown(); as items) {
       @if (items.length) {
@@ -85,6 +86,7 @@ const CARD_WIDTH = 'auto-cols-[15rem]';
           @let reserveStatus = anyStatus(items);
           <ul
             #track
+            uiRovingGroup
             [id]="trackId"
             role="list"
             [class]="trackClass"
@@ -138,11 +140,13 @@ export class FeaturedRow {
     (_, i) => i,
   );
 
-  /** No scrollbar: the half-shown card already says the row scrolls. */
+  /** No scrollbar: the half-shown card already says the row scrolls. Firefox
+   * makes the scroller a tab stop, and it runs to the page's clipped edge, so
+   * its ring is drawn in. */
   protected readonly trackClass = `grid grid-flow-col gap-5 overflow-x-auto
     overscroll-x-contain snap-x snap-mandatory motion-safe:scroll-smooth
-    [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 pt-1 pb-8
-    scroll-px-4 ${CARD_WIDTH}`;
+    [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 -mt-1 px-4 pt-2 pb-8
+    scroll-px-4 focus-visible:focus-ring-inset ${CARD_WIDTH}`;
   protected readonly skeletonClass =
     'grid grid-flow-col gap-5 overflow-hidden pt-4 pb-5 ' + CARD_WIDTH;
 

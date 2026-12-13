@@ -11,6 +11,8 @@ import {
 } from '@angular/core';
 import { Params, RouterLink } from '@angular/router';
 
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
+
 /** One row of the panel's grid, and the hairline that divides two of them. */
 const ROW = 48;
 const HAIRLINE = 1;
@@ -37,7 +39,13 @@ export function panelRowFloor(height: number): number {
 @Component({
   selector: 'app-panel-row',
   imports: [RouterLink],
-  host: { class: 'block', role: 'listitem' },
+  hostDirectives: [RovingItem],
+  // The card clips its rows, so the end rows take its corners (8px less its
+  // border) or a focused row's ring would lose them.
+  host: {
+    class: 'block first:[&>div]:rounded-t-[7px] last:[&>div]:rounded-b-[7px]',
+    role: 'listitem',
+  },
   template: `
     <!-- The row measures what it holds and takes the floor: a wrapped label
          and two stacked badges are the same problem. -->
@@ -46,14 +54,19 @@ export function panelRowFloor(height: number): number {
       class="group/row relative flex items-center justify-between gap-4 px-5
              py-1.75 transition-[min-height,background-color] duration-200
              ease-out
-             hover:bg-surface-subtle-hover"
+             hover:bg-surface-subtle-hover
+             has-[>a:focus-visible]:focus-ring-inset"
       [style.min-height.px]="floor()"
     >
+      <!-- The whole row is the link's target, so the row wears its ring,
+           inside, as the rows are stacked edge to edge. -->
       <a
         #labelEl
         [routerLink]="link()"
         [queryParams]="queryParams()"
-        class="after:absolute after:inset-0 group-hover/row:text-accent-strong"
+        class="after:absolute after:inset-0
+               group-hover/row:text-accent-strong
+               focus-visible:outline-none"
       >
         {{ label() }}
       </a>

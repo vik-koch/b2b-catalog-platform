@@ -6,6 +6,33 @@
     },
     "texts/admin.json:statistics.arrivals.tagging.campaign": {
       "new": "To tell two advertisements at one source apart, give each a name with &utm_campaign=, such as &utm_campaign=spring-sale. Each campaign is listed beside its source."
+    },
+    "texts/admin.json:site.pages.bodyLabel": {
+      "new": "Page text"
+    },
+    "texts/admin.json:actions.rowActionsAria": {
+      "new": "Actions for {name}"
+    },
+    "texts/admin.json:actions.moveUp": {
+      "new": "Move up"
+    },
+    "texts/admin.json:actions.moveDown": {
+      "new": "Move down"
+    },
+    "texts/admin.json:actions.moveToTop": {
+      "new": "Move to the top"
+    },
+    "texts/admin.json:actions.moveToBottom": {
+      "new": "Move to the bottom"
+    },
+    "texts/admin.json:actions.movedAria": {
+      "new": "Moved to position {position} of {count}"
+    },
+    "texts/admin.json:actions.moveAria": {
+      "new": "Move {name}"
+    },
+    "texts/shared.json:skipToContent": {
+      "new": "Skip to content"
     }
   },
   "drop": [],

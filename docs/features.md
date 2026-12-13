@@ -285,6 +285,9 @@ compared in [exchange-areas.md](exchange-areas.md).
 - **The major browsers** — the storefront in Chrome, Edge, Firefox and Safari, the back office in
   Chrome, Edge and Firefox, each engine checked on every change.
   [NFR-SEO-09](requirements.md#nfr-seo-09)
+- **Usable without a mouse** — WCAG 2.2 AA in the storefront and the back office: everything
+  works from the keyboard, the focus always shows, and every page is checked automatically.
+  [NFR-SEO-10](requirements.md#nfr-seo-10)
 - **Search-engine friendly** — server-side rendering with full content in the first HTML, a
   sitemap and robots.txt, and listing variants kept out of the index; link previews for
   messengers, structured data for products and the business, and changed pages announced

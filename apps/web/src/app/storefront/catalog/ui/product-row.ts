@@ -1,5 +1,5 @@
-import { Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, computed, inject, input } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 
 import {
   ProductAvailability,
@@ -7,6 +7,7 @@ import {
   ProductVariant,
 } from '@b2b-catalog-platform/shared/core/catalog';
 import { Frame } from '@b2b-catalog-platform/ui/content/frame';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 
 import {
   BuyableProduct,
@@ -34,7 +35,9 @@ export interface RowProduct extends BuyableProduct {
  * A product as a full-width line (FR-CAT-06), also the cart's (FR-CART-02).
  * Slots: `rowSelect` leads with a tick box, `rowOverlay` pins to the photo's
  * corner, `rowActions` ends the price row, and the default slot sits under
- * the name.
+ * the name. In a run of lines the photo is the line's entry, or with
+ * `selectable` the tick box, marked `data-roving-entry data-card-entry`; the
+ * line wears the entry's ring.
  */
 @Component({
   selector: 'app-product-row',
@@ -44,13 +47,17 @@ export interface RowProduct extends BuyableProduct {
     ProductStatusLine,
     ProductBuyControls,
     Frame,
+    RovingItem,
   ],
   // The host, since no element answers its own container query.
-  host: { class: 'block @container/line' },
+  host: {
+    class: 'block @container/line',
+    '(keydown.enter)': 'openFrom($event)',
+  },
   template: `
     <!-- Narrowness is asked of the whole line, tick box and all, so cart
          and listing turn at one width. -->
-    <div [class]="line">
+    <div uiRovingItem [class]="line">
       <ng-content select="[rowSelect]" />
 
       <!-- The arrangement inside is asked of what the tick box leaves. -->
@@ -66,6 +73,7 @@ export interface RowProduct extends BuyableProduct {
             [link]="link()"
             [productName]="item().name"
             [labels]="false"
+            [entry]="!selectable()"
           />
           <ng-content select="[rowOverlay]" />
         </div>
@@ -87,7 +95,8 @@ export interface RowProduct extends BuyableProduct {
               [images]="item().images"
               [productName]="item().name"
             />
-            <a [routerLink]="link()" class="group block">
+            <!-- Out of the tab order: the entry leads to the same page. -->
+            <a [routerLink]="link()" tabindex="-1" class="group block">
               <h2
                 class="text-sm text-ink group-hover:text-accent"
                 [title]="item().name"
@@ -123,8 +132,10 @@ export class ProductRow {
   protected readonly photo = `block aspect-square w-full overflow-hidden
                               rounded-md`;
 
-  protected readonly line = `relative flex items-start gap-4 py-3
-                             ${NARROW_PADDING_IN_LINE}`;
+  /** Rounded for the ring alone: the line has no ground of its own. */
+  protected readonly line = `relative flex items-start gap-4 rounded-md py-3
+                             ${NARROW_PADDING_IN_LINE}
+                             has-[[data-card-entry]:focus-visible]:focus-ring`;
 
   protected readonly photoBox = `relative flex shrink-0
                                  w-[min(8.125rem,100%_-_29.5rem)]
@@ -138,6 +149,9 @@ export class ProductRow {
                                    @min-[47.5rem]/row:gap-4`;
 
   readonly item = input.required<RowProduct>();
+  /** The caller's tick box is the line's entry, and Enter on it opens the
+   * product. */
+  readonly selectable = input(false);
   /** False in a preview, which must not fill a manager's own cart. */
   readonly canAdd = input(true);
   /** False for a cart line the shop can no longer price. */
@@ -153,4 +167,14 @@ export class ProductRow {
   readonly offerPairings = input(true);
 
   protected readonly link = computed(() => ['/product', this.item().slug]);
+  private readonly router = inject(Router);
+
+  /** Enter on a tick box entry opens the product, as on a photo entry; a
+   * tick box alone would ignore it. */
+  protected openFrom(event: Event): void {
+    if (!this.selectable()) return;
+    if (!(event.target as Element).matches('input[data-card-entry]')) return;
+    event.preventDefault();
+    void this.router.navigate(this.link());
+  }
 }

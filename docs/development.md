@@ -49,7 +49,7 @@ working on a change: `npx nx e2e web-e2e -- --project=firefox`.
 `npx nx run web-e2e:audit` opens every page listed in `apps/web-e2e/src/audit/routes.ts`, signed
 out, as a customer, as an admin and in edit mode, in every engine the web suite runs in (WebKit
 leaves out the staff pages). It compares a screenshot of each with `tmp/baselines/visual/`, and
-in Chromium its axe findings against WCAG 2.1 AA with `tmp/baselines/a11y/`: axe reads the DOM,
+in Chromium its axe findings against WCAG 2.2 AA with `tmp/baselines/a11y/`: axe reads the DOM,
 which is the same in every engine. Take the baseline before a change that moves markup (`--update-snapshots`),
 then run it again after: a refactor should change no picture, and a finding fixed or added shows
 as a difference. CI does not run it either.
