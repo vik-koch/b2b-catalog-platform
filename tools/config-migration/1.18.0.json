@@ -1,0 +1,10 @@
+{
+  "from": "v1.17.0",
+  "keys": {
+    "texts/admin.json:editMode.emptyPageNotFound": {
+      "new": "Visitors are shown “Page not found” until it has content."
+    }
+  },
+  "drop": [],
+  "moves": {}
+}

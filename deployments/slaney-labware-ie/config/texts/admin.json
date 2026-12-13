@@ -113,6 +113,7 @@
     "editFilters": "Edit filters",
     "editPage": "Edit page",
     "emptyPage": "This page has no content yet.",
+    "emptyPageNotFound": "Visitors are shown “Page not found” until it has content.",
     "hiddenHeading": "Not on the storefront",
     "hiddenHint": "These products are in this category but customers cannot see them.",
     "unpricedHint": "Give this product a price before publishing it.",

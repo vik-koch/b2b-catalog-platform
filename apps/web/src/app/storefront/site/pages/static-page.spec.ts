@@ -108,8 +108,9 @@ describe('StaticPage', () => {
 });
 
 /** Outside the demo nothing seeds `page_versions`, so a published page starts
- * without a row. To a visitor that is a failed load: nothing served, nothing
- * to index. */
+ * without a row. With nothing configured under it, a visitor meets it as not
+ * found: a heading alone is no page, and a lasting 503 would keep crawlers
+ * asking for it. */
 describe('StaticPage — before it has been written', () => {
   // The stub is global; leaving it installed would hand every later spec in
   // this worker an admin-text response for any fetch it makes.
@@ -125,13 +126,11 @@ describe('StaticPage — before it has been written', () => {
     await loadAdminText();
   });
 
-  // 503 rather than 404: the route exists because the deployment publishes the
-  // slug, so the URL is real and only its content is missing. An unpublished
-  // slug never matches this route at all, which is where the 404s come from.
-  it('shows the load-error view to a visitor', async () => {
+  it('shows a visitor the not-found view', async () => {
     const el = await render(false, null);
 
-    expect(el.querySelector('app-load-error-view')).not.toBeNull();
+    expect(el.querySelector('app-not-found-view')).not.toBeNull();
+    expect(el.querySelector('app-load-error-view')).toBeNull();
     expect(el.querySelector('.prose')).toBeNull();
   });
 
@@ -141,18 +140,21 @@ describe('StaticPage — before it has been written', () => {
   it('says nothing until it knows whether the visitor may write the page', async () => {
     const el = await render(false, null, false);
 
-    expect(el.querySelector('app-load-error-view')).toBeNull();
+    expect(el.querySelector('app-not-found-view')).toBeNull();
   });
 
   it('shows an admin the page shell and a link to write it', async () => {
     const el = await render(true, null);
 
-    expect(el.querySelector('app-load-error-view')).toBeNull();
+    expect(el.querySelector('app-not-found-view')).toBeNull();
     // Headed by its navigation label, so the page is named before it exists.
     expect(el.querySelector('h1')?.textContent).toContain(
       defaultSharedText.nav['about'],
     );
     expect(el.textContent).toContain(defaultAdminText.editMode.emptyPage);
+    expect(el.textContent).toContain(
+      defaultAdminText.editMode.emptyPageNotFound,
+    );
     expect(editLink(el)?.getAttribute('href')).toContain(
       '/admin/pages/about/edit',
     );

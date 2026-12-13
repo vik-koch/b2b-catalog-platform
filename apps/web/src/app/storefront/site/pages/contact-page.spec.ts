@@ -106,12 +106,16 @@ describe('ContactPage', () => {
     expect(el.querySelector('iframe')).toBeNull();
   });
 
-  it('shows the load error when the page has no body yet', async () => {
+  // The offices are what a visitor came for; the prose is only an addition.
+  it('shows the offices under the page name when the page has no body yet', async () => {
     const el = await render(locations, async () => null);
 
-    expect(el.textContent).toContain(
+    expect(el.querySelector('h1')?.textContent).toContain(
+      defaultSharedText.nav['contact'],
+    );
+    expect(el.querySelector('iframe')).not.toBeNull();
+    expect(el.textContent).not.toContain(
       defaultStorefrontText.errors.cannotLoadTitle,
     );
-    expect(el.querySelector('iframe')).toBeNull();
   });
 });

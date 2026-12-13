@@ -129,13 +129,19 @@ describe('ConditionsPage', () => {
     expect(el.textContent).not.toContain(paymentNames.cash);
   });
 
-  it('shows the load error when the page has no body yet', async () => {
+  // The conditions are read from configuration, so they stand without the prose.
+  it('states the conditions under the page name when the page has no body yet', async () => {
     const el = await render({}, async () => null);
 
+    expect(el.querySelector('h1')?.textContent).toContain(
+      defaultSharedText.nav['conditions'],
+    );
     expect(el.textContent).toContain(
+      defaultStorefrontOrderingText.conditions.paymentHeading,
+    );
+    expect(el.textContent).not.toContain(
       defaultStorefrontText.errors.cannotLoadTitle,
     );
-    expect(el.textContent).not.toContain(paymentNames.cash);
   });
 
   it('states the tax basis with the default rate', async () => {
