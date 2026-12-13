@@ -70,6 +70,7 @@ import { ProductListing } from '../ui/product-listing';
 import { PRODUCT_GRID } from '../ui/product-tile';
 import { CATEGORY_GRID } from './category-index';
 import { HiddenProductsSection } from './hidden-products-section';
+import { listingDescription } from './listing-description';
 
 /** The phone's clip (SUBS_CLIPPED) in px: four `h-16` chip rows, their
  * `gap-3`s and SUBS_LIST's 4px inset. The CSS clips; this only asks whether
@@ -493,6 +494,12 @@ export class CategoryGrid {
         return this.products.hasValue()
           ? this.products.value()?.category?.name
           : undefined;
+      },
+      description: () => {
+        const listing = this.products.hasValue() ? this.products.value() : null;
+        if (!listing) return undefined;
+        const name = listing.category?.name ?? this.catalogText.catalogRoot;
+        return listingDescription(name, listing);
       },
       image: () =>
         this.products.hasValue()

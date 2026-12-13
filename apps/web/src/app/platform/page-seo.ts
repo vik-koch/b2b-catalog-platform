@@ -17,19 +17,22 @@ export function shopTitle(branding: {
 export function textExcerpt(
   html: string | null | undefined,
 ): string | undefined {
-  if (!html) return undefined;
-  const text = html
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (!text) return undefined;
-  return text.length > 160 ? `${text.slice(0, 157).trimEnd()}…` : text;
+  return html ? excerpt(html.replace(/<[^>]*>/g, ' ')) : undefined;
+}
+
+/** Plain text cut to what a result or preview shows; for names, which may
+ * hold a `<` that is no tag. */
+export function excerpt(text: string): string | undefined {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  if (!flat) return undefined;
+  return flat.length > 160 ? `${flat.slice(0, 157).trimEnd()}…` : flat;
 }
 
 /** The `<title>` as `"<page> — <shop>"` and the meta description, for SSR and
  * navigation alike (NFR-SEO-01); the shop's own title while the name is null.
- * The link preview (NFR-SEO-06) says the same, with the shop's tagline and
- * picture for what the page lacks. Call in an injection context. */
+ * The description and the link preview (NFR-SEO-06) take the shop's tagline
+ * and picture for what the page lacks, and a page out of the index says
+ * nothing. Call in an injection context. */
 export function usePageSeo(opts: {
   name: () => string | null | undefined;
   description?: () => string | null | undefined;
@@ -87,17 +90,17 @@ export function usePageSeo(opts: {
     inject(DestroyRef).onDestroy(() => meta.removeTag('name="referrer"'));
   }
 
-  const describe = opts.description;
-  if (describe) {
-    effect(() => {
-      const description = describe();
-      if (description) {
-        meta.updateTag({ name: 'description', content: description });
-      } else {
-        meta.removeTag('name="description"');
-      }
-    });
-  }
+  // Set or removed on every page, so none keeps the last page's.
+  effect(() => {
+    const description = hidden()
+      ? null
+      : opts.description?.() || branding.tagline;
+    if (description) {
+      meta.updateTag({ name: 'description', content: description });
+    } else {
+      meta.removeTag('name="description"');
+    }
+  });
 }
 
 type Branding = DeploymentConfig['branding'];

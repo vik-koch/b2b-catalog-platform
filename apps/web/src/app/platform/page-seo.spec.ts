@@ -149,6 +149,39 @@ describe('usePageSeo link preview (NFR-SEO-06)', () => {
   });
 });
 
+describe('usePageSeo meta description (NFR-SEO-06)', () => {
+  const { tagline } = defaultDeploymentConfig.branding;
+  const description = () =>
+    TestBed.inject(Meta).getTag('name="description"')?.content;
+
+  it("states the page's own description", () => {
+    const fixture = TestBed.createComponent(ProductPage);
+    fixture.detectChanges();
+    expect(description()).toBe('A dark roast.');
+  });
+
+  it("falls back to the shop's tagline for a page with no text of its own", () => {
+    const fixture = TestBed.createComponent(BarePage);
+    fixture.detectChanges();
+    expect(description()).toBe(tagline);
+  });
+
+  it('says nothing for a page out of the index', () => {
+    const fixture = TestBed.createComponent(FixedPage);
+    fixture.detectChanges();
+    expect(description()).toBeUndefined();
+  });
+
+  it('follows a page that learns late that it is hidden', () => {
+    const fixture = TestBed.createComponent(LatePage);
+    fixture.detectChanges();
+    expect(description()).toBe(tagline);
+    hidden.set(true);
+    fixture.detectChanges();
+    expect(description()).toBeUndefined();
+  });
+});
+
 describe('usePageSeo structured data (NFR-SEO-07)', () => {
   it('writes one script, and takes it away on the way out', () => {
     data.set([{ '@type': 'Product', name: 'Espresso' }]);
