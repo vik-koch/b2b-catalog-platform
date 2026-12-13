@@ -1,11 +1,4 @@
-import {
-  afterNextRender,
-  Component,
-  ElementRef,
-  inject,
-  output,
-  viewChild,
-} from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
@@ -34,7 +27,6 @@ import { DeliveryZoneList } from './delivery-zone-list';
   ],
   template: `
     <dialog
-      #dialog
       size="lg"
       uiDialogPanel
       aria-labelledby="delivery-conditions-heading"
@@ -74,8 +66,6 @@ import { DeliveryZoneList } from './delivery-zone-list';
   `,
 })
 export class DeliveryConditionsDialog {
-  private readonly dialog =
-    viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly config = inject(DEPLOYMENT_CONFIG);
   private readonly siteConfig = inject(SITE_CONFIG);
 
@@ -90,8 +80,4 @@ export class DeliveryConditionsDialog {
     : null;
 
   readonly closed = output<void>();
-
-  constructor() {
-    afterNextRender(() => this.dialog().nativeElement.showModal());
-  }
 }

@@ -2,12 +2,10 @@ import {
   afterNextRender,
   Component,
   computed,
-  ElementRef,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 
 import { AdminCategory } from '@b2b-catalog-platform/shared/admin/catalog';
@@ -49,11 +47,12 @@ import { categoriesOutside } from './category-tree';
     ErrorText,
   ],
   template: `
+    <!-- Held until loaded, so the modal appears at its final size. -->
     <dialog
-      #dialog
       (cancel)="cancelled.emit()"
       aria-labelledby="category-delete-heading"
       uiDialogPanel
+      [held]="mode() === 'loading'"
     >
       <h2 id="category-delete-heading" uiDialogTitle>
         {{ text.deleteTitle }}
@@ -127,9 +126,6 @@ export class CategoryDeleteDialog {
   protected readonly ownershipText = inject(ADMIN_CATALOG_TEXT).ownership;
   protected readonly actionText = inject(SHARED_TEXT).actions;
 
-  private readonly dialog =
-    viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-
   readonly slug = input.required<string>();
   readonly name = input.required<string>();
   readonly deleted = output<void>();
@@ -168,16 +164,14 @@ export class CategoryDeleteDialog {
   });
 
   constructor() {
-    // Opens once loaded, so the modal appears at its final size.
-    afterNextRender(() => void this.open());
+    afterNextRender(() => void this.load());
   }
 
-  private async open(): Promise<void> {
+  private async load(): Promise<void> {
     const categories = await this.service.list();
     this.all.set(categories);
     this.self.set(categories.find((c) => c.slug === this.slug()) ?? null);
     this.loading.set(false);
-    this.dialog().nativeElement.showModal();
   }
 
   protected confirmMessage(): string {

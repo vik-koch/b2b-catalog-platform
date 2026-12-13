@@ -1,12 +1,9 @@
 import {
-  afterRenderEffect,
   Component,
   computed,
-  ElementRef,
   inject,
   linkedSignal,
   resource,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
@@ -52,7 +49,6 @@ import { PRODUCT_ROWS, ProductRow } from './ui/product-row';
   template: `
     @if (visible()) {
       <dialog
-        #dialog
         uiDialogPanel
         size="xl"
         aria-labelledby="pairings-heading"
@@ -163,16 +159,7 @@ export class ProductPairingsDialog {
     ),
   );
 
-  private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
-
   constructor() {
-    // `showModal()` for the focus trap and the top layer; the `@if` closes it,
-    // a removed <dialog> being a closed one.
-    afterRenderEffect(() => {
-      const dialog = this.dialog()?.nativeElement;
-      if (dialog && !dialog.open) dialog.showModal();
-    });
-
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
