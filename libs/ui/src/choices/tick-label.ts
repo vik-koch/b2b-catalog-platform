@@ -5,7 +5,7 @@ const base = `flex cursor-pointer items-start gap-2 text-sm
 
 /**
  * The label around a checkbox or radio and its words, the whole row a hit
- * area. Top-aligned for words that wrap; the box inside lines up with the
+ * area, and ringed as a whole when the box has focus (ui.css). Top-aligned for words that wrap; the box inside lines up with the
  * first line by itself.
  *
  *   <label uiTickLabel>

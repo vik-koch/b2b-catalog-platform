@@ -205,12 +205,15 @@ export class FacetFilters {
   });
 
   /** Shut is also `invisible`, taking the checkboxes out of the tab order;
-   * visibility transitions so the panel stays drawn while it closes. */
+   * visibility transitions so the panel stays drawn while it closes. The side
+   * padding, given back by the margin, keeps a focus ring inside the clip,
+   * the show-more button's too, which hangs out by its own padding; the
+   * bottom's is the last control's. Shut, it takes no room either way. */
   protected readonly panelContent = computed(() => {
     const move = this.disclosure.animated()
       ? ' transition-[visibility] duration-300'
       : '';
-    return `min-h-0 overflow-hidden${move} ${
+    return `-mx-4 min-h-0 overflow-hidden px-4 pb-1${move} ${
       this.open() ? 'visible' : 'invisible @min-[63.75rem]/listing:visible'
     }`;
   });

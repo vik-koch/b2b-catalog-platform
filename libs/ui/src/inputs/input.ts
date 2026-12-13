@@ -1,11 +1,11 @@
 import { computed, Directive, ElementRef, inject, input } from '@angular/core';
 
 /**
- * No focus classes: the app's one focus rule in styles.css recolours the edge
- * the field already has. A refused field keeps a red edge while unfocused,
+ * No focus classes: the app's one focus ring in ui.css goes round the
+ * field's edge, which keeps its colour. A refused field keeps a red edge,
  * keyed on the presence of `aria-invalid`, which a valid field does not carry.
- * Hover excludes a refused field and outranks both other edges on specificity,
- * not on the order Tailwind emits them in; focus still wins, being unlayered.
+ * Hover excludes a refused field and outranks the resting edge on specificity,
+ * not on the order Tailwind emits them in.
  */
 const base = `block rounded-md border border-edge-strong bg-white transition-colors not-aria-invalid:hover:border-accent [&[aria-invalid]]:border-danger disabled:cursor-not-allowed disabled:bg-surface`;
 

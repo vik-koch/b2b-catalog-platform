@@ -117,17 +117,15 @@ let nextId = 0;
       (submit)="submit($event)"
     >
       <!-- Field and button are two boxes butted together, not one. The edge
-           between them is a single line — the button's left border, the field
-           having none on that side — and it belongs to whichever control is
-           lit: the field's hover and focus reach across through peer-*, and
-           the button's own hover takes it back. Focus outranks hover on the
-           field, rather than the two being left to whichever order Tailwind
-           emits — with a cursor the pointer is still over the field it just
-           put the caret in, so the field would light amber where a phone lit
-           it secondary and the same state would have two colours. Either highlight therefore
-           closes around its control instead of stopping short of the seam.
-           Both stretch to the row's height, which keeps them the same size. -->
-      <div class="flex items-stretch">
+           between them is a single line, the button's left border, the field
+           having none on that side, and it belongs to whichever control is
+           hovered: the field's hover reaches across through peer-*, and the
+           button's own takes it back. A focused field darkens its own edge,
+           already primary at rest, as every field shows focus on its edge;
+           tabbed into, the ring goes round field and button, the one control
+           they draw. Both stretch to the row's height, which keeps them the
+           same size. -->
+      <div class="flex items-stretch rounded-md field-focus:focus-ring">
         <!-- Also the positioning context for the dropdown, which hangs off the
              field rather than off the whole row: it lines up with the text
              being typed, not with the submit button. The border lives on the
@@ -136,7 +134,7 @@ let nextId = 0;
           class="peer relative flex min-w-0 flex-1 items-center rounded-l-md
                  border-2 border-r-0 border-primary bg-white/80
                  not-focus-within:hover:border-accent
-                 focus-within:border-secondary"
+                 has-[input:focus-visible]:border-primary-press"
         >
           <!-- Leading glyph: a label for the field rather than a control, so it
                is muted and takes no pointer events. -->
@@ -461,21 +459,14 @@ let nextId = 0;
             }
           </div>
         </div>
-        <!-- The one control that overrides the app's focus outline: secondary
-             on this primary fill is barely a shade apart, and an outline
-             outside the box would sit beyond the field's rounded edge. White,
-             drawn inside. -->
         <button
           type="submit"
           class="flex shrink-0 cursor-pointer items-center rounded-r-md
                  border-l-2 border-primary bg-primary px-3 text-sm font-medium
                  text-white transition-colors
                  [@media(hover:hover)]:peer-[:hover:not(:focus-within)]:border-accent
-                 peer-focus-within:border-secondary
                  hover:border-accent hover:bg-accent
-                 active:border-primary-press active:bg-primary-press
-                 focus-visible:-outline-offset-2 focus-visible:outline-1
-                 focus-visible:outline-white"
+                 active:border-primary-press active:bg-primary-press"
         >
           {{ text.submit }}
         </button>

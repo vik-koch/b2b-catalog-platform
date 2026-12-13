@@ -4,8 +4,8 @@ import { Component } from '@angular/core';
  * A named group, or a hovered row around it lights it too. Flex, not
  * inline-flex, which sits on the baseline with a descender under it.
  */
-const base = `group/action flex w-fit items-center text-xs font-medium
-              text-warning
+const base = `focus-box group/action flex w-fit items-center text-xs
+              font-medium text-warning
               hover:text-accent`;
 
 /**

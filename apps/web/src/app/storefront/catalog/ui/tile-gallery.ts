@@ -19,15 +19,18 @@ export type ImagePriority = 'lazy' | 'eager' | 'high';
 @Component({
   selector: 'app-tile-gallery',
   imports: [RouterLink, ImagePlaceholder],
-  host: { class: 'relative' },
+  host: { class: 'relative has-[a:focus-visible]:focus-ring' },
   template: `
     <!-- Clipped here, so the caller's box need not clip a hanging label.
          Named by hand only over photos, whose alts would all be read; a
-         placeholder names the link itself, with the caption it shows. -->
+         placeholder names the link itself, with the caption it shows. The
+         frame, this host, wears the link's focus ring: the photos would
+         cover an outline of the link's own. -->
     <a
       [routerLink]="link()"
       [attr.aria-label]="images().length > 0 ? productName() : null"
-      class="relative block h-full overflow-hidden bg-white rounded-[inherit]"
+      class="relative block h-full overflow-hidden bg-white rounded-[inherit]
+             focus-visible:outline-none"
       (pointerenter)="revealNext()"
       (pointermove)="onScrub($event)"
       (pointerleave)="onPointerLeave($event)"

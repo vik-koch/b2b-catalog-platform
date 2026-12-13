@@ -91,6 +91,9 @@ test.describe('changing your own password', () => {
     // The old password is genuinely gone, the new one works.
     await page.goto('/admin');
     await page.getByRole('button', { name: 'Log out' }).click();
+    // Landed signed out first: going to /login while the logout is still in
+    // flight cancels it, and a signed-in visitor is sent on from there.
+    await expect(page).toHaveURL('/');
     await logIn(page, email, password);
     await expect(page.getByRole('alert')).toHaveText(
       'Invalid email or password.',

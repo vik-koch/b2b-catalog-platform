@@ -18,14 +18,14 @@ const compactUnit = 'sm:pr-2';
  */
 @Component({
   selector: 'ui-unit-input',
-  // An `uiInput`'s border states, on the wrapper that owns the border. Hover
-  // excludes focus, which a plain input settles through the unlayered focus rule.
+  // An `uiInput`'s edge states and focus ring, on the wrapper that owns the
+  // edge.
   host: {
     class: `flex items-center rounded-md border border-edge-strong bg-white
             transition-colors
             [@media(hover:hover)]:[&:has(input:enabled):not(:focus-within):hover]:border-accent
-            focus-within:border-secondary focus-within:outline-1
-            focus-within:-outline-offset-1 focus-within:outline-secondary
+            focus-within:focus-edge
+            field-focus:focus-ring
             has-[input:disabled]:bg-surface`,
   },
   template: `

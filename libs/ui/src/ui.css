@@ -163,3 +163,116 @@
   --palette-sky-600: oklch(58.8% 0.158 241.966);
   --palette-sky-800: oklch(44.3% 0.11 240.79);
 }
+
+/*
+ * One focus ring for the whole app: 2px of primary, 2px off the control's
+ * edge. The gap shows the ground, so the ring stands apart from a filled
+ * button without painting over a neighbour. Raised, so a control joined to
+ * the next one (a stepper beside its field, the search button) is not
+ * covered by it; z-index only takes where the element is positioned or a
+ * flex or grid item.
+ *
+ * The gap is a property that does not inherit, so a frame that draws its own
+ * ring outside the box (Frame) can widen it for itself alone.
+ */
+@property --focus-offset {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 2px;
+}
+
+/*
+ * A field focused by a press shows focus on its edge alone; tabbed into, it
+ * wears the ring as well. Browsers match :focus-visible on a text field
+ * either way, so PointerFocus marks the pressed one. A wrapper that owns a
+ * field's border takes the ring for it: `field-focus:focus-ring`.
+ */
+@custom-variant field-focus (&:has(:is(input:not([type='checkbox'], [type='radio']), select, textarea, [contenteditable]):focus-visible:not([data-pointer-focus])));
+
+@layer base {
+  /*
+   * Set on everything, not just on :focus-visible: `transition-colors` covers
+   * outline-color, and a ring that only got its colour on focus faded in
+   * from the text colour.
+   */
+  * {
+    outline-color: var(--color-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: var(--focus-offset);
+    z-index: 1;
+  }
+
+  :where(
+      input:not([type='checkbox'], [type='radio']),
+      select,
+      textarea,
+      [contenteditable]
+    )[data-pointer-focus]:focus-visible {
+    outline: none;
+  }
+
+  /*
+   * A link has no shape of its own, so its ring takes these corners, the same
+   * wherever the link is. Cloned, so a link broken over two lines gets a ring
+   * per line.
+   */
+  a {
+    border-radius: var(--radius-sm);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /*
+   * A label round a checkbox or radio and its words is the control a pointer
+   * hits, so it wears the ring, not the 16px box inside it.
+   */
+  label:has(> input:is([type='checkbox'], [type='radio']):focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  label > input:is([type='checkbox'], [type='radio']):focus-visible {
+    outline: none;
+  }
+}
+
+/*
+ * The field's edge in primary while it has the caret, pressed or tabbed into.
+ * Unlayered, so it beats the resting edge and a refused field's red alike,
+ * whichever order Tailwind emits them in: while the caret is in it, the
+ * field is being answered.
+ */
+:where(
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  textarea
+):focus-visible {
+  border-color: var(--color-primary);
+}
+
+/* The ring for a wrapper round its control: `has-[:focus-visible]:focus-ring`. */
+@utility focus-ring {
+  outline: 2px solid var(--color-primary);
+  outline-offset: var(--focus-offset);
+  z-index: 1;
+}
+
+/* The ring drawn in, where outside it would lie over a neighbour or be clipped. */
+@utility focus-ring-inset {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* A field's frame, where a wrapper owns the border: `focus-within:focus-edge`. */
+@utility focus-edge {
+  border-color: var(--color-primary);
+}
+
+/* A link's corners for a button drawn as text, which has none of its own. */
+@utility focus-box {
+  border-radius: var(--radius-sm);
+}

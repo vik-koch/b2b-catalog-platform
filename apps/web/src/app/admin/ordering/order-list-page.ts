@@ -116,8 +116,13 @@ import { OrderRowActions } from './ui/order-row-actions';
       >
         <ng-template uiGridRow [of]="data.items" let-order>
           <!-- The reference reads the order; the row's action answers it. -->
-          <td class="truncate font-medium">
-            <a class="hover:text-accent" [routerLink]="titleLink(order)">
+          <!-- The link truncates, not the cell: a clipping cell would cut its
+               focus ring, the first column having no padding to spare. -->
+          <td class="font-medium">
+            <a
+              class="block truncate hover:text-accent"
+              [routerLink]="titleLink(order)"
+            >
               {{ order.reference }}
             </a>
           </td>

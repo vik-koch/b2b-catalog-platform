@@ -5,7 +5,7 @@ import { Directive } from '@angular/core';
   selector: 'a[uiGridTitleLink]',
   host: {
     class:
-      'align-middle font-medium text-ink hover:text-accent [word-spacing:normal]',
+      'focus-box align-middle font-medium text-ink hover:text-accent [word-spacing:normal]',
   },
 })
 export class GridTitleLink {}

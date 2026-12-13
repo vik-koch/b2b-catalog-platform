@@ -82,6 +82,7 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
                 alt=""
                 class="pointer-events-none size-full bg-white object-contain"
               />
+              <!-- Its buttons ring in white: primary is lost on the dark bar. -->
               <div
                 class="absolute inset-x-0 bottom-0 flex justify-between
                        bg-black/45 p-1"
@@ -95,9 +96,10 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
                 <span class="flex">
                   <button
                     type="button"
-                    class="cursor-pointer p-1.5 inline-flex items-center
-                           justify-center text-white/90
+                    class="cursor-pointer rounded-md p-1.5 inline-flex
+                           items-center justify-center text-white/90
                            hover:text-white
+                           focus-visible:outline-white
                            disabled:cursor-not-allowed disabled:text-white/40
                            md:p-1"
                     [attr.aria-label]="text.reframe"
@@ -109,9 +111,10 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
                   </button>
                   <button
                     type="button"
-                    class="cursor-pointer p-1.5 inline-flex items-center
-                           justify-center text-white/90
+                    class="cursor-pointer rounded-md p-1.5 inline-flex
+                           items-center justify-center text-white/90
                            hover:text-white
+                           focus-visible:outline-white
                            md:p-1"
                     [attr.aria-label]="actionText.remove"
                     (click)="remove($index)"

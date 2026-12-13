@@ -71,7 +71,7 @@ How the defaults meet the floors:
 | A status `-ink` on its `-surface` (danger, warning, success, info) | 6.9 / 6.4 / 6.5 / 6.5 |
 | White on `primary` / `primary-press` / `accent` | 7.4 / 10.0 / 5.0 |
 | White on `danger` / `danger-hover` / `danger-press` | 6.4 / 8.4 / 10.0 |
-| `secondary`, the focus colour, on white | 4.7 |
+| White on `secondary`, the chosen state | 4.7 |
 | A `-dot` on `surface-subtle` (danger, warning, success, info) | 4.6 / 3.1 / 3.1 / 3.9 |
 | `ink-disabled` on white | 2.6 |
 
@@ -96,7 +96,7 @@ The defaults below are the coffee theme's; [Themes](#themes) says what a deploym
 |---|---|---|
 | `primary` | `#6f4e37` | The resting brand colour: primary buttons, links, the selected option |
 | `primary-press` | primary, 15% toward black | A pressed button, segment or icon control. A colour of its own, because a press that only undid the hover would show nothing to a finger, which never hovers. Links and linked text answer only to hover: a link stays pressed while it is dragged, so a press colour would follow it |
-| `secondary` | `#8b6f52` | Focus, on every control |
+| `secondary` | `#8b6f52` | A state a control has taken: the field that says a product is in the cart, the chosen variant, an open frame |
 | `accent` | `#b45309` | Hover, on every control; highlights and eyebrows |
 | `accent-strong` | accent, 15% toward black | Accent on a ground too dark for it: a hovered chip, a control or row hovered onto `surface-subtle-hover`, a segment hovered inside its track, a notice badge |
 
@@ -155,6 +155,35 @@ a `-dot` (`uiStatusBadge`), a panel is `-ink` on `-surface` inside an `-edge` (`
 The neutral badge is the one exception, on `chip`, because a grey a step from the page all but
 vanishes on it. The neutral panel explains a state rather than stopping the reader: `ink-subtle`
 on `surface`, with no edge.
+
+## Focus
+
+One ring on everything focusable: 2px of `primary`, 2px off the control's edge
+(`libs/ui/src/ui.css`). The gap shows the ground, so the ring stands apart from a filled button
+and never paints over a neighbour. A focused control is raised, so one joined to the next (a
+stepper beside its field, the search button) is not covered by it.
+
+- **Fields** show focus on their own edge, which turns `primary`. Tabbed into, they wear the ring
+  as well; clicked or tapped into, they do not, as the caret is already where the pointer put it
+  (`PointerFocus` marks such a field `data-pointer-focus`). A wrapper that owns a field's border
+  says the same with `focus-within:focus-edge field-focus:focus-ring`.
+- **Shape.** A control with a shape of its own (a button, a chip, a tile) gives the ring its
+  corners. Every link has small corners by default, wherever it is, so its ring matches; a
+  button drawn as text takes the same with `focus-box`.
+- **Labels.** A label round a checkbox or radio and its words wears the ring, as the whole row is
+  what a pointer hits.
+- **Inside.** Where there is no room outside (a table cell, stacked rows in a clipped card, a
+  disclosure toggle across its panel), `focus-ring-inset` draws the same 2px inside.
+- **Boxes.** A disclosure's box wears its lid's ring, open or closed, as the lid folds the whole
+  box.
+- **Frames.** A photo's frame wears its link's ring, as the photo would cover the link's own, and
+  the ring keeps its gap beyond the frame's own ring, 4px off the box.
+- **Padding.** A navbar control's ring is drawn close round its glyph and caption, not round the
+  padding that makes its target.
+- **Wrappers.** A segment round its radio: `has-[:focus-visible]:focus-ring`.
+- **Clipping.** A box that clips (a fold, a scroller, a line clamp) keeps padding for the ring,
+  given back by a margin, or the clamp moves inside the link, rather than cutting it.
+- **Grounds.** On a dark overlay the ring is white, where `primary` would be lost.
 
 ## Themes
 

@@ -183,7 +183,9 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
               </div>
             </div>
           }
-          <div class="overflow-x-auto">
+          <!-- The padding, given back by the margin, is the edge columns'
+               focus ring room: the scroller clips. -->
+          <div class="-m-1 overflow-x-auto p-1">
             <!-- Rendered without rows too: its header holds the filters that
                emptied it. -->
             <table
@@ -272,7 +274,8 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
 
                       <!-- A boundary trades width between its neighbours, so the
                          table never outgrows the page; only between two
-                         flexible columns. -->
+                         flexible columns. Focused, the line itself thickens:
+                         a ring round the 12px strip read as a stray box. -->
                       @if (widths() && handleAt()[$index] >= 0) {
                         <div
                           role="separator"
@@ -280,7 +283,8 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
                           tabindex="0"
                           class="group/handle absolute top-0 right-0 z-10 flex
                                  h-full w-3 translate-x-1/2 cursor-col-resize
-                                 touch-none items-stretch justify-center"
+                                 touch-none items-stretch justify-center
+                                 focus-visible:outline-none"
                           [attr.aria-label]="resizeLabel(column)"
                           aria-valuemin="0"
                           aria-valuemax="100"
@@ -293,7 +297,8 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
                           <span
                             class="w-px bg-transparent
                                    group-hover/handle:bg-edge-strong
-                                   group-focus/handle:bg-accent"
+                                   group-focus-visible/handle:w-0.5
+                                   group-focus-visible/handle:bg-primary"
                           ></span>
                         </div>
                       }

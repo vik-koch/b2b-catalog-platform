@@ -6,7 +6,8 @@ import { Icon } from '../icons/icon';
 /**
  * The button that opens a panel of controls in place: a name, how many
  * choices are in effect, and a chevron that turns. No border of its own: one
- * host makes it a heading, another the lid of its box (DisclosureFrame).
+ * host makes it a heading, another the lid of its box (DisclosureFrame), which
+ * then wears its focus ring.
  */
 @Component({
   selector: 'ui-disclosure-toggle',
@@ -15,7 +16,8 @@ import { Icon } from '../icons/icon';
     <button
       type="button"
       class="flex w-full cursor-pointer items-center justify-between gap-2
-             px-4 py-2.5 text-sm font-medium transition-colors select-none
+             rounded-md px-4 py-2.5 text-sm font-medium transition-colors
+             select-none
              hover:text-accent"
       [attr.aria-expanded]="open()"
       [attr.aria-controls]="panelId()"

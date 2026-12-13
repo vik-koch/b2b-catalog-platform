@@ -86,8 +86,8 @@ interface ToolbarAction {
          own top corners instead. -->
     <div
       class="rounded-md border border-edge-strong bg-white
-             focus-within:outline-1 focus-within:-outline-offset-1
-             focus-within:outline-secondary"
+             focus-within:focus-edge
+             field-focus:focus-ring"
     >
       <!-- Sticks under the header while the box is on screen, so a long page
            body never sends the author back up for a button. The panels hang

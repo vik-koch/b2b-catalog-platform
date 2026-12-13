@@ -138,11 +138,13 @@ export class FeaturedRow {
     (_, i) => i,
   );
 
-  /** No scrollbar: the half-shown card already says the row scrolls. */
+  /** No scrollbar: the half-shown card already says the row scrolls. Firefox
+   * makes the scroller a tab stop, and it runs to the page's clipped edge, so
+   * its ring is drawn in. */
   protected readonly trackClass = `grid grid-flow-col gap-5 overflow-x-auto
     overscroll-x-contain snap-x snap-mandatory motion-safe:scroll-smooth
     [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-4 px-4 pt-1 pb-8
-    scroll-px-4 ${CARD_WIDTH}`;
+    scroll-px-4 focus-visible:focus-ring-inset ${CARD_WIDTH}`;
   protected readonly skeletonClass =
     'grid grid-flow-col gap-5 overflow-hidden pt-4 pb-5 ' + CARD_WIDTH;
 

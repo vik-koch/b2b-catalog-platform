@@ -97,8 +97,9 @@ type RenameTarget =
                         <button
                           recordControl
                           type="button"
-                          class="flex cursor-pointer items-center gap-2
-                                 self-stretch text-left font-medium text-ink
+                          class="focus-box flex cursor-pointer items-center
+                                 gap-2 self-stretch text-left font-medium
+                                 text-ink
                                  hover:text-accent"
                           [attr.aria-expanded]="expanded() === entry.key"
                           (click)="toggle(entry.key)"

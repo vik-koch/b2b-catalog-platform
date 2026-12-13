@@ -1,6 +1,7 @@
 import { computed, Directive, input } from '@angular/core';
 
-const base = 'cursor-pointer font-medium underline underline-offset-2';
+const base = `focus-box cursor-pointer font-medium underline
+              underline-offset-2`;
 
 /** `warning` for a link inside a sentence that is already amber. */
 const tones = {

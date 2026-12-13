@@ -3,9 +3,7 @@ import { computed, Directive, inject, input } from '@angular/core';
 import { SegmentGroup, type SegmentTone } from './segment-group';
 
 const base = `text-center transition-colors select-none
-              has-[:focus-visible]:outline-1
-              has-[:focus-visible]:outline-offset-2
-              has-[:focus-visible]:outline-secondary`;
+              has-[:focus-visible]:focus-ring`;
 
 /**
  * The chosen segment, one that can be chosen, and one that cannot but is

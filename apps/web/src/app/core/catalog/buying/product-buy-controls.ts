@@ -594,8 +594,6 @@ export class ProductBuyControls {
       `${this.row() ? '' : 'mt-1'} flex w-full items-stretch
        ${this.compact() ? 'h-9' : 'h-10'}`,
   );
-  /** The focus ring inside the key: on the edge it was a stray line between
-   * key and field. */
   protected readonly stepperButton = computed(
     () =>
       `flex shrink-0 cursor-pointer items-center justify-center border
@@ -603,7 +601,6 @@ export class ProductBuyControls {
        ${this.compact() ? 'w-9' : 'w-10'}
        hover:bg-surface-subtle-hover hover:text-accent-strong
        active:bg-surface-subtle-press active:text-primary
-       focus-visible:-outline-offset-2
        disabled:cursor-not-allowed disabled:text-ink-disabled`,
   );
   /** It owns both seams, the keys dropping their border where they meet it,

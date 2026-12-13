@@ -136,12 +136,13 @@ export function parseCount(text: string): number | null {
                     >
                   }
                 </th>
-                <!-- The ring goes round value and unit, one field as in the
-                     attribute grid. -->
+                <!-- The edge and ring go round value and unit, one field as
+                     in the attribute grid; the ring inside, clear of the
+                     neighbouring cells. -->
                 <td
                   class="border border-edge-strong p-0
-                         focus-within:outline-1 focus-within:-outline-offset-1
-                         focus-within:outline-secondary"
+                         focus-within:focus-edge
+                         field-focus:focus-ring-inset"
                   [class]="row.disabled ? 'bg-surface' : 'bg-white'"
                 >
                   <div class="flex items-center">

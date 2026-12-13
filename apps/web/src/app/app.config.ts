@@ -15,6 +15,8 @@ import {
   withViewTransitions,
 } from '@angular/router';
 
+import { PointerFocus } from '@b2b-catalog-platform/ui/core/pointer-focus';
+
 import { provideEditModeCatalog } from './admin/catalog/edit-mode-catalog';
 import { provideGridText } from './admin/platform/provide-grid-text';
 import { appRoutes } from './app.routes';
@@ -101,6 +103,9 @@ export const appConfig: ApplicationConfig = {
     }),
     provideEnvironmentInitializer(() => {
       if (isPlatformBrowser(inject(PLATFORM_ID))) inject(ScrollRestoration);
+    }),
+    provideEnvironmentInitializer(() => {
+      if (isPlatformBrowser(inject(PLATFORM_ID))) inject(PointerFocus);
     }),
   ],
 };

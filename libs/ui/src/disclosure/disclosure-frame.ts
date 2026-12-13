@@ -1,8 +1,14 @@
 import { computed, Directive, input } from '@angular/core';
 
-/** Hover wins over open: Tailwind orders the variant after the plain utility. */
-const base =
-  'transition-colors [@media(hover:hover)]:has-[ui-disclosure-toggle:hover]:border-accent';
+/**
+ * Hover wins over open: Tailwind orders the variant after the plain utility.
+ * The box wears its lid's focus ring, open or closed: the lid folds the whole
+ * box, and a ring round the lid alone would lie over the box's own edge.
+ */
+const base = `transition-colors
+              [@media(hover:hover)]:has-[ui-disclosure-toggle:hover]:border-accent
+              has-[>ui-disclosure-toggle>button:focus-visible]:focus-ring
+              [&>ui-disclosure-toggle>button]:outline-none`;
 
 const borders = {
   open: 'border-secondary',

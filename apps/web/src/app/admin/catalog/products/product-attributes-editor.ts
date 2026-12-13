@@ -351,9 +351,7 @@ export class ProductAttributesEditor {
   /** An input's focus outline, inside the cell's border so it never overlaps
    * a neighbour. */
   protected cellFocus(row: number, col: number): string {
-    return this.activeCell() === `${row}:${col}`
-      ? 'outline-1 -outline-offset-1 outline-secondary'
-      : '';
+    return this.activeCell() === `${row}:${col}` ? 'focus-ring-inset' : '';
   }
 
   // --- Undo ----------------------------------------------------------------

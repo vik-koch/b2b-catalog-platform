@@ -86,7 +86,7 @@ export const TILE_BODY = `flex flex-1 flex-col p-3 ${NARROW_BODY_IN_GRID}
           [reserve]="reserveStatus()"
         />
         <!-- Lit on its own hover: the card as a whole is not a link. -->
-        <a [routerLink]="['/product', item().slug]" class="block">
+        <a [routerLink]="['/product', item().slug]" class="focus-box block">
           <h2
             class="line-clamp-2 text-sm text-ink transition-colors
                    hover:text-accent"

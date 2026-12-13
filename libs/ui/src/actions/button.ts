@@ -4,7 +4,7 @@ import { ButtonBox } from './button-box';
 
 /**
  * `cursor-pointer` because preflight resets <button> to the default cursor.
- * No focus classes: the app's one focus outline is a base rule in styles.css.
+ * No focus classes: the app's one focus ring is a base rule in ui.css.
  * `[&>*]:shrink-0` keeps a leading glyph round when the label wraps;
  * `select-none` keeps a drag or a double tap from selecting the label.
  */

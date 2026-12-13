@@ -3,9 +3,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { Radio } from './radio';
 
 const card = `relative h-full rounded-lg border p-3 transition-colors
-              has-[:focus-visible]:outline-1
-              has-[:focus-visible]:outline-offset-2
-              has-[:focus-visible]:outline-secondary`;
+              has-[:focus-visible]:focus-ring`;
 
 /**
  * The chosen card is tinted, which reads across a row where a border alone is
@@ -47,7 +45,8 @@ const contentGaps = {
   host: { class: 'block' },
   template: `
     <div [class]="cardClass()">
-      <label class="flex items-start gap-3">
+      <!-- The card wears the ring, so its label does not. -->
+      <label class="flex items-start gap-3 outline-none">
         <span
           class="absolute inset-0 rounded-lg"
           [class.cursor-pointer]="!disabled()"
