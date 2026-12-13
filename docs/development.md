@@ -36,8 +36,12 @@ npx nx e2e web-e2e                       # the browser suite: builds the images,
 ```
 
 Both end-to-end suites bring up and empty their own Compose stacks, so they never touch the
-database you develop against, and they can run at the same time. The web suite runs a desktop
-and a phone viewport.
+database you develop against, and they can run at the same time. The web suite runs in three
+engines: Chromium on a desktop and a phone viewport, Firefox on a desktop, and WebKit on an
+iPhone for the storefront alone, as staff work on desktops. CI gives each engine a job of its
+own. The browsers are installed once, with their system packages:
+`npx playwright install --with-deps chromium firefox webkit`. One engine is enough while
+working on a change: `npx nx e2e web-e2e -- --project=firefox`.
 
 `npx nx test web -c coverage` adds a coverage report under `coverage/web/` (open
 `index.html`). It is a map of thin spots, not a gate: CI does not run it.

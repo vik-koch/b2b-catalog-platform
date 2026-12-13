@@ -513,8 +513,8 @@ export class ProductAttributesEditor {
 
   /**
    * The selection, never starting left of the cell the mouse went down in: a
-   * drag leaving its cell makes Chrome select whole cells, and one begun in the
-   * value column grows over the key beside it (anchor `0:1`, focus `0:0`).
+   * drag leaving its cell makes the browser select whole cells, and one begun
+   * in the value column grows over the key beside it.
    */
   private clearableRange(): GridRange | null {
     const range = this.selectedRange();
@@ -689,19 +689,43 @@ export class ProductAttributesEditor {
     };
   }
 
-  /** Only for a selection across cells. */
+  /**
+   * Only for a selection across cells. Read from every range's ends, not the
+   * anchor and focus: Firefox selects dragged-over cells as one range each,
+   * with both ends on the `<tr>`, where no cell is found.
+   */
   private selectedRange(): GridRange | null {
     const sel = document.getSelection();
     if (!sel || sel.isCollapsed) return null;
-    const a = this.cellOf(sel.anchorNode);
-    const f = this.cellOf(sel.focusNode);
-    if (!a || !f || (a.row === f.row && a.col === f.col)) return null;
-    return {
-      r0: Math.min(a.row, f.row),
-      c0: Math.min(a.col, f.col),
-      r1: Math.max(a.row, f.row),
-      c1: Math.max(a.col, f.col),
+    const cells: GridCell[] = [];
+    for (let i = 0; i < sel.rangeCount; i++) {
+      const range = sel.getRangeAt(i);
+      const start = this.cellAt(range.startContainer, range.startOffset, 0);
+      const end = this.cellAt(range.endContainer, range.endOffset, -1);
+      if (start) cells.push(start);
+      if (end) cells.push(end);
+    }
+    if (cells.length === 0) return null;
+    const rows = cells.map((cell) => cell.row);
+    const cols = cells.map((cell) => cell.col);
+    const found = {
+      r0: Math.min(...rows),
+      c0: Math.min(...cols),
+      r1: Math.max(...rows),
+      c1: Math.max(...cols),
     };
+    return found.r0 === found.r1 && found.c0 === found.c1 ? null : found;
+  }
+
+  /** The cell at a range boundary. Between a row's children, `shift` picks
+   * the child after the boundary (0) or before it (-1). */
+  private cellAt(node: Node, offset: number, shift: 0 | -1): GridCell | null {
+    if (node.nodeType !== Node.TEXT_NODE && !this.cellOf(node)) {
+      // Angular leaves comment nodes between the cells.
+      const child = node.childNodes[offset + shift];
+      return child instanceof Element ? this.cellOf(child) : null;
+    }
+    return this.cellOf(node);
   }
 
   private atBoundary(key: string): boolean {

@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { SelectInput } from '../inputs/select-input';
 import { filterParams, GridFilter } from './grid-column';
@@ -33,26 +33,32 @@ export interface GridFilterOption {
     <ui-select-input size="sm" class="w-full">
       <!-- Selection is marked on the option rather than bound on the <select>:
            a value binding is applied before the options exist and the element
-           silently falls back to the first one. -->
-      <select
-        [attr.aria-label]="ariaLabel()"
-        (change)="onSelect($event)"
-        class="-ml-1 w-full cursor-pointer appearance-none truncate rounded-sm
-               border border-transparent bg-transparent py-1 pr-7 pl-1
-               font-medium
-               hover:border-edge-strong hover:bg-white"
-        [class.text-ink]="value()"
-      >
-        @for (option of options(); track option.value) {
-          <option
-            [value]="option.value"
-            [selected]="option.value === value()"
-            [attr.selected]="option.value === value() ? '' : null"
-          >
-            {{ indent(option.depth) }}{{ option.label }}
-          </option>
-        }
-      </select>
+           silently falls back to the first one.
+
+           Drawn afresh when the options change: the select's width sizes its
+           column, and Firefox keeps the width of the options it was first
+           laid out with. -->
+      @for (set of [optionSet()]; track set) {
+        <select
+          [attr.aria-label]="ariaLabel()"
+          (change)="onSelect($event)"
+          class="-ml-1 w-full cursor-pointer appearance-none truncate
+                 rounded-sm border border-transparent bg-transparent py-1 pr-7
+                 pl-1 font-medium
+                 hover:border-edge-strong hover:bg-white"
+          [class.text-ink]="value()"
+        >
+          @for (option of options(); track option.value) {
+            <option
+              [value]="option.value"
+              [selected]="option.value === value()"
+              [attr.selected]="option.value === value() ? '' : null"
+            >
+              {{ indent(option.depth) }}{{ option.label }}
+            </option>
+          }
+        </select>
+      }
     </ui-select-input>
   `,
 })
@@ -67,6 +73,13 @@ export class GridFilterSelect {
   readonly ariaLabel = input('');
   /** What a choice writes, when it is more than `param`. */
   readonly toParams = input<GridFilter['toParams']>();
+
+  /** The options as one key, so an equal list fetched again keeps the element. */
+  protected readonly optionSet = computed(() =>
+    this.options()
+      .map((option) => `${option.depth ?? 0}:${option.value}:${option.label}`)
+      .join('\n'),
+  );
 
   /** An empty choice clears the parameter: one plain URL unfiltered. */
   protected onSelect(event: Event): void {
