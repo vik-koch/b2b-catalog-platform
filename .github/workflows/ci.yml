@@ -110,10 +110,23 @@ jobs:
 
   # Boots the deploy stack from freshly built amd64 images (compose.yml +
   # compose.override.yml via the web-e2e global-setup) and runs Playwright
-  # against it — the same smoke test as `nx e2e web-e2e` locally.
+  # against it — the same smoke test as `nx e2e web-e2e` locally. One job per
+  # engine, each on its own stack, so no engine's specs share data with
+  # another's and each installs only its own browser.
   smoke-test:
+    name: smoke-test (${{ matrix.engine }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - engine: chromium
+            projects: --project=chromium --project=mobile-chrome
+          - engine: firefox
+            projects: --project=firefox
+          - engine: webkit
+            projects: --project=mobile-safari
     steps:
       - uses: actions/checkout@v7
 
@@ -148,9 +161,9 @@ jobs:
           tags: b2b-catalog-platform-web:localtest
           cache-from: type=gha,scope=web-amd64
 
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
 
-      - run: npx nx e2e web-e2e
+      - run: npx nx e2e web-e2e -- ${{ matrix.projects }}
 
       - name: Stack logs on failure
         if: failure()
