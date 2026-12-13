@@ -1,5 +1,6 @@
 import { Component, computed, HostListener, inject } from '@angular/core';
 
+import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { xIcon } from '@b2b-catalog-platform/ui/icons/glyphs/x';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 
@@ -13,7 +14,7 @@ import { withExitAnimation } from './leave-animation';
  * as the header fetched back. */
 @Component({
   selector: 'app-search-overlay',
-  imports: [Icon, SearchField],
+  imports: [Icon, IconButton, SearchField],
   host: { class: 'sm:hidden' },
   template: `
     @if (shown()) {
@@ -25,13 +26,13 @@ import { withExitAnimation } from './leave-animation';
         />
         <button
           type="button"
-          class="-mr-1.5 inline-flex cursor-pointer items-center
-                 justify-center rounded-lg p-2 text-primary transition-colors
-                 hover:text-accent
-                 active:text-primary-press"
+          uiIconButton
+          variant="marked"
+          size="md"
+          class="-mr-1.5"
           (click)="search.close()"
         >
-          <ui-icon [glyph]="xIcon" class="size-6" />
+          <ui-icon [glyph]="xIcon" />
           <span class="sr-only">{{ text.closeSearchAria }}</span>
         </button>
       </div>

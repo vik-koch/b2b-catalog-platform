@@ -20,6 +20,7 @@ import { fillText } from '@b2b-catalog-platform/shared/platform';
 import {
   IconButton,
   IconButtonSize,
+  IconButtonVariant,
 } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { TextButton } from '@b2b-catalog-platform/ui/actions/text-button';
 import { Announcer } from '@b2b-catalog-platform/ui/core/announcer';
@@ -87,7 +88,8 @@ const KEYS: Record<string, GripStep> = {
       cdkDragHandle
       uiIconButton
       [size]="size()"
-      [class]="'cursor-grab active:cursor-grabbing ' + buttonClass()"
+      [variant]="variant()"
+      class="cursor-grab active:cursor-grabbing"
       [attr.aria-label]="ariaLabel()"
       [title]="label() ?? text.reorder"
       aria-haspopup="menu"
@@ -145,8 +147,8 @@ export class DragGrip {
   /** The row's name, so its grip reads "Move …" among a list of grips. */
   readonly name = input<string | null>(null);
   readonly size = input<IconButtonSize>('sm');
-  /** For a grip drawn on a photo. */
-  readonly buttonClass = input('');
+  /** `overlay` for a grip drawn on a photo. */
+  readonly variant = input<IconButtonVariant>('default');
   /** Off where the list orders by its own rule; then `place` and `moved`. */
   readonly sortsList = input(true);
   readonly place = input<GripPlace | null>(null);

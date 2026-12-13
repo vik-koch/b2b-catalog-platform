@@ -169,19 +169,13 @@ let nextId = 0;
                    [&::-webkit-search-cancel-button]:hidden"
           />
           @if (value()) {
-            <!-- flex on the button itself, not just on its row: the icon is an
-                 inline element otherwise, and would sit on the text baseline
-                 rather than on the field's centre line. -->
             <button
               type="button"
-              class="mr-1 flex shrink-0 cursor-pointer items-center
-                     justify-center rounded-full p-1.5 text-ink-subtle
-                     transition-colors
-                     hover:text-accent
-                     active:text-primary-press"
+              uiIconButton
+              class="mr-1 shrink-0"
               (click)="clear()"
             >
-              <ui-icon [glyph]="xIcon" class="size-4" />
+              <ui-icon [glyph]="xIcon" />
               <span class="sr-only">{{ text.clearAria }}</span>
             </button>
           }

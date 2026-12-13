@@ -1,6 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import { type FieldTree } from '@angular/forms/signals';
 
+import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { lockIcon } from '@b2b-catalog-platform/ui/icons/glyphs/lock';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { Popover } from '@b2b-catalog-platform/ui/overlay/popover';
@@ -13,7 +14,7 @@ import { Popover } from '@b2b-catalog-platform/ui/overlay/popover';
  */
 @Component({
   selector: 'app-locked-field-marker',
-  imports: [Icon, Popover],
+  imports: [Icon, IconButton, Popover],
   host: {
     class: 'relative inline-flex align-middle',
     '[style.display]': "reason() ? null : 'none'",
@@ -21,12 +22,12 @@ import { Popover } from '@b2b-catalog-platform/ui/overlay/popover';
   template: `
     <button
       type="button"
-      class="inline-flex items-center rounded-sm p-0.5 text-ink-subtle"
+      uiIconButton
       [attr.aria-label]="reason()"
       [attr.aria-expanded]="open()"
       (click)="open.set(!open())"
     >
-      <ui-icon [glyph]="lockIcon" class="size-3.5" />
+      <ui-icon [glyph]="lockIcon" />
     </button>
 
     @if (open()) {
