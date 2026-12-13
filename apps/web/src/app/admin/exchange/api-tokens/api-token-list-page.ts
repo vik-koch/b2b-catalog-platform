@@ -1,4 +1,14 @@
-import { Component, computed, inject, resource, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  resource,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { form, maxLength, required, validate } from '@angular/forms/signals';
 
 import {
@@ -121,11 +131,20 @@ const SCOPE_ROWS: readonly {
     <div class="max-w-3xl">
       <!-- Stays until dismissed: leaving loses the credential, not a step. -->
       @if (created(); as token) {
-        <div uiNotice tone="warning" class="mb-6" role="status">
-          <p class="font-medium">
+        <!-- A group named by its heading, read as the focus arrives on
+             Copy: the token itself is not for reading out. -->
+        <div
+          uiNotice
+          tone="warning"
+          class="mb-6"
+          role="group"
+          aria-labelledby="api-token-created"
+          aria-describedby="api-token-once"
+        >
+          <p id="api-token-created" class="font-medium">
             {{ fill(text.createdHeading, token.name) }}
           </p>
-          <p class="mt-1">{{ text.createdOnce }}</p>
+          <p id="api-token-once" class="mt-1">{{ text.createdOnce }}</p>
           <div class="mt-3 flex items-center gap-2">
             <code
               class="min-w-0 flex-1 overflow-x-auto rounded-sm border
@@ -134,6 +153,7 @@ const SCOPE_ROWS: readonly {
               >{{ token.token }}</code
             >
             <button
+              #copyToken
               uiButton
               variant="secondary"
               size="sm"
@@ -352,6 +372,8 @@ export class ApiTokenListPage {
   protected readonly busy = signal(false);
   protected readonly created = signal<CreatedApiToken | null>(null);
   protected readonly copied = signal(false);
+  private readonly injector = inject(Injector);
+  private readonly copyButton = viewChild<ElementRef<HTMLElement>>('copyToken');
 
   private readonly moment = computed(() =>
     adminMomentFormat(this.locale, this.timeZone),
@@ -440,6 +462,11 @@ export class ApiTokenListPage {
       this.copied.set(false);
       this.adding.set(false);
       this.tokens.reload();
+      // The form's button went with the form: on to copying, which is what
+      // the token is shown for.
+      afterNextRender(() => this.copyButton()?.nativeElement.focus(), {
+        injector: this.injector,
+      });
     } catch {
       this.formError.set(this.text.createError);
     } finally {

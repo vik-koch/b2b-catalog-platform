@@ -1,11 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   Component,
   computed,
+  effect,
+  ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   signal,
+  viewChild,
 } from '@angular/core';
 
 import {
@@ -32,6 +37,7 @@ import {
 } from '@b2b-catalog-platform/ui/choices/segment';
 import { SegmentGroup } from '@b2b-catalog-platform/ui/choices/segment-group';
 import { WarningNote } from '@b2b-catalog-platform/ui/content/warning-note';
+import { Announcer } from '@b2b-catalog-platform/ui/core/announcer';
 import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
 import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { minusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/minus';
@@ -223,7 +229,7 @@ export interface BuyableProduct {
                   [duration]="noticeMs"
                   (dismissed)="dismiss()"
                 >
-                  <p role="status">{{ open.message }}</p>
+                  <p>{{ open.message }}</p>
                 </ui-popover>
               }
             }
@@ -237,6 +243,7 @@ export interface BuyableProduct {
       <div [class]="stepperGroup()">
         <div class="relative flex">
           <button
+            #decrease
             type="button"
             [class]="stepperButton() + ' rounded-l-md border-r-0'"
             [attr.aria-label]="text.decreaseAria"
@@ -248,30 +255,38 @@ export interface BuyableProduct {
 
           @if (popup(); as open) {
             @if (open.at === 'remove') {
-              <ui-popover align="start" (dismissed)="dismiss()">
-                <p>{{ open.message }}</p>
-                <!-- Keep first, remove second, as every confirmation. -->
-                <div class="mt-2 flex gap-2">
-                  <button
-                    type="button"
-                    uiButton
-                    variant="secondary"
-                    size="sm"
-                    class="flex-1"
-                    (click)="dismiss()"
-                  >
-                    {{ text.removeNo }}
-                  </button>
-                  <button
-                    type="button"
-                    uiButton
-                    variant="danger"
-                    size="sm"
-                    class="flex-1"
-                    (click)="confirmRemove()"
-                  >
-                    {{ text.removeYes }}
-                  </button>
+              <ui-popover align="start" (dismissed)="keep()">
+                <!-- Named by the question, which is read as the focus
+                     arrives on Keep. -->
+                <div
+                  role="group"
+                  [attr.aria-labelledby]="radioName + '-remove'"
+                >
+                  <p [id]="radioName + '-remove'">{{ open.message }}</p>
+                  <!-- Keep first, remove second, as every confirmation. -->
+                  <div class="mt-2 flex gap-2">
+                    <button
+                      #keepButton
+                      type="button"
+                      uiButton
+                      variant="secondary"
+                      size="sm"
+                      class="flex-1"
+                      (click)="keep()"
+                    >
+                      {{ text.removeNo }}
+                    </button>
+                    <button
+                      type="button"
+                      uiButton
+                      variant="danger"
+                      size="sm"
+                      class="flex-1"
+                      (click)="confirmRemove()"
+                    >
+                      {{ text.removeYes }}
+                    </button>
+                  </div>
                 </div>
               </ui-popover>
             }
@@ -282,6 +297,7 @@ export interface BuyableProduct {
           <!-- Decimal only where a reading can be one: a unit holding several
                pieces. The value is the draft while typing (see fieldText). -->
           <input
+            #quantity
             uiInput
             [uiAllow]="numericRules[whole() ? 'integer' : 'decimal']"
             [attr.inputmode]="whole() ? 'numeric' : 'decimal'"
@@ -298,7 +314,7 @@ export interface BuyableProduct {
           @if (popup(); as open) {
             @if (open.at === 'quantity') {
               <ui-popover [duration]="noticeMs" (dismissed)="dismiss()">
-                <p role="status">{{ open.message }}</p>
+                <p>{{ open.message }}</p>
               </ui-popover>
             }
           }
@@ -320,12 +336,13 @@ export interface BuyableProduct {
       @if (canAdd()) {
         @if (inCart()) {
           <!-- A field in the button's place and size: nothing left to press. -->
-          <p uiButtonBox [class]="addedField()" role="status">
+          <p uiButtonBox [class]="addedField()">
             {{ addedMessage() }}
           </p>
         } @else {
           <!-- Off, not gone (FR-STOCK-04), or the card is a row short. -->
           <button
+            #addKey
             type="button"
             uiButton
             [class]="addButton()"
@@ -338,7 +355,7 @@ export interface BuyableProduct {
         }
 
         @if (feedback() === 'full') {
-          <ui-warning-note class="mt-2" role="status">
+          <ui-warning-note class="mt-2">
             {{ text.full }}
           </ui-warning-note>
         }
@@ -397,6 +414,21 @@ export class ProductBuyControls {
   protected readonly plusIcon = plusIcon;
   protected readonly shoppingBasketIcon = shoppingBasketIcon;
   private readonly cart = inject(ProductCart);
+  private readonly injector = inject(Injector);
+  /**
+   * What the controls say is announced as it is said, not by a live region:
+   * a card already in the cart is drawn saying "added", and a listing would
+   * read every one out as it loads.
+   */
+  private readonly announcer = inject(Announcer);
+  private readonly decreaseButton =
+    viewChild<ElementRef<HTMLElement>>('decrease');
+  private readonly keepButton =
+    viewChild<ElementRef<HTMLElement>>('keepButton');
+  private readonly quantityInput =
+    viewChild<ElementRef<HTMLElement>>('quantity');
+  private readonly addButtonElement =
+    viewChild<ElementRef<HTMLElement>>('addKey');
   private readonly firstRender = inject(FirstRender);
   /** Typing into the server's markup would be overwritten (NFR-SEO-05). */
   protected readonly interactive = this.firstRender.interactive;
@@ -504,6 +536,12 @@ export class ProductBuyControls {
    * and the next answer carries no notice, which closed a bound bubble early.
    * The source only opens it; the customer or the timer closes it.
    */
+  /** A correction from the cart's pricing, said as it arrives. */
+  private readonly sayNotice = effect(() => {
+    const notice = this.notice();
+    if (notice !== null) this.say(notice);
+  });
+
   private readonly heldNotice = linkedSignal<string | null, string | null>({
     source: () => this.notice(),
     computation: (notice, previous) => notice ?? previous?.value ?? null,
@@ -669,6 +707,7 @@ export class ProductBuyControls {
 
   protected explainUnit(unit: ProductUnit): void {
     this.ownPopup.set({ at: unit, message: this.text.unitNotSold });
+    this.say(this.text.unitNotSold);
   }
 
   protected onQuantityInput(event: Event): void {
@@ -700,6 +739,8 @@ export class ProductBuyControls {
     this.edited();
     if (outcome === 'at-floor' && this.inCart()) {
       this.ownPopup.set({ at: 'remove', message: this.text.removeQuestion });
+      const from = this.decreaseButton()?.nativeElement;
+      this.focusOnceDrawn(this.keepButton, (active) => active === from);
     }
   }
 
@@ -712,16 +753,55 @@ export class ProductBuyControls {
       at: 'quantity',
       message: this.text.quantityCorrected,
     });
+    this.say(this.text.quantityCorrected);
   }
 
+  /** The button gives way to the added note, so a keyboard's focus moves on
+   * to the quantity, the next thing to change. Not a tap's: on a phone a
+   * focused field raises the keyboard. */
   protected add(): void {
+    const button = this.addButtonElement()?.nativeElement;
+    const typed = button?.matches(':focus-visible') ?? false;
     this.commit();
-    this.feedback.set(this.cart.add(this.addition(this.unit(), this.pieces())));
+    const result = this.cart.add(this.addition(this.unit(), this.pieces()));
+    this.feedback.set(result);
+    this.say(result === 'full' ? this.text.full : this.addedMessage());
+    if (typed && this.inCart()) this.focusOnceDrawn(this.quantityInput);
   }
 
+  private say(message: string): void {
+    if (this.interactive()) this.announcer.announce(message);
+  }
+
+  /** "No" to the question: back to the key that asked it. */
+  protected keep(): void {
+    this.dismiss();
+    this.focusOnceDrawn(this.decreaseButton);
+  }
+
+  /** In a list that drops the line, its own group finds the next one. */
   protected confirmRemove(): void {
     this.cart.remove(this.item().slug);
     this.dismiss();
+    this.focusOnceDrawn(this.addButtonElement);
+  }
+
+  /**
+   * Focuses the element after the next render, where the focus was lost with
+   * what was removed (`when` the default) or `when` it says so. Never takes
+   * it from wherever the customer has gone on to.
+   */
+  private focusOnceDrawn(
+    target: () => ElementRef<HTMLElement> | undefined,
+    when: (active: Element | null) => boolean = (active) =>
+      active === null || active === document.body,
+  ): void {
+    afterNextRender(
+      () => {
+        if (when(document.activeElement)) target()?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   /** A click outside closes the bubble; for the question that is "no". */

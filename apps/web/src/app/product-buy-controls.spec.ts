@@ -594,6 +594,71 @@ describe('ProductBuyControls', () => {
     expect(view.cart.lines()).toHaveLength(1);
   });
 
+  describe('keeps the keyboard focus', () => {
+    /** Focus needs the page: the fixture is drawn off it. */
+    async function attached(item: ProductDetail) {
+      const view = await render(item);
+      document.body.appendChild(view.el);
+      return view;
+    }
+    const button = (view: { el: HTMLElement }, label: string) =>
+      [...view.el.querySelectorAll('button')].find(
+        (b) =>
+          (b.textContent ?? '').includes(label) ||
+          b.getAttribute('aria-label') === label,
+      ) as HTMLButtonElement;
+    afterEach(() => (document.body.innerHTML = ''));
+
+    it('moves on to the quantity once added from the keyboard', async () => {
+      const view = await attached(packaged);
+      const add = button(view, text.add);
+      add.focus();
+      // jsdom knows no keyboard: its focus is never :focus-visible.
+      vi.spyOn(add, 'matches').mockImplementation(
+        (selector) => selector === ':focus-visible',
+      );
+
+      await view.click(text.add);
+
+      expect(document.activeElement).toBe(view.quantityInput());
+    });
+
+    it('leaves a tap where it was, or a phone raises its keyboard', async () => {
+      const view = await attached(packaged);
+      button(view, text.add).focus();
+
+      await view.click(text.add);
+
+      expect(document.activeElement).not.toBe(view.quantityInput());
+    });
+
+    it('moves to Keep when asked about removing, and back on Keep', async () => {
+      const view = await attached(packaged);
+      await view.click(text.add);
+      button(view, text.decreaseAria).focus();
+
+      await view.click(text.decreaseAria);
+      expect(document.activeElement).toBe(button(view, text.removeNo));
+      expect(
+        document.activeElement?.closest('[role=group]')?.textContent,
+      ).toContain(text.removeQuestion);
+
+      await view.click(text.removeNo);
+      expect(document.activeElement).toBe(button(view, text.decreaseAria));
+    });
+
+    it('lands on the add button once removed', async () => {
+      const view = await attached(packaged);
+      await view.click(text.add);
+      await view.click(text.decreaseAria);
+      button(view, text.removeYes).focus();
+
+      await view.click(text.removeYes);
+
+      expect(document.activeElement).toBe(button(view, text.add));
+    });
+  });
+
   // Nothing to take out yet: the stepper simply stops at the minimum.
   it('does not offer to remove a product that is not in the cart', async () => {
     const view = await render(packaged);
