@@ -48,8 +48,10 @@ test.describe('statistics', () => {
     const period = page.getByLabel('Period');
     await period.selectOption({ label: 'Last 7 days' });
 
+    await expect(page).toHaveURL(/\?period=days-7$/);
+
     await views(page).getByRole('link', { name: 'Visits' }).click();
-    await expect(page).toHaveURL(/\?view=arrivals$/);
+    await expect(page).toHaveURL(/\?period=days-7&view=arrivals$/);
     await expect(
       page.getByRole('heading', { name: 'Where visits come from' }),
     ).toBeVisible();
@@ -64,16 +66,19 @@ test.describe('statistics', () => {
     await expect(period).toHaveValue('days-7');
 
     await views(page).getByRole('link', { name: 'Searches' }).click();
-    await expect(page).toHaveURL(/\?view=searches$/);
+    await expect(page).toHaveURL(/\?period=days-7&view=searches$/);
     await expect(
       page.getByRole('heading', { name: 'What visitors search for' }),
     ).toBeVisible();
 
-    // The view is in the address, so a step back returns to it.
+    // The view and the period are in the address, so a step back returns
+    // to them, and so does a reload.
     await page.goBack();
     await expect(
       views(page).getByRole('link', { name: 'Visits' }),
     ).toHaveAttribute('aria-current', 'page');
+    await page.reload();
+    await expect(period).toHaveValue('days-7');
   });
 
   test('lists a visitor’s search that found nothing', async ({
