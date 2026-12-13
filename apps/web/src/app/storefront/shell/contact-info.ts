@@ -37,8 +37,7 @@ export class ContactInfo {
                                   rounded-full px-2 py-1 text-sm
                                   whitespace-nowrap text-ink-subtle
                                   transition-colors
-                                  hover:text-accent
-                                  active:text-primary-press`;
+                                  hover:text-accent`;
 
   protected readonly opensApart = opensApart;
 }

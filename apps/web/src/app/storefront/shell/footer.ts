@@ -29,120 +29,122 @@ import { ScrollToTop } from './scroll-to-top';
       [class.border-edge]="!seamless()"
     >
       <div class="mx-auto w-full max-w-328 px-4">
-        <!-- Groups by purpose, two by two from "md" and in one row from
-             "lg"; a group with nothing to show is never drawn, so the row
-             shares its room among the rest. -->
-        <div
-          class="grid gap-8 pt-8
-                 md:grid-cols-2
-                 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none"
-        >
-          @if (seller; as seller) {
-            <section aria-labelledby="footer-seller">
-              <h2 id="footer-seller" [class]="heading">{{ seller.name }}</h2>
-              <ul class="flex flex-col gap-2 text-ink-subtle">
-                @for (number of seller.registration; track $index) {
-                  <li>{{ number }}</li>
+        <!-- Groups by purpose, in two pairs that belong together: who sells
+             and the legal pages, then the ways to reach the shop. A pair
+             sits side by side where it fits; from "lg" the pairs dissolve
+             into one row of columns as wide as they need, with equal room
+             between. A group with nothing to show is never drawn. -->
+        <div class="flex flex-col gap-8 pt-8 lg:flex-row lg:justify-between">
+          <div [class]="pair">
+            @if (seller; as seller) {
+              <section [class]="column" aria-labelledby="footer-seller">
+                <h2 id="footer-seller" [class]="heading">{{ seller.name }}</h2>
+                <ul class="flex flex-col gap-2 text-ink-subtle">
+                  @for (number of seller.registration; track $index) {
+                    <li>{{ number }}</li>
+                  }
+                </ul>
+              </section>
+            }
+            <!-- Stacked and never behind a toggle: a legal link must be
+               readily reachable. -->
+            <nav [class]="column" aria-labelledby="footer-legal">
+              <h2 id="footer-legal" [class]="heading">
+                {{ text.footer.legalHeading }}
+              </h2>
+              <ul class="flex flex-col items-start gap-2 text-ink-subtle">
+                @for (slug of legalSlugs; track slug) {
+                  <li>
+                    <a
+                      [routerLink]="'/' + slug"
+                      routerLinkActive
+                      ariaCurrentWhenActive="page"
+                      [attr.data-label]="nav[slug]"
+                      [class]="pageLink"
+                    >
+                      {{ nav[slug] }}
+                    </a>
+                  </li>
+                }
+                <!-- Withdrawing is as easy as giving. -->
+                @if (consent.enabled) {
+                  <li>
+                    <button
+                      type="button"
+                      [class]="link + ' cursor-pointer text-left'"
+                      (click)="consent.withdraw()"
+                    >
+                      {{ siteText.consent.settings }}
+                    </button>
+                  </li>
                 }
               </ul>
-            </section>
-          }
-          <!-- Stacked and never behind a toggle: a legal link must be
-               readily reachable. -->
-          <nav aria-labelledby="footer-legal">
-            <h2 id="footer-legal" [class]="heading">
-              {{ text.footer.legalHeading }}
-            </h2>
-            <ul class="flex flex-col items-start gap-2 text-ink-subtle">
-              @for (slug of legalSlugs; track slug) {
-                <li>
-                  <a
-                    [routerLink]="'/' + slug"
-                    routerLinkActive
-                    ariaCurrentWhenActive="page"
-                    [attr.data-label]="nav[slug]"
-                    [class]="pageLink"
-                  >
-                    {{ nav[slug] }}
-                  </a>
-                </li>
-              }
-              <!-- Withdrawing is as easy as giving. -->
-              @if (consent.enabled) {
-                <li>
-                  <button
-                    type="button"
-                    [class]="link + ' cursor-pointer text-left'"
-                    (click)="consent.withdraw()"
-                  >
-                    {{ siteText.consent.settings }}
-                  </button>
-                </li>
-              }
-            </ul>
-          </nav>
-          <!-- FR-NAV-05: every entry, as the header may leave some out. Words
+            </nav>
+          </div>
+          <div [class]="pair">
+            <!-- FR-NAV-05: every entry, as the header may leave some out. Words
                only, in the primary colour: marks belong to the places
                elsewhere here, and the colour sets the group apart. -->
-          <section aria-labelledby="footer-contact">
-            <h2 id="footer-contact" [class]="heading">
-              {{ text.footer.contactHeading }}
-            </h2>
-            <address class="not-italic">
-              @if (contact.length) {
-                <ul class="mb-4 flex flex-col items-start gap-2 text-primary">
-                  @for (entry of contact; track entry.href) {
+            <section [class]="column" aria-labelledby="footer-contact">
+              <h2 id="footer-contact" [class]="heading">
+                {{ text.footer.contactHeading }}
+              </h2>
+              <address class="not-italic">
+                @if (contact.length) {
+                  <ul class="mb-4 flex flex-col items-start gap-2 text-primary">
+                    @for (entry of contact; track entry.href) {
+                      <li class="flex">
+                        <a
+                          [href]="entry.href"
+                          [attr.target]="opensApart(entry) ? '_blank' : null"
+                          [attr.rel]="
+                            opensApart(entry) ? 'noopener noreferrer' : null
+                          "
+                          [class]="link"
+                        >
+                          {{ entry.label }}
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                }
+                <a uiButton routerLink="/inquiry">{{ nav['inquiry'] }}</a>
+              </address>
+            </section>
+            <!-- FR-NAV-07. -->
+            @if (elsewhere.length) {
+              <section [class]="column" aria-labelledby="footer-elsewhere">
+                <h2 id="footer-elsewhere" [class]="heading">
+                  {{ text.footer.elsewhereHeading }}
+                </h2>
+                <ul class="flex flex-col items-start gap-2 text-ink-subtle">
+                  @for (entry of elsewhere; track entry.url) {
+                    <!-- A flex row, so a mark adds no line-box gap below the
+                       words and every row is as tall as a plain link. -->
                     <li class="flex">
                       <a
-                        [href]="entry.href"
-                        [attr.target]="opensApart(entry) ? '_blank' : null"
-                        [attr.rel]="
-                          opensApart(entry) ? 'noopener noreferrer' : null
-                        "
-                        [class]="link"
+                        [href]="entry.url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        [class]="link + ' inline-flex items-center gap-2'"
                       >
-                        {{ entry.label }}
+                        <!-- Sized from config, so nothing moves when it loads. -->
+                        <span
+                          aria-hidden="true"
+                          class="elsewhere-mark block h-5 shrink-0"
+                          [style.aspect-ratio]="markRatio(entry)"
+                          [style.--mark-icon]="markUrl(entry.icon)"
+                        ></span>
+                        <span [class.sr-only]="entry.labelShown === false">{{
+                          entry.label
+                        }}</span>
                       </a>
                     </li>
                   }
                 </ul>
-              }
-              <a uiButton routerLink="/inquiry">{{ nav['inquiry'] }}</a>
-            </address>
-          </section>
-          <!-- FR-NAV-07. -->
-          @if (elsewhere.length) {
-            <section aria-labelledby="footer-elsewhere">
-              <h2 id="footer-elsewhere" [class]="heading">
-                {{ text.footer.elsewhereHeading }}
-              </h2>
-              <ul class="flex flex-col items-start gap-2 text-ink-subtle">
-                @for (entry of elsewhere; track entry.url) {
-                  <!-- A flex row, so a mark adds no line-box gap below the
-                       words and every row is as tall as a plain link. -->
-                  <li class="flex">
-                    <a
-                      [href]="entry.url"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      [class]="link + ' inline-flex items-center gap-2'"
-                    >
-                      <!-- Sized from config, so nothing moves when it loads. -->
-                      <span
-                        aria-hidden="true"
-                        class="elsewhere-mark block h-5 shrink-0"
-                        [style.aspect-ratio]="markRatio(entry)"
-                        [style.--mark-icon]="markUrl(entry.icon)"
-                      ></span>
-                      <span [class.sr-only]="entry.labelShown === false">{{
-                        entry.label
-                      }}</span>
-                    </a>
-                  </li>
-                }
-              </ul>
-            </section>
-          }
+              </section>
+            }
+          </div>
         </div>
         <div class="flex items-center justify-between gap-4 py-4">
           <p class="text-xs text-ink-subtle">{{ copyright }}</p>
@@ -175,9 +177,16 @@ export class Footer {
   protected readonly markUrl = markUrl;
   protected readonly pageLink = PAGE_LINK;
   protected readonly heading = 'mb-3 font-medium text-ink-subtle';
-  protected readonly link = `transition-colors
-                             hover:text-accent
-                             active:text-primary-press`;
+  /** Wraps once the two do not fit side by side; gone from "lg". */
+  protected readonly pair = 'flex flex-wrap gap-8 lg:contents';
+  /** On a phone, beside its partner wherever both fit, sharing what is left;
+   * from "md", at least half the pair less half the gap, so the second
+   * columns of both pairs line up. From "lg", as wide as its longest line,
+   * narrowing only when the row runs out. */
+  protected readonly column = `flex-[1_1_max-content]
+                               md:min-w-[calc(50%-1rem)]
+                               lg:min-w-0 lg:flex-initial`;
+  protected readonly link = 'transition-colors hover:text-accent';
 
   /** The range ends this year, so nothing needs updating in January. */
   protected readonly copyright = this.buildCopyright();
