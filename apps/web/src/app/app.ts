@@ -1,4 +1,12 @@
-import { Component, computed, DOCUMENT, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DOCUMENT,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -9,6 +17,7 @@ import { DeploymentConfig } from '@b2b-catalog-platform/shared/platform';
 import { EditModeToggle } from './admin/shell/edit-mode-toggle';
 import { PairingsService } from './core/catalog/buying/pairings.service';
 import { DEPLOYMENT_CONFIG } from './platform/config/deployment-config';
+import { SHARED_TEXT } from './platform/config/shared-text';
 import { shopTitle } from './platform/page-seo';
 import { ForcePasswordChange } from './storefront/accounts/auth/force-password-change';
 import { LastListingService } from './storefront/catalog/last-listing.service';
@@ -44,6 +53,20 @@ import { ArrivalBeacon } from './storefront/statistics/arrival-beacon';
     <div class="flex min-h-dvh flex-col text-ink" [class]="pageBackground()">
       <!-- Above the header and scrolled away with the page; the header's
            stickiness starts where the notice ends. -->
+      <!-- The page's first stop, shown only when tabbed to. The current path
+           in the href, not a bare fragment, which the base href would send to
+           the home page before hydration; after it the click moves the focus,
+           which a jump alone leaves behind in some browsers. -->
+      <a
+        [href]="skipHref()"
+        class="sr-only
+               focus:not-sr-only focus:absolute focus:top-2 focus:left-2
+               focus:z-50 focus:rounded-md focus:bg-white focus:px-4
+               focus:py-2 focus:font-medium focus:text-primary focus:shadow-md"
+        (click)="skipToMain($event)"
+      >
+        {{ sharedText.skipToContent }}
+      </a>
       <app-shop-notice />
       <app-header />
       <!-- The wide frame, and one of only two page widths. Anything
@@ -70,7 +93,12 @@ import { ArrivalBeacon } from './storefront/statistics/arrival-beacon';
            The clip is the window's width and the page's column is inside it,
            so a band drawn from edge to edge (the main page's top) reaches the
            edges on a wide screen too, and is still clipped where they are. -->
-      <main class="mb-4 w-full flex-1 overflow-x-clip">
+      <!-- No ring on a whole page, while the skip link has it focused. -->
+      <main
+        #main
+        id="main"
+        class="mb-4 w-full flex-1 overflow-x-clip focus:outline-none"
+      >
         <div class="mx-auto w-full max-w-328 p-4">
           <router-outlet />
         </div>
@@ -116,6 +144,28 @@ export class App {
   /** Which sold-together panel is open, which the deferred block waits on. */
   protected readonly pairings = inject(PairingsService);
   private readonly router = inject(Router);
+  protected readonly sharedText = inject(SHARED_TEXT);
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+
+  protected readonly skipHref = signal(this.pathOf(this.router.url));
+
+  private pathOf(url: string): string {
+    return url.split('#')[0] + '#main';
+  }
+
+  protected skipToMain(event: Event): void {
+    event.preventDefault();
+    // Focusable only for this: a page that always was would take the focus
+    // of every click on its text, out of any panel open on it.
+    const main = this.main().nativeElement;
+    main.tabIndex = -1;
+    main.addEventListener('blur', () => main.removeAttribute('tabindex'), {
+      once: true,
+    });
+    // Unscrolled: the link is at the top, where the page already starts, and
+    // a scroll would put the content's start under the sticky header.
+    main.focus({ preventScroll: true });
+  }
 
   /** Whether the route asked for the signed-out treatment, seeded from the
    * router's snapshot, so the first render has it and nothing flashes. */
@@ -140,7 +190,10 @@ export class App {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.centered.set(this.isCenteredRoute()));
+      .subscribe(() => {
+        this.centered.set(this.isCenteredRoute());
+        this.skipHref.set(this.pathOf(this.router.url));
+      });
 
     // Set the document title from the per-deployment config rather than the
     // baked index.html, so overriding branding needs no rebuild. Runs during

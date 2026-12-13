@@ -14,6 +14,8 @@ import {
 } from '@b2b-catalog-platform/shared/admin/catalog';
 import { ACCEPTED_IMAGE_MIME_TYPES } from '@b2b-catalog-platform/shared/platform';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { cropIcon } from '@b2b-catalog-platform/ui/icons/glyphs/crop';
@@ -41,6 +43,8 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
 @Component({
   selector: 'app-product-image-gallery',
   imports: [
+    RovingGroup,
+    RovingItem,
     Icon,
     CdkDropList,
     CdkDrag,
@@ -59,13 +63,19 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
       <legend uiFieldLabel>{{ text.heading }}</legend>
 
       <ul
+        uiRovingGroup
         class="flex flex-wrap items-stretch gap-3.5"
         cdkDropList
         cdkDropListOrientation="mixed"
         (cdkDropListDropped)="onDrop($event)"
       >
         @for (image of value(); track image.thumb) {
-          <li cdkDrag [cdkDragData]="image" class="flex w-26 flex-col gap-1.5">
+          <li
+            cdkDrag
+            uiRovingItem
+            [cdkDragData]="image"
+            class="flex w-26 flex-col gap-1.5"
+          >
             <!-- A caret, not a full-size box: it reads as "drops here". -->
             <div
               *cdkDragPlaceholder

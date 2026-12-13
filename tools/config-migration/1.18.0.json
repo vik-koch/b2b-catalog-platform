@@ -27,6 +27,12 @@
     },
     "texts/admin.json:actions.movedAria": {
       "new": "Moved to position {position} of {count}"
+    },
+    "texts/admin.json:actions.moveAria": {
+      "new": "Move {name}"
+    },
+    "texts/shared.json:skipToContent": {
+      "new": "Skip to content"
     }
   },
   "drop": [],

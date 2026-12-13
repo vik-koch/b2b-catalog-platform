@@ -17,6 +17,8 @@ import { Segment } from '@b2b-catalog-platform/ui/choices/segment';
 import { SegmentGroup } from '@b2b-catalog-platform/ui/choices/segment-group';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { Input } from '@b2b-catalog-platform/ui/inputs/input';
 import { SelectInput } from '@b2b-catalog-platform/ui/inputs/select-input';
 
@@ -53,6 +55,8 @@ type View = (typeof VIEWS)[number];
 @Component({
   selector: 'app-statistics-page',
   imports: [
+    RovingGroup,
+    RovingItem,
     RouterLink,
     PageHeader,
     SegmentGroup,
@@ -73,14 +77,17 @@ type View = (typeof VIEWS)[number];
            or a return from a linked page keeps them. -->
       <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <nav [attr.aria-label]="text.views.label">
-          <div uiSegmentGroup>
+          <!-- One stop; an arrow opens the next view, as a choice would. -->
+          <div uiSegmentGroup uiRovingGroup [followFocus]="true">
             @for (option of views; track option) {
               <!-- The link inside, stretched over the segment: RouterLink has
                    a state input of its own, which would take the segment's. -->
               <span
                 uiSegment
+                uiRovingItem
                 size="md"
                 class="relative"
+                [current]="option === current()"
                 [state]="option === current() ? 'selected' : 'available'"
               >
                 <a

@@ -14,6 +14,9 @@ import {
   TemplateRef,
 } from '@angular/core';
 
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
+
 /** `{ id: null }` is the add form. */
 export type EditTarget = { id: string } | { id: null } | null;
 
@@ -35,10 +38,12 @@ export interface SortEntry {
  */
 @Component({
   selector: 'app-record-list',
-  imports: [CdkDrag, CdkDropList, NgTemplateOutlet],
+  imports: [RovingGroup, RovingItem, CdkDrag, CdkDropList, NgTemplateOutlet],
   host: { class: 'block border-y border-edge' },
   template: `
+    <!-- One stop, the arrows between rows. -->
     <ul
+      uiRovingGroup
       class="divide-y divide-edge"
       cdkDropList
       [cdkDropListDisabled]="locked() || editing() !== null"
@@ -47,6 +52,7 @@ export interface SortEntry {
       @for (item of items(); track item.id) {
         <!-- scroll-mt clears the sticky header, for a row linked to. -->
         <li
+          uiRovingItem
           class="scroll-mt-24 py-3"
           cdkDrag
           [cdkDragData]="item"

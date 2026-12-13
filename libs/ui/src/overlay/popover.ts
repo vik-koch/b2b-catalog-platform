@@ -25,10 +25,13 @@ const arrowBase = `absolute left-1/2 z-10 h-3 w-3 -translate-x-1/2 rotate-45
 const panelBase = `absolute rounded-md border border-edge-strong bg-white
                    text-sm text-ink shadow-xl`;
 
+/** From a narrow control the panel reaches out past its edge, so the arrow
+ * at the control's middle stays 1.25rem in from the panel's corner and clear
+ * of its rounding; a control 2.5rem wide or more keeps its edge. */
 const aligns = {
   center: 'left-1/2 -translate-x-1/2',
-  start: 'left-0',
-  end: 'right-0',
+  start: 'left-[min(0px,calc(50%-1.25rem))]',
+  end: 'right-[min(0px,calc(50%-1.25rem))]',
 } as const;
 
 /**

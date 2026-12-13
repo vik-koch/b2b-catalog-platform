@@ -2,11 +2,14 @@ import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { CdkDrag, CdkDragDrop, CdkDragHandle } from '@angular/cdk/drag-drop';
 import {
   afterEveryRender,
+  afterNextRender,
   Component,
+  computed,
   DestroyRef,
   DOCUMENT,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -20,6 +23,8 @@ import {
   IconButtonSize,
 } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { TextButton } from '@b2b-catalog-platform/ui/actions/text-button';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { gripVerticalIcon } from '@b2b-catalog-platform/ui/icons/glyphs/grip-vertical';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { Popover } from '@b2b-catalog-platform/ui/overlay/popover';
@@ -43,19 +48,19 @@ export interface GripPlace {
   count: number;
 }
 
+/** With Alt: the plain arrows move between a list's rows. Alt+Home would
+ * open the browser's home page. */
 const KEYS: Record<string, GripStep> = {
   ArrowUp: 'up',
   ArrowLeft: 'up',
   ArrowDown: 'down',
   ArrowRight: 'down',
-  Home: 'top',
-  End: 'bottom',
 };
 
 /**
  * The handle a `cdkDrag` row is dragged by, and the way to reorder without
- * dragging: focused, the arrow keys, Home and End move the row; pressed, it
- * offers the same moves as buttons. A move reaches the list as the drop a
+ * dragging: focused, Alt with an arrow key moves the row; pressed, it offers
+ * the moves as buttons, to the ends too. A move reaches the list as the drop a
  * drag would make, so its `cdkDropListDropped` handler serves both; a list
  * that orders otherwise (the category tree) sets `sortsList` off, passes the
  * row's `place` and takes `moved`, the index it asks for. The new place is
@@ -65,8 +70,16 @@ const KEYS: Record<string, GripStep> = {
  */
 @Component({
   selector: 'app-drag-grip',
-  imports: [CdkDragHandle, Icon, IconButton, Popover, TextButton],
-  host: { class: 'relative inline-flex' },
+  imports: [
+    RovingGroup,
+    RovingItem,
+    CdkDragHandle,
+    Icon,
+    IconButton,
+    Popover,
+    TextButton,
+  ],
+  host: { class: 'relative inline-flex', '(keydown)': 'onMenuKey($event)' },
   template: `
     <button
       #grip
@@ -75,11 +88,12 @@ const KEYS: Record<string, GripStep> = {
       uiIconButton
       [size]="size()"
       [class]="'cursor-grab active:cursor-grabbing ' + buttonClass()"
-      [attr.aria-label]="label() ?? text.reorder"
+      [attr.aria-label]="ariaLabel()"
       [title]="label() ?? text.reorder"
+      aria-haspopup="menu"
       [attr.aria-expanded]="open()"
       [attr.aria-disabled]="locked() || null"
-      aria-keyshortcuts="ArrowUp ArrowDown Home End"
+      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
       (click)="toggle()"
       (keydown)="onKey($event)"
     >
@@ -87,11 +101,21 @@ const KEYS: Record<string, GripStep> = {
     </button>
     @if (open()) {
       <ui-popover align="start" (dismissed)="close()">
-        <div class="flex flex-col items-start gap-2 py-1">
+        <!-- A menu: opened, it holds the focus and the arrows; Escape and
+             Tab hand both back to the grip. -->
+        <div
+          #menu
+          role="menu"
+          uiRovingGroup
+          class="flex flex-col items-start gap-2 py-1"
+          [attr.aria-label]="ariaLabel()"
+        >
           @for (step of steps; track step) {
             <button
               type="button"
+              role="menuitem"
               uiTextButton
+              uiRovingItem
               class="disabled:cursor-not-allowed disabled:text-ink-disabled
                      disabled:no-underline"
               [disabled]="!canMove(step)"
@@ -118,6 +142,8 @@ export class DragGrip {
 
   /** Overrides the shared "drag to reorder" wording. */
   readonly label = input<string | null>(null);
+  /** The row's name, so its grip reads "Move …" among a list of grips. */
+  readonly name = input<string | null>(null);
   readonly size = input<IconButtonSize>('sm');
   /** For a grip drawn on a photo. */
   readonly buttonClass = input('');
@@ -131,6 +157,14 @@ export class DragGrip {
   private readonly document = inject(DOCUMENT);
   private readonly announcer = inject(LiveAnnouncer);
   private readonly grip = viewChild.required<ElementRef<HTMLElement>>('grip');
+  private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
+  private readonly injector = inject(Injector);
+  protected readonly ariaLabel = computed(() => {
+    const name = this.name();
+    return name
+      ? fillText(this.text.moveAria, { name })
+      : (this.label() ?? this.text.reorder);
+  });
   protected readonly open = signal(false);
 
   /**
@@ -178,6 +212,22 @@ export class DragGrip {
   protected toggle(): void {
     if (this.dragged || this.locked()) return;
     this.open.update((open) => !open);
+    if (!this.open()) return;
+    afterNextRender(
+      () =>
+        this.menu()
+          ?.nativeElement.querySelector<HTMLElement>('button:enabled')
+          ?.focus(),
+      { injector: this.injector },
+    );
+  }
+
+  /** Tab leaves the menu for the grip, not for the page beyond it. */
+  protected onMenuKey(event: KeyboardEvent): void {
+    if (event.key !== 'Tab') return;
+    if (!this.menu()?.nativeElement.contains(event.target as Node)) return;
+    event.preventDefault();
+    this.close();
   }
 
   protected close(): void {
@@ -187,7 +237,7 @@ export class DragGrip {
 
   protected onKey(event: KeyboardEvent): void {
     const step = KEYS[event.key];
-    if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!step || !event.altKey || event.ctrlKey || event.metaKey) return;
     // A list with keys of its own (the attribute grid) must not act on it.
     event.preventDefault();
     event.stopPropagation();

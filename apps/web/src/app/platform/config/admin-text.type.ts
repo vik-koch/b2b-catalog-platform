@@ -29,6 +29,8 @@ export const adminTextShape = {
       moveToBottom: z.string(),
       /** Read out after a move; `{position}` and `{count}`. */
       movedAria: z.string(),
+      /** A grip's name where the row's is given: `{name}`. */
+      moveAria: z.string(),
       /** A record's actions as one toolbar; `{name}` is the record's. */
       rowActionsAria: z.string(),
     })

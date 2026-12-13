@@ -28,6 +28,8 @@ import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
 import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { Checkbox } from '@b2b-catalog-platform/ui/choices/checkbox';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { imageIcon } from '@b2b-catalog-platform/ui/icons/glyphs/image';
@@ -54,6 +56,8 @@ let nextId = 0;
 @Component({
   selector: 'app-product-variants-editor',
   imports: [
+    RovingGroup,
+    RovingItem,
     SubEditorFrame,
     DragGrip,
     Icon,
@@ -92,6 +96,7 @@ let nextId = 0;
             <span class="w-6"></span>
           </div>
           <ul
+            uiRovingGroup
             class="divide-y divide-edge border-y border-edge"
             cdkDropList
             (cdkDropListDropped)="onDrop($event)"
@@ -99,11 +104,12 @@ let nextId = 0;
             @for (variant of value(); track variant.id) {
               <li
                 cdkDrag
+                uiRovingItem
                 [cdkDragPreviewClass]="previewClass"
                 class="flex flex-wrap items-center gap-x-2 gap-y-1.5 py-1.5
                        text-sm"
               >
-                <app-drag-grip size="lead" />
+                <app-drag-grip size="lead" [name]="variant.name" />
                 <input
                   type="text"
                   uiInput

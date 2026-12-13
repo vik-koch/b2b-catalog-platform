@@ -27,6 +27,8 @@ import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import { PageHeader } from '@b2b-catalog-platform/ui/content/page-header';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { funnelIcon } from '@b2b-catalog-platform/ui/icons/glyphs/funnel';
 import { pencilIcon } from '@b2b-catalog-platform/ui/icons/glyphs/pencil';
@@ -72,6 +74,8 @@ const EDGE_SLACK = 24;
 @Component({
   selector: 'app-category-list-page',
   imports: [
+    RovingGroup,
+    RovingItem,
     DragGrip,
     PageHeader,
     RouterLink,
@@ -163,8 +167,10 @@ const EDGE_SLACK = 24;
           <p class="text-ink-subtle">{{ text.empty }}</p>
         } @else {
           <div class="relative">
+            <!-- One stop, the arrows between rows. -->
             <ul
               #list
+              uiRovingGroup
               cdkDropList
               cdkDropListSortingDisabled
               [cdkDropListDisabled]="busy()"
@@ -176,6 +182,7 @@ const EDGE_SLACK = 24;
               ) {
                 <li
                   cdkDrag
+                  uiRovingItem
                   [cdkDragData]="node"
                   [class.opacity-40]="draggedSubtreeIds().has(node.category.id)"
                   (cdkDragStarted)="dragging.set(node)"
@@ -194,6 +201,7 @@ const EDGE_SLACK = 24;
                       <app-drag-grip
                         recordControl
                         size="lead"
+                        [name]="node.category.name"
                         [sortsList]="false"
                         [place]="places().get(node.category.id) ?? null"
                         (moved)="moveAmongSiblings(node, $event)"

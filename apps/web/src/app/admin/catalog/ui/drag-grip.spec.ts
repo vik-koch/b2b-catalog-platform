@@ -46,9 +46,14 @@ async function setup() {
   const grips = [
     ...root.querySelectorAll<HTMLButtonElement>('li > app-drag-grip > button'),
   ];
-  const press = (grip: HTMLElement, key: string) =>
+  const press = (grip: HTMLElement, key: string, altKey = true) =>
     grip.dispatchEvent(
-      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      new KeyboardEvent('keydown', {
+        key,
+        altKey,
+        bubbles: true,
+        cancelable: true,
+      }),
     );
   const host = fixture.componentInstance;
   const moves = () =>
@@ -57,20 +62,26 @@ async function setup() {
 }
 
 describe('DragGrip', () => {
-  it('moves its row by the arrow keys, Home and End', async () => {
+  it('moves its row by Alt and an arrow key', async () => {
     const { grips, press, moves } = await setup();
 
     press(grips[1], 'ArrowDown');
     press(grips[1], 'ArrowUp');
-    press(grips[1], 'Home');
-    press(grips[1], 'End');
+    press(grips[1], 'ArrowRight');
 
     expect(moves()).toEqual([
       [1, 2],
       [1, 0],
-      [1, 0],
       [1, 2],
     ]);
+  });
+
+  it('leaves the plain arrows to the list', async () => {
+    const { grips, press, moves } = await setup();
+
+    press(grips[1], 'ArrowDown', false);
+
+    expect(moves()).toEqual([]);
   });
 
   it('marks its drops apart from those of a drag', async () => {
@@ -85,7 +96,7 @@ describe('DragGrip', () => {
     const { grips, press, moves } = await setup();
 
     press(grips[0], 'ArrowUp');
-    press(grips[2], 'End');
+    press(grips[2], 'ArrowDown');
 
     expect(moves()).toEqual([]);
   });
@@ -113,6 +124,28 @@ describe('DragGrip', () => {
     expect(root.querySelector('ui-popover')).toBeNull();
   });
 
+  it('puts the focus on the first move it can make, and Tab closes it', async () => {
+    const { fixture, root, grips } = await setup();
+    document.body.appendChild(root);
+
+    grips[0].click();
+    await fixture.whenStable();
+
+    expect(document.activeElement?.textContent?.trim()).toBe(
+      defaultAdminText.actions.moveDown,
+    );
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await fixture.whenStable();
+    expect(root.querySelector('ui-popover')).toBeNull();
+    root.remove();
+  });
+
   it('does nothing while the list is locked', async () => {
     const { fixture, host, grips, press, moves } = await setup();
     host.locked.set(true);
@@ -134,7 +167,7 @@ describe('DragGrip', () => {
     if (!grip) throw new Error('no grip');
 
     press(grip, 'ArrowUp');
-    press(grip, 'End');
+    press(grip, 'ArrowDown');
 
     expect(host.moved).toEqual([0, 2]);
     expect(host.drops).toEqual([]);

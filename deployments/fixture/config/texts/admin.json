@@ -12,6 +12,7 @@
     "moveToTop": "Move to the top",
     "moveToBottom": "Move to the bottom",
     "movedAria": "Moved to position {position} of {count}",
+    "moveAria": "Move {name}",
     "rowActionsAria": "Actions for {name}"
   },
   "discard": {

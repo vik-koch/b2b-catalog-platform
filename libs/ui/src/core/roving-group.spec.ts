@@ -159,3 +159,73 @@ describe('RovingGroup', () => {
     expect(tabbable()).toEqual(['zero', 'Add zero', 'zero', 'B']);
   });
 });
+
+@Component({
+  imports: [RovingGroup, RovingItem],
+  template: `
+    <ul uiRovingGroup class="rows">
+      <li uiRovingItem><a href="#">one</a><button type="button">x</button></li>
+      <li uiRovingItem><a href="#">two</a><button type="button">y</button></li>
+    </ul>
+    <div uiRovingGroup class="views" [followFocus]="true">
+      @for (view of views; track view) {
+        <span uiRovingItem [current]="view === shown()">
+          <a href="#" (click)="$event.preventDefault(); shown.set(view)">
+            {{ view }}
+          </a>
+        </span>
+      }
+    </div>
+  `,
+})
+class Rows {
+  readonly views = ['a', 'b'];
+  readonly shown = signal('a');
+}
+
+describe('RovingGroup without marked entries', () => {
+  afterEach(() => (document.body.innerHTML = ''));
+
+  async function setup() {
+    const fixture = TestBed.createComponent(Rows);
+    document.body.appendChild(fixture.nativeElement);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    place([...root.querySelectorAll('.rows li')]);
+    place([...root.querySelectorAll('.views span')]);
+    return { fixture, root };
+  }
+  const press = (key: string) =>
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    );
+
+  it('enters a row at its first control', async () => {
+    const { root } = await setup();
+    const rows = [
+      ...root.querySelectorAll<HTMLElement>('.rows a, .rows button'),
+    ];
+
+    expect(rows.map((el) => el.tabIndex)).toEqual([0, 0, -1, -1]);
+  });
+
+  it('keeps that entry once it is out of the tab order', async () => {
+    const { root } = await setup();
+    one<HTMLElement>(root, '.rows a').focus();
+
+    press('ArrowRight');
+    press('ArrowLeft');
+
+    expect(document.activeElement?.textContent).toBe('one');
+  });
+
+  it('opens what it arrows onto where it follows the focus', async () => {
+    const { fixture, root } = await setup();
+    one<HTMLElement>(root, '.views a').focus();
+
+    press('ArrowRight');
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.shown()).toBe('b');
+  });
+});

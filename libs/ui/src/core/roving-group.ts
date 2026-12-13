@@ -4,6 +4,7 @@ import {
   Directive,
   ElementRef,
   inject,
+  input,
 } from '@angular/core';
 
 const TABBABLE =
@@ -19,14 +20,16 @@ const SAVED = 'data-roving-tabindex';
  * Up and Down go to the nearest item on the row above or below, so a grid that
  * wraps works at any width.
  *
- * An item is a `uiRovingItem`, either the control itself or a box holding one
- * marked `data-roving-entry` and more controls (a product card): those are
- * reached by Tab from the entry, and leave the tab order while another item is
- * active. Groups nest; an inner group's items count as its box's controls.
+ * An item is a `uiRovingItem`, either the control itself or a box of controls
+ * (a product card, a list's row) entered at the one marked
+ * `data-roving-entry`, else at its first: the rest are reached by Tab from the
+ * entry, and leave the tab order while another item is active. Groups nest;
+ * an inner group's items count as its box's controls.
  *
  * The item last focused stays the entry, else the `current` one, else the
  * first; the arrows pass over a disabled item and one folded away. Arrowing
- * onto a radio checks it, as a native radio group does.
+ * onto a radio checks it, as a native radio group does; `followFocus` presses
+ * any entry arrowed onto, for a switch of views made of links.
  * Browser-only: before hydration every control is a stop.
  */
 @Directive({
@@ -38,6 +41,7 @@ const SAVED = 'data-roving-tabindex';
   },
 })
 export class RovingGroup {
+  readonly followFocus = input(false);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private chosen: Element | null = null;
   private queued = false;
@@ -105,6 +109,8 @@ export class RovingGroup {
     entry.focus();
     if (entry instanceof HTMLInputElement && entry.type === 'radio') {
       if (!entry.checked) entry.click();
+    } else if (this.followFocus() && !to.hasAttribute('data-roving-current')) {
+      entry.click();
     }
   }
 
@@ -130,6 +136,9 @@ export class RovingGroup {
       items.find(enabled);
     for (const item of items) {
       const entry = entryOf(item);
+      // Marked, so a first control taken as the entry stays it once its own
+      // index reads as out of the tab order.
+      entry.setAttribute('data-roving-entry', '');
       setTabIndex(entry, item === active ? '0' : '-1');
       for (const control of item.querySelectorAll(TABBABLE)) {
         if (control === entry) continue;
@@ -181,8 +190,18 @@ function visible(item: Element): boolean {
 }
 
 function entryOf(item: Element): Element {
+  const own = (element: Element) =>
+    element.closest('[data-roving-item]') === item;
   for (const entry of item.querySelectorAll('[data-roving-entry]')) {
-    if (entry.closest('[data-roving-item]') === item) return entry;
+    if (own(entry)) return entry;
+  }
+  if (item.matches(TABBABLE)) return item;
+  for (const control of item.querySelectorAll(TABBABLE)) {
+    // Out of the tab order by design, not by a group: a link the entry
+    // repeats.
+    const designedOut =
+      control.getAttribute('tabindex') === '-1' && !control.hasAttribute(SAVED);
+    if (own(control) && !designedOut) return control;
   }
   return item;
 }

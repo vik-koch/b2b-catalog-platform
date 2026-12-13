@@ -12,6 +12,7 @@
     "moveToTop": "An den Anfang",
     "moveToBottom": "Ans Ende",
     "movedAria": "Verschoben an Position {position} von {count}",
+    "moveAria": "{name} verschieben",
     "rowActionsAria": "Aktionen für {name}"
   },
   "discard": {

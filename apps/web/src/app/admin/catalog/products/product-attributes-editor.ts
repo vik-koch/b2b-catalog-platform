@@ -29,6 +29,8 @@ import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { TextButton } from '@b2b-catalog-platform/ui/actions/text-button';
 import { HintBadge } from '@b2b-catalog-platform/ui/content/hint-badge';
 import { injectNarrowScreen } from '@b2b-catalog-platform/ui/core/narrow-screen';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { funnelIcon } from '@b2b-catalog-platform/ui/icons/glyphs/funnel';
 import { plusIcon } from '@b2b-catalog-platform/ui/icons/glyphs/plus';
@@ -69,6 +71,8 @@ import { ProductAttributesNarrow } from './product-attributes-narrow';
 @Component({
   selector: 'app-product-attributes-editor',
   imports: [
+    RovingGroup,
+    RovingItem,
     DragGrip,
     Icon,
     IconButton,
@@ -103,8 +107,11 @@ import { ProductAttributesNarrow } from './product-attributes-narrow';
               <th class="w-48"></th>
             </tr>
           </thead>
+          <!-- The rows' controls are one stop after the cells, Up and Down
+               between rows, Left and Right along one. -->
           <tbody
             #grid
+            uiRovingGroup
             cdkDropList
             contenteditable="true"
             class="focus:outline-none"
@@ -196,9 +203,10 @@ import { ProductAttributesNarrow } from './product-attributes-narrow';
                     >
                   }
                   <div class="flex items-center">
-                    <app-drag-grip />
+                    <app-drag-grip uiRovingItem [name]="row.key" />
                     <button
                       uiIconButton
+                      uiRovingItem
                       type="button"
                       [attr.aria-label]="text.addAria"
                       (click)="addBelow($index)"
@@ -207,6 +215,7 @@ import { ProductAttributesNarrow } from './product-attributes-narrow';
                     </button>
                     <button
                       uiIconButton
+                      uiRovingItem
                       variant="danger"
                       type="button"
                       [attr.aria-label]="actionText.remove"
@@ -487,6 +496,8 @@ export class ProductAttributesEditor {
         return;
       }
     }
+    // The rows' buttons inside take their own keys: Enter presses them.
+    if (event.target !== event.currentTarget) return;
     if (event.key === 'Enter') {
       event.preventDefault(); // cells are single-line
       return;

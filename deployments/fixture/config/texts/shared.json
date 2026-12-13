@@ -28,6 +28,7 @@
   "required": "required",
   "imagePlaceholder": "No image available",
   "honeypot": "Leave this field empty",
+  "skipToContent": "Skip to content",
   "showMore": "Show more",
   "showLess": "Show less",
   "quantity": "{qty} {unit}",

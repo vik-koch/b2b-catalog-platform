@@ -12,7 +12,8 @@
  *   input that only renders one
  *   (`ariaLabel`, `searchLabel`, the `label` of a `ui-switch` or an
  *   `app-switch-card`);
- * - an interpolation inside a `sr-only` element;
+ * - an interpolation inside a `sr-only` element, or the message of a live
+ *   announcer's `announce(…)`;
  * - a config field that only renders one (`ariaLabel`, `srLabel`,
  *   `clearLabel`), or one named `…Aria` itself, which carries the promise on
  *   to wherever it is read: the UI library's reads are checked too;
@@ -129,6 +130,13 @@ for (const unit of files) {
       source.slice(source.lastIndexOf('\n', match.index), match.index),
     )?.[1];
     if (field && (ARIA_FIELDS.has(field) || /Aria$/.test(field))) continue;
+    // Handed to a live announcer, which only reads it out.
+    if (
+      /\.announce\(\s*(?:fillText\(\s*)?[\w.]*$/.test(
+        source.slice(0, match.index),
+      )
+    )
+      continue;
     const member = memberAt(source, match.index);
     const reads = member ? memberReads(member, unit) : [];
     if (reads.length === 0 || reads.some((read) => read !== 'aria')) {

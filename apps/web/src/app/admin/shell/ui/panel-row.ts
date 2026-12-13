@@ -11,6 +11,8 @@ import {
 } from '@angular/core';
 import { Params, RouterLink } from '@angular/router';
 
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
+
 /** One row of the panel's grid, and the hairline that divides two of them. */
 const ROW = 48;
 const HAIRLINE = 1;
@@ -37,6 +39,7 @@ export function panelRowFloor(height: number): number {
 @Component({
   selector: 'app-panel-row',
   imports: [RouterLink],
+  hostDirectives: [RovingItem],
   // The card clips its rows, so the end rows take its corners (8px less its
   // border) or a focused row's ring would lose them.
   host: {

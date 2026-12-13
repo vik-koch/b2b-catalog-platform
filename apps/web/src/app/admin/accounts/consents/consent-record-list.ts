@@ -10,6 +10,8 @@ import { fillText, shopTimeZone } from '@b2b-catalog-platform/shared/platform';
 import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import { StatusBadge } from '@b2b-catalog-platform/ui/content/status-badge';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { circleSlashIcon } from '@b2b-catalog-platform/ui/icons/glyphs/circle-slash';
 import { Icon } from '@b2b-catalog-platform/ui/icons/icon';
 import { RecordRow } from '@b2b-catalog-platform/ui/lists/record-row';
@@ -24,11 +26,20 @@ import { ADMIN_ACCOUNTS_TEXT } from '../accounts-text';
  * its retention runs from there. */
 @Component({
   selector: 'app-consent-record-list',
-  imports: [RouterLink, Icon, IconButton, Link, RecordRow, StatusBadge],
+  imports: [
+    RovingGroup,
+    RovingItem,
+    RouterLink,
+    Icon,
+    IconButton,
+    Link,
+    RecordRow,
+    StatusBadge,
+  ],
   template: `
-    <div class="divide-y divide-edge border-y border-edge">
+    <div uiRovingGroup class="divide-y divide-edge border-y border-edge">
       @for (record of records(); track record.id) {
-        <div class="py-3">
+        <div uiRovingItem class="py-3">
           <ui-record-row [stackMeta]="true">
             <span class="font-medium">{{ text.purposes[record.purpose] }}</span>
             <ng-container recordBadge>

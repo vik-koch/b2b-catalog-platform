@@ -21,12 +21,13 @@ import {
 } from '@b2b-catalog-platform/shared/admin/catalog';
 import { fillText } from '@b2b-catalog-platform/shared/platform';
 import { Button } from '@b2b-catalog-platform/ui/actions/button';
-import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { Link } from '@b2b-catalog-platform/ui/actions/link';
 import { Checkbox } from '@b2b-catalog-platform/ui/choices/checkbox';
 import { PageTitle } from '@b2b-catalog-platform/ui/content/page-title';
 import { Skeleton } from '@b2b-catalog-platform/ui/content/skeleton';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
+import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
+import { RovingItem } from '@b2b-catalog-platform/ui/core/roving-item';
 import { ErrorText } from '@b2b-catalog-platform/ui/fields/error-text';
 import { RecordRow } from '@b2b-catalog-platform/ui/lists/record-row';
 import { ConfirmService } from '@b2b-catalog-platform/ui/overlay/confirm.service';
@@ -62,6 +63,8 @@ function isCategoryPanel(panel: Panel): panel is CategoryFilters {
 @Component({
   selector: 'app-category-filters-page',
   imports: [
+    RovingGroup,
+    RovingItem,
     CancelButton,
     SaveButton,
     DragGrip,
@@ -70,7 +73,6 @@ function isCategoryPanel(panel: Panel): panel is CategoryFilters {
     CdkDrag,
     Button,
     Checkbox,
-    IconButton,
     RecordRow,
     Skeleton,
     Link,
@@ -114,13 +116,14 @@ function isCategoryPanel(panel: Panel): panel is CategoryFilters {
           } @else {
             <div class="border-y border-edge">
               <ul
+                uiRovingGroup
                 class="divide-y divide-edge"
                 cdkDropList
                 [cdkDropListDisabled]="busy()"
                 (cdkDropListDropped)="onDrop($event)"
               >
                 @for (filter of draft(); track filter.attributeId) {
-                  <li class="py-3" cdkDrag>
+                  <li uiRovingItem class="py-3" cdkDrag>
                     <ui-record-row>
                       <input
                         recordControl
@@ -161,7 +164,11 @@ function isCategoryPanel(panel: Panel): panel is CategoryFilters {
                           <span class="text-warning">{{ text.isNew }}</span>
                         }
                       </ng-container>
-                      <app-drag-grip recordActions [label]="text.reorder" />
+                      <app-drag-grip
+                        recordActions
+                        [label]="text.reorder"
+                        [name]="filter.name"
+                      />
                     </ui-record-row>
                   </li>
                 }
