@@ -39,7 +39,7 @@ const RECENT_ORDERS = 5;
         <!-- What waits on the account holder (FR-WORK-03), each linking to
              the history narrowed to it. -->
         @if (payments() || pickups()) {
-          <div class="mb-4 flex flex-col gap-1">
+          <div class="mb-4 flex flex-col">
             @if (payments(); as count) {
               <a
                 uiActionLink

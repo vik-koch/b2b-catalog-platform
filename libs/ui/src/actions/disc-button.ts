@@ -1,17 +1,13 @@
-import { computed, Directive, input } from '@angular/core';
+import { Directive } from '@angular/core';
 
+/** 24px round a 12px glyph: the floor for a target laid over another, which
+ * leaves it no spacing to count on. A larger glyph makes a larger disc. */
 const base = `inline-flex cursor-pointer items-center justify-center
-              rounded-full bg-white text-ink-subtle shadow-sm ring-1 ring-edge
-              transition-colors select-none
+              rounded-full bg-white p-1.5 text-ink-subtle shadow-sm ring-1
+              ring-edge transition-colors select-none
               hover:text-accent
               active:text-primary-press
               disabled:cursor-not-allowed`;
-
-/** `md` beside content, `sm` on a grid tile. */
-const sizes = {
-  sm: 'p-1',
-  md: 'p-1.5',
-} as const;
 
 /**
  * A control laid over content (a tile, a photo, a page corner): a disc with
@@ -20,10 +16,6 @@ const sizes = {
  */
 @Directive({
   selector: '[uiDiscButton]',
-  host: { '[class]': 'classes()' },
+  host: { class: base },
 })
-export class DiscButton {
-  readonly size = input<keyof typeof sizes>('md');
-
-  protected readonly classes = computed(() => `${base} ${sizes[this.size()]}`);
-}
+export class DiscButton {}

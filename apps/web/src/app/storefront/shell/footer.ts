@@ -52,9 +52,9 @@ import { ScrollToTop } from './scroll-to-top';
               <h2 id="footer-legal" [class]="heading">
                 {{ text.footer.legalHeading }}
               </h2>
-              <ul class="flex flex-col items-start gap-2 text-ink-subtle">
+              <ul class="flex flex-col items-start gap-1 text-ink-subtle">
                 @for (slug of legalSlugs; track slug) {
-                  <li>
+                  <li class="flex">
                     <a
                       [routerLink]="'/' + slug"
                       routerLinkActive
@@ -68,7 +68,7 @@ import { ScrollToTop } from './scroll-to-top';
                 }
                 <!-- Withdrawing is as easy as giving. -->
                 @if (consent.enabled) {
-                  <li>
+                  <li class="flex">
                     <button
                       type="button"
                       [class]="link + ' cursor-pointer text-left'"
@@ -91,7 +91,7 @@ import { ScrollToTop } from './scroll-to-top';
               </h2>
               <address class="not-italic">
                 @if (contact.length) {
-                  <ul class="mb-4 flex flex-col items-start gap-2 text-primary">
+                  <ul class="mb-4 flex flex-col items-start gap-1 text-primary">
                     @for (entry of contact; track entry.href) {
                       <li class="flex">
                         <a
@@ -117,7 +117,7 @@ import { ScrollToTop } from './scroll-to-top';
                 <h2 id="footer-elsewhere" [class]="heading">
                   {{ text.footer.elsewhereHeading }}
                 </h2>
-                <ul class="flex flex-col items-start gap-2 text-ink-subtle">
+                <ul class="flex flex-col items-start gap-1 text-ink-subtle">
                   @for (entry of elsewhere; track entry.url) {
                     <!-- A flex row, so a mark adds no line-box gap below the
                        words and every row is as tall as a plain link. -->
@@ -175,7 +175,7 @@ export class Footer {
   protected readonly opensApart = opensApart;
   protected readonly markRatio = markRatio;
   protected readonly markUrl = markUrl;
-  protected readonly pageLink = PAGE_LINK;
+  protected readonly pageLink = `${PAGE_LINK} py-0.5`;
   protected readonly heading = 'mb-3 font-medium text-ink-subtle';
   /** Wraps once the two do not fit side by side; gone from "lg". */
   protected readonly pair = 'flex flex-wrap gap-8 lg:contents';
@@ -186,7 +186,10 @@ export class Footer {
   protected readonly column = `flex-[1_1_max-content]
                                md:min-w-[calc(50%-1rem)]
                                lg:min-w-0 lg:flex-initial`;
-  protected readonly link = 'focus-box transition-colors hover:text-accent';
+  /** 24px, the target floor; rows are flex, so no line box adds a gap under
+   * a link, and the 4px between keeps the seller lines' 28px pitch. */
+  protected readonly link = `focus-box py-0.5 transition-colors
+                             hover:text-accent`;
 
   /** The range ends this year, so nothing needs updating in January. */
   protected readonly copyright = this.buildCopyright();

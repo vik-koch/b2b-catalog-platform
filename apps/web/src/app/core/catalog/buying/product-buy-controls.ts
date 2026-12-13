@@ -169,6 +169,12 @@ export interface BuyableProduct {
     <!-- A unit not sold is greyed and says so when pressed. One stop with
          the radios, as a native group would be without the buttons. -->
     <ng-template #unitsBlock>
+      <!-- The strike is not read out: the reason is, ahead of a press. -->
+      @if (someNotSold()) {
+        <p [id]="radioName + '-not-sold'" class="sr-only">
+          {{ text.unitNotSold }}
+        </p>
+      }
       <div
         uiSegmentGroup
         uiRovingGroup
@@ -214,6 +220,9 @@ export interface BuyableProduct {
                 class="w-full"
                 data-roving-entry
                 [disabled]="!sellable()"
+                [attr.aria-describedby]="
+                  someNotSold() ? radioName + '-not-sold' : null
+                "
                 (click)="explainUnit(option.unit)"
               >
                 {{ option.label }}
@@ -479,6 +488,10 @@ export class ProductBuyControls {
   protected readonly options = computed(() =>
     this.units.unitOptions(this.packaging()),
   );
+  /** A unit struck through that a reader must be told about. */
+  protected readonly someNotSold = computed(
+    () => this.sellable() && this.options().some((option) => !option.available),
+  );
 
   /** Not before the first render: the server drew an empty cart, and
    * hydration must find it (see FirstRender). */
@@ -655,7 +668,8 @@ export class ProductBuyControls {
        ${this.compact() ? 'w-9' : 'w-10'}
        hover:bg-surface-subtle-hover hover:text-accent-strong
        active:bg-surface-subtle-press active:text-primary
-       disabled:cursor-not-allowed disabled:text-ink-disabled`,
+       disabled:cursor-not-allowed disabled:bg-surface
+       disabled:text-ink-disabled`,
   );
   /** It owns both seams, the keys dropping their border where they meet it,
    * so its edge alone lights up with the Input directive's own hover and

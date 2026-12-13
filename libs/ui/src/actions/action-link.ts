@@ -2,11 +2,14 @@ import { Component } from '@angular/core';
 
 /**
  * A named group, or a hovered row around it lights it too. Flex, not
- * inline-flex, which sits on the baseline with a descender under it.
+ * inline-flex, which sits on the baseline with a descender under it. 24px
+ * tall, the target floor, and ringed inside it: two fill a panel row edge to
+ * edge, where a ring outside would be clipped.
  */
-const base = `focus-box group/action flex w-fit items-center text-xs
+const base = `focus-box group/action flex w-fit items-center py-1 text-xs
               font-medium text-warning
-              hover:text-accent`;
+              hover:text-accent
+              focus-visible:focus-ring-inset`;
 
 /**
  * A link to work that waits for someone: an amber dot, the sentence, and an

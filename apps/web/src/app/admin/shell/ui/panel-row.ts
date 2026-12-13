@@ -78,7 +78,7 @@ export function panelRowFloor(height: number): number {
         class="relative flex justify-end"
         [class]="
           stacked()
-            ? 'flex-col items-end gap-0.5'
+            ? '-my-1.75 flex-col items-end'
             : 'flex-wrap items-center gap-x-2 gap-y-1'
         "
       >
@@ -115,8 +115,17 @@ export class PanelRow {
         const style = getComputedStyle(row);
         const padding =
           parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        // Less the stacked notes' negative margin: they may use the
+        // padding, so two 24px links fill one row.
         const content = Math.max(
-          ...halves.map((half) => half.getBoundingClientRect().height),
+          ...halves.map((half) => {
+            const margins = getComputedStyle(half);
+            return (
+              half.getBoundingClientRect().height +
+              parseFloat(margins.marginTop) +
+              parseFloat(margins.marginBottom)
+            );
+          }),
         );
         this.floor.set(panelRowFloor(content + padding));
       };
