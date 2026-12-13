@@ -11,6 +11,7 @@ import { FileSlot } from './file-slot';
       #slot
       accept=".pdf"
       chooseLabel="Choose a file"
+      labelledBy="slot-label"
       busyLabel="Uploading…"
       caption="PDF · 2 kB"
       [fileName]="fileName()"
@@ -76,6 +77,17 @@ describe('FileSlot', () => {
 
     expect(host.picked).toEqual([file]);
     expect(picker.value).toBe('');
+  });
+
+  it('names the drop zone by its field and by what it says', async () => {
+    const { root } = await render();
+    const zone = root.querySelector<HTMLButtonElement>('button[type=button]');
+    const ids = zone?.getAttribute('aria-labelledby')?.split(' ') ?? [];
+
+    expect(ids[0]).toBe('slot-label');
+    expect(document.getElementById(ids[1])?.textContent?.trim()).toBe(
+      'Choose a file',
+    );
   });
 
   it('stops taking files at once while busy, but names it only once it lasts', async () => {

@@ -282,6 +282,9 @@ const MUTED_CELLS = '[&>td:not([data-keep])]:opacity-50';
                                  h-full w-3 translate-x-1/2 cursor-col-resize
                                  touch-none items-stretch justify-center"
                           [attr.aria-label]="resizeLabel(column)"
+                          aria-valuemin="0"
+                          aria-valuemax="100"
+                          [attr.aria-valuenow]="handleValue(handleAt()[$index])"
                           [title]="gridText.resizeColumn"
                           (pointerdown)="startDrag($event, handleAt()[$index])"
                           (dblclick)="resetWidths()"
@@ -556,6 +559,13 @@ export class DataGrid<T> {
   protected rowClasses(row: T): string {
     const own = this.rowClass()(row);
     return this.muted()(row) ? `${own} ${MUTED_CELLS}` : own;
+  }
+
+  /** A focusable separator states where it stands: the share of the flexible
+   * columns' room held by the column before it, in percent. */
+  protected handleValue(index: number): number {
+    const share = this.widths()?.[this.keys()[index]] ?? 0;
+    return Math.round(share * 100);
   }
 
   protected resizeLabel(column: GridColumn): string {

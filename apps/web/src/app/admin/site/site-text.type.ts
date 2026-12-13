@@ -11,6 +11,7 @@ export const adminSiteTextShape = {
       newTitle: z.string(),
       editTitle: z.string(),
       pageTitle: z.string(),
+      bodyLabel: z.string(),
       previewNotice: z.string(),
       discardConfirm: z.string(),
       titleRequired: z.string(),

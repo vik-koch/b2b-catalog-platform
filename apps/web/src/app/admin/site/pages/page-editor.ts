@@ -131,6 +131,7 @@ import { PageEditingService } from './page-editing.service';
         }
 
         <app-rich-text-editor
+          [label]="text.bodyLabel"
           [value]="body()"
           (contentChange)="body.set($event)"
         />

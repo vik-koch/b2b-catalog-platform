@@ -6,6 +6,9 @@
     },
     "texts/admin.json:statistics.arrivals.tagging.campaign": {
       "new": "To tell two advertisements at one source apart, give each a name with &utm_campaign=, such as &utm_campaign=spring-sale. Each campaign is listed beside its source."
+    },
+    "texts/admin.json:site.pages.bodyLabel": {
+      "new": "Page text"
     }
   },
   "drop": [],

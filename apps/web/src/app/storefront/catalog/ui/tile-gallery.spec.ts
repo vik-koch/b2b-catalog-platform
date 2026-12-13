@@ -79,6 +79,8 @@ describe('TileGallery', () => {
     expect(root.querySelector('a')?.getAttribute('href')).toBe('/product/p1');
     expect(root.querySelector('img')).toBeNull();
     expect(root.querySelector('ui-image-placeholder')).not.toBeNull();
+    // Named by the placeholder, whose name says what it shows.
+    expect(root.querySelector('a')?.hasAttribute('aria-label')).toBe(false);
   });
 
   it('swaps a failed image for the placeholder in its slot', () => {

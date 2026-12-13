@@ -191,6 +191,10 @@ describe('DataGrid on a desktop (FR-ADM-05)', () => {
     // One boundary: the last column owns none, and a fixed column has no share
     // to trade with the one before it.
     expect(el.querySelectorAll('[role="separator"]').length).toBe(1);
+    // A focusable separator states where it stands: the column before it.
+    expect(
+      el.querySelector('[role="separator"]')?.getAttribute('aria-valuenow'),
+    ).toBe('70');
     expect(el.textContent).toContain(testGridText.resetWidths);
   });
 

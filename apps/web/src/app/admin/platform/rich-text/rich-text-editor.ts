@@ -369,6 +369,10 @@ export class RichTextEditor {
    * the toolbar and the schema alike. */
   readonly preset = input<'page' | 'product'>('page');
 
+  /** The document's name for a screen reader: the editing area is a textbox
+   * no `<label>` can point at. */
+  readonly label = input.required<string>();
+
   /** Toolbar buttons the product preset hides (everything else stays). */
   private readonly productHiddenIds = [
     'heading2',
@@ -548,6 +552,7 @@ export class RichTextEditor {
             RichTextImage.configure({ inline: false, allowBase64: false }),
           ],
       editorProps: {
+        attributes: () => ({ 'aria-label': this.label() }),
         // Pasted or dropped image files go through the media store, or the
         // browser inserts a blob URL that dies with the tab. Swallowed entirely
         // in the product preset, whose schema has no image node.

@@ -722,6 +722,7 @@
       "newTitle": "Add page content",
       "editTitle": "Edit page",
       "pageTitle": "Page title",
+      "bodyLabel": "Page text",
       "previewNotice": "Preview — this is how the page will look once saved.",
       "discardConfirm": "Discard your unsaved changes to this page?",
       "titleRequired": "A page title is required.",

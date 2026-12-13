@@ -161,6 +161,7 @@ type RenameTarget =
                             <span
                               uiIconButton
                               class="pointer-events-none opacity-40"
+                              role="img"
                               [attr.aria-label]="text.notFilterable"
                               [title]="text.notFilterable"
                             >

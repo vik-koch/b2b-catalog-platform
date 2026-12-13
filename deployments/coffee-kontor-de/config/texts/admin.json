@@ -722,6 +722,7 @@
       "newTitle": "Seiteninhalt hinzufügen",
       "editTitle": "Seite bearbeiten",
       "pageTitle": "Seitentitel",
+      "bodyLabel": "Seitentext",
       "previewNotice": "Vorschau – so sieht die Seite nach dem Speichern aus.",
       "discardConfirm": "Ihre ungespeicherten Änderungen an dieser Seite verwerfen?",
       "titleRequired": "Ein Seitentitel ist erforderlich.",
