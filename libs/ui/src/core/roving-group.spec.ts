@@ -158,6 +158,45 @@ describe('RovingGroup', () => {
 
     expect(tabbable()).toEqual(['zero', 'Add zero', 'zero', 'B']);
   });
+
+  it('hands the focus of a removed item to the one in its place', async () => {
+    const { fixture, root, cards, settle } = await setup();
+    one<HTMLElement>(cards()[1], 'button').focus();
+
+    fixture.componentInstance.cards.set(['one', 'three']);
+    fixture.detectChanges();
+    await settle();
+
+    expect(document.activeElement).toBe(one(root, 'li:nth-child(2) a'));
+    expect(focused()).toBe('three');
+  });
+
+  it('hands it to the last item where the last was removed', async () => {
+    const { fixture, cards, settle } = await setup();
+    one<HTMLElement>(cards()[2], 'a').focus();
+
+    fixture.componentInstance.cards.set(['one', 'two']);
+    fixture.detectChanges();
+    await settle();
+
+    expect(focused()).toBe('two');
+  });
+
+  it('leaves a focus that has moved elsewhere', async () => {
+    const { fixture, root, cards, settle } = await setup();
+    one<HTMLElement>(cards()[1], 'a').focus();
+    const elsewhere = one<HTMLElement>(
+      root,
+      ':scope > div[data-roving-group] > button:last-child',
+    );
+    elsewhere.focus();
+
+    fixture.componentInstance.cards.set(['one', 'three']);
+    fixture.detectChanges();
+    await settle();
+
+    expect(document.activeElement).toBe(elsewhere);
+  });
 });
 
 @Component({

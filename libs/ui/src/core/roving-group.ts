@@ -29,7 +29,9 @@ const SAVED = 'data-roving-tabindex';
  * The item last focused stays the entry, else the `current` one, else the
  * first; the arrows pass over a disabled item and one folded away. Arrowing
  * onto a radio checks it, as a native radio group does; `followFocus` presses
- * any entry arrowed onto, for a switch of views made of links.
+ * any entry arrowed onto, for a switch of views made of links. Where the
+ * focused control leaves the page with its item, the item now in its place
+ * takes the focus, else the last.
  * Browser-only: before hydration every control is a stop.
  */
 @Directive({
@@ -38,6 +40,7 @@ const SAVED = 'data-roving-tabindex';
     'data-roving-group': '',
     '(keydown)': 'onKey($event)',
     '(focusin)': 'onFocusIn($event)',
+    '(focusout)': 'onFocusOut($event)',
   },
 })
 export class RovingGroup {
@@ -45,6 +48,14 @@ export class RovingGroup {
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private chosen: Element | null = null;
   private queued = false;
+  /** The control holding the focus and its item's place, for a rescue when
+   * it is removed: a removed control's focus drops to <body>. */
+  private focused: {
+    control: Element;
+    at: number;
+    /** A group inside, which rescues its own item's control. */
+    inner: Element | null;
+  } | null = null;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -65,10 +76,37 @@ export class RovingGroup {
 
   protected onFocusIn(event: FocusEvent): void {
     const item = this.itemOf(event.target);
+    const target = event.target;
+    if (item && target instanceof Element) {
+      const group = target.parentElement?.closest('[data-roving-group]');
+      this.focused = {
+        control: target,
+        at: this.items().indexOf(item),
+        inner: group && group !== this.host ? group : null,
+      };
+    } else {
+      this.focused = null;
+    }
     if (item && item !== this.chosen) {
       this.chosen = item;
       this.sync();
     }
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    const to = event.relatedTarget;
+    if (to instanceof Node && this.host.contains(to)) return;
+    if (to) {
+      this.focused = null;
+      return;
+    }
+    // Focus to nowhere: a click on the page, or a removal, which the
+    // observer sees after this.
+    const from = event.target as Element;
+    queueMicrotask(() => {
+      if (from.isConnected && this.focused?.control === from)
+        this.focused = null;
+    });
   }
 
   protected onKey(event: KeyboardEvent): void {
@@ -120,7 +158,20 @@ export class RovingGroup {
     queueMicrotask(() => {
       this.queued = false;
       this.sync();
+      this.rescue();
     });
+  }
+
+  private rescue(): void {
+    const lost = this.focused;
+    if (!lost || lost.control.isConnected) return;
+    this.focused = null;
+    if (lost.inner?.isConnected) return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
+    const shown = this.items().filter((item) => enabled(item) && visible(item));
+    const to = shown[Math.min(lost.at, shown.length - 1)];
+    if (to) (entryOf(to) as HTMLElement).focus();
   }
 
   /** One entry at 0, the rest of the run out of the tab order. */
