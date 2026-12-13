@@ -95,7 +95,7 @@ The defaults below are the coffee theme's; [Themes](#themes) says what a deploym
 | Role | Default | Used for |
 |---|---|---|
 | `primary` | `#6f4e37` | The resting brand colour: primary buttons, links, the selected option |
-| `primary-press` | primary, 15% toward black | A pressed button, segment or icon control. A colour of its own, because a press that only undid the hover would show nothing to a finger, which never hovers. Links and linked text answer only to hover so far |
+| `primary-press` | primary, 15% toward black | A pressed button, segment or icon control. A colour of its own, because a press that only undid the hover would show nothing to a finger, which never hovers. Links and linked text answer only to hover: a link stays pressed while it is dragged, so a press colour would follow it |
 | `secondary` | `#8b6f52` | Focus, on every control |
 | `accent` | `#b45309` | Hover, on every control; highlights and eyebrows |
 | `accent-strong` | accent, 15% toward black | Accent on a ground too dark for it: a hovered chip, a control or row hovered onto `surface-subtle-hover`, a segment hovered inside its track, a notice badge |

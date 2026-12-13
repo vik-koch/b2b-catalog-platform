@@ -62,7 +62,6 @@ const TAB_LABEL = 'sr-only';
  * primary when current, its width held by `text-stable` and `data-label`. */
 export const PAGE_LINK = `text-stable transition-colors
                           hover:text-accent
-                          active:text-primary-press
                           aria-[current=page]:font-medium
                           aria-[current=page]:text-primary`;
 
