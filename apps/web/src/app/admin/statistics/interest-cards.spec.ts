@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import {
   InterestReport,
@@ -45,6 +46,7 @@ async function render(
   TestBed.configureTestingModule({
     imports: [InterestCards],
     providers: [
+      provideRouter([]),
       { provide: ADMIN_STATISTICS_TEXT, useValue: defaultAdminStatisticsText },
       { provide: StatisticsService, useValue: { interest } },
     ],
@@ -90,6 +92,19 @@ describe('InterestCards', () => {
       `Espresso Dolce 3${ordered(0)}`,
     ]);
     expect(listed(categories)).toEqual([`Coffee Beans 5${ordered(4)}`]);
+  });
+
+  it('links each line to its page on the storefront', async () => {
+    const { el } = await render(async () => report());
+
+    const [products, categories] = el.querySelectorAll('app-ranked-list');
+    const hrefs = (list: Element) =>
+      [...list.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs(products)).toEqual([
+      '/product/hafen-espresso',
+      '/product/espresso-dolce',
+    ]);
+    expect(hrefs(categories)).toEqual(['/catalog/coffee-beans']);
   });
 
   it('says so where one list is empty and the other is not', async () => {

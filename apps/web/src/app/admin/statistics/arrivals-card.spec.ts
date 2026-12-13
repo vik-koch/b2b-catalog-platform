@@ -176,6 +176,8 @@ describe('ArrivalsCard', () => {
     expect(
       ad?.querySelector('ul')?.textContent?.replace(/\s+/g, ' '),
     ).toContain('google 2 (spring-sale 1, autumn 1)');
+    // Each campaign stays with its count when the line wraps.
+    expect(ad?.textContent).toContain('spring-sale\u00a01');
     expect(lines[0].textContent).not.toContain('(');
   });
 
