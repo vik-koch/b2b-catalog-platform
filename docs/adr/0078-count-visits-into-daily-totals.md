@@ -1,6 +1,6 @@
 # 0078 — Count visits into daily totals, reported by the page
 
-**Status:** accepted · **Date:** 2026-12-11
+**Status:** accepted (amended 2026-12-13) · **Date:** 2026-12-11
 
 ## Context
 
@@ -78,9 +78,23 @@ application to run, update and back up for a page of counts.
 ## Consequences
 
 - (+) No consent, no third party, no cookie: the privacy policy says what is counted.
-- (+) A crawler or a link preview is never counted.
+- (+) A crawler or a link preview that only reads the HTML is never counted.
 - (−) The beacon is public and its figures cannot be checked; a rate limit per address keeps one
   client from filling the totals.
 - (−) A visitor whose browser sends no referrer is direct, as are links from apps; a campaign tag
   is the only way to tell those apart.
 - (−) A count is of visits begun, not of people: one person on two days is two.
+
+## Amendment — 2026-12-13 (v1.18.0): crawlers that render are told by name
+
+Search engines' crawlers render pages to read them, so their copy hydrates and reports like a
+visitor's, without a referrer: they landed in the direct channel and among the openings.
+Hydration alone keeps out only the crawlers and previews that read the HTML.
+
+- **The beacons read the user agent** and count nothing when it names a crawler or a
+  page-testing tool, or names nothing at all. The answer stays the same, as for staff. The name
+  is matched and dropped, never stored, so the counts stay as anonymous as before.
+- **A short pattern, not a list of bots.** The search engines' crawlers call themselves
+  `…bot/` and link their docs; headless browsers and Lighthouse say so too. A crawler that
+  passes as a browser is counted, as it was before.
+- (−) The pattern needs a look when a new kind of crawler shows up in the counts.

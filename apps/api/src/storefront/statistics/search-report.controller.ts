@@ -1,4 +1,4 @@
-import { Controller, UseGuards } from '@nestjs/common';
+import { Controller, Headers, UseGuards } from '@nestjs/common';
 import { Implement, implement } from '@orpc/nest';
 
 import { AuthUser } from '@b2b-catalog-platform/shared/platform';
@@ -26,11 +26,14 @@ export class SearchReportController {
   @BeaconThrottle()
   @UseGuards(OptionalAuthGuard)
   @Implement(searchReportContract.record)
-  record(@CurrentUserOptional() user: AuthUser | null) {
+  record(
+    @CurrentUserOptional() user: AuthUser | null,
+    @Headers('user-agent') userAgent: string | undefined,
+  ) {
     return implement(searchReportContract.record).handler(
       async ({ input: { body } }) => {
         const query = parseSearchQuery(body.query)?.normalized;
-        if (query && countedVisitor(user)) {
+        if (query && countedVisitor(user, userAgent)) {
           await this.tally.add(SEARCH_KINDS.all, query);
           if (body.results === 0) {
             await this.tally.add(SEARCH_KINDS.empty, query);

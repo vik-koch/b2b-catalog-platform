@@ -7,6 +7,9 @@ import { DRIZZLE } from '../../platform/db/database.module';
 import { DailyTally } from '../../platform/tally/daily-tally';
 import { OpeningController } from './opening.controller';
 
+const BOT =
+  'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)';
+
 describe('OpeningController', () => {
   let app: INestApplication;
   let baseUrl: string;
@@ -62,11 +65,14 @@ describe('OpeningController', () => {
     tally.add.mockClear();
   });
 
-  const send = (body: { page?: string; slug?: string }) => {
+  const send = (
+    body: { page?: string; slug?: string },
+    userAgent = 'Mozilla/5.0 Firefox/146.0',
+  ) => {
     if (body.slug) asked.push(body.slug);
     return fetch(`${baseUrl}/api/statistics/opening`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'user-agent': userAgent },
       body: JSON.stringify(body),
     });
   };
@@ -82,6 +88,16 @@ describe('OpeningController', () => {
     await send({ page: 'category', slug: 'coffee-beans' });
 
     expect(tally.add.mock.calls).toEqual([['category-opened', 'category-1']]);
+  });
+
+  it('leaves out a crawler that runs the page', async () => {
+    const response = await send(
+      { page: 'product', slug: 'hafen-espresso' },
+      BOT,
+    );
+
+    expect(response.status).toBe(200);
+    expect(tally.add).not.toHaveBeenCalled();
   });
 
   it('counts nothing for a slug that names no record, and answers the same', async () => {

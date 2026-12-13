@@ -6,6 +6,9 @@ import { SignedInAs, withSession } from '../../platform/auth/session.fixture';
 import { DailyTally } from '../../platform/tally/daily-tally';
 import { ArrivalController } from './arrival.controller';
 
+const BOT =
+  'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)';
+
 describe('ArrivalController', () => {
   let app: INestApplication;
   let baseUrl: string;
@@ -39,10 +42,10 @@ describe('ArrivalController', () => {
     tally.add.mockClear();
   });
 
-  const send = (body: object) =>
+  const send = (body: object, userAgent = 'Mozilla/5.0 Firefox/146.0') =>
     fetch(`${baseUrl}/api/statistics/arrival`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'user-agent': userAgent },
       body: JSON.stringify(body),
     });
 
@@ -72,6 +75,13 @@ describe('ArrivalController', () => {
       expect(tally.add).not.toHaveBeenCalled();
     },
   );
+
+  it('leaves out a crawler that runs the page and answers the same', async () => {
+    const response = await send({ referrerHost: 'www.bing.com' }, BOT);
+
+    expect(response.status).toBe(200);
+    expect(tally.add).not.toHaveBeenCalled();
+  });
 
   it('refuses a field it does not know, so nothing else is sent', async () => {
     const response = await send({ page: '/checkout' });

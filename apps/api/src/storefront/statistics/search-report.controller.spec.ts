@@ -6,6 +6,9 @@ import { SignedInAs, withSession } from '../../platform/auth/session.fixture';
 import { DailyTally } from '../../platform/tally/daily-tally';
 import { SearchReportController } from './search-report.controller';
 
+const BOT =
+  'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)';
+
 describe('SearchReportController', () => {
   let app: INestApplication;
   let baseUrl: string;
@@ -39,10 +42,10 @@ describe('SearchReportController', () => {
     tally.add.mockClear();
   });
 
-  const send = (body: object) =>
+  const send = (body: object, userAgent = 'Mozilla/5.0 Firefox/146.0') =>
     fetch(`${baseUrl}/api/statistics/search`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'user-agent': userAgent },
       body: JSON.stringify(body),
     });
 
@@ -70,6 +73,13 @@ describe('SearchReportController', () => {
       ['search-empty', 'grinder'],
       ['search-suggested', 'grinder'],
     ]);
+  });
+
+  it('leaves out a crawler that runs the page', async () => {
+    const response = await send({ query: 'grinder', results: 4 }, BOT);
+
+    expect(response.status).toBe(200);
+    expect(tally.add).not.toHaveBeenCalled();
   });
 
   it('counts no query too short to run', async () => {
