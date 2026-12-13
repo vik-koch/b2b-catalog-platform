@@ -202,6 +202,9 @@ export const adminTextShape = {
       editPage: z.string(),
       /** In place of a static page's body no admin has written yet. */
       emptyPage: z.string(),
+      /** Under it where the page has nothing else to show, which visitors then
+       * meet as not found. */
+      emptyPageNotFound: z.string(),
       /** The product badges and the no-price refusal a storefront page shows
        * staff, worded apart from the admin's lists. */
       deletedBadge: z.string(),

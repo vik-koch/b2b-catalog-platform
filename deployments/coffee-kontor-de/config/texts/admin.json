@@ -113,6 +113,7 @@
     "editFilters": "Filter bearbeiten",
     "editPage": "Seite bearbeiten",
     "emptyPage": "Diese Seite hat noch keinen Inhalt.",
+    "emptyPageNotFound": "Besucher sehen „Seite nicht gefunden“, bis sie Inhalt hat.",
     "hiddenHeading": "Nicht im Shop",
     "hiddenHint": "Diese Produkte gehören zu dieser Kategorie, aber Kunden sehen sie nicht.",
     "unpricedHint": "Geben Sie diesem Produkt einen Preis, bevor Sie es veröffentlichen.",

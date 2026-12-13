@@ -22,6 +22,7 @@ import { injectEditorReturnParams } from '../../../platform/edit-mode/editor-ret
 import { textExcerpt, usePageSeo } from '../../../platform/page-seo';
 import { trustedRichText } from '../../../platform/trusted-rich-text';
 import { LoadErrorView } from '../../platform/load-error-view';
+import { NotFoundView } from '../../platform/not-found-view';
 import { RichTextLinks } from '../../platform/rich-text-links';
 import { PageUpdated } from './page-updated';
 
@@ -37,16 +38,19 @@ import { PageUpdated } from './page-updated';
     RichTextLinks,
     EditActions,
     LoadErrorView,
+    NotFoundView,
     PageUpdated,
     PageTitle,
     Skeleton,
   ],
   template: `
-    <!-- A body that failed or was never written takes the page down: a 503,
-         since the deployment publishes the slug and only the content is
-         missing. An admin is spared the unwritten case, to write it. -->
-    @if (pageResource.error() || missing()) {
+    <!-- A failed load is a 503, to be asked again. An unwritten page with
+         nothing configured under it is a 404, not a heading alone: a lasting
+         503 would keep crawlers coming back to an empty page. -->
+    @if (pageResource.error()) {
       <app-load-error-view [heading]="text.cannotLoadTitle" />
+    } @else if (missing()) {
+      <app-not-found-view />
     } @else if (ready()) {
       @let content = page();
       <div class="flex items-start justify-between gap-4">
@@ -73,6 +77,11 @@ import { PageUpdated } from './page-updated';
         />
       } @else if (canEdit(); as editorText) {
         <p class="text-ink-subtle">{{ editorText.emptyPage }}</p>
+        @if (!configured()) {
+          <p class="mt-2 text-ink-subtle">
+            {{ editorText.emptyPageNotFound }}
+          </p>
+        }
       }
       @if (configured(); as configured) {
         <div class="mt-8">
@@ -117,9 +126,14 @@ export class StaticPage {
   protected readonly canEdit = this.content.controls;
   protected readonly showSkeleton = this.content.showSkeleton;
 
-  /** Waits on `ready`, so an admin never sees the error on the way to writing. */
+  /** Unwritten, with nothing configured to show in its place. Waits on
+   * `ready`, so an admin never sees it on the way to writing. */
   protected readonly missing = computed(
-    () => this.ready() && this.page() === null && !this.canEdit(),
+    () =>
+      this.ready() &&
+      this.page() === null &&
+      !this.configured() &&
+      !this.canEdit(),
   );
 
   /** The nav label stands in until the page has a stored title. */
@@ -129,8 +143,10 @@ export class StaticPage {
 
   constructor() {
     usePageSeo({
-      name: () => this.title() || undefined,
+      name: () =>
+        this.missing() ? this.text.notFoundTitle : this.title() || undefined,
       description: () => textExcerpt(this.page()?.bodyHtml),
+      noindex: () => this.missing(),
     });
   }
 }
