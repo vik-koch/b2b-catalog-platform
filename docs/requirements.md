@@ -241,6 +241,7 @@ survives a retitling; the Contents block below is generated from those headings 
 - [NFR-SEO-06](#nfr-seo-06) — A shared link shows what it leads to
 - [NFR-SEO-07](#nfr-seo-07) — Pages described to search engines
 - [NFR-SEO-08](#nfr-seo-08) — Search engines told of changes
+- [NFR-SEO-09](#nfr-seo-09) — Supported browsers
 
 **[Operability (NFR-OPS)](#nfr-ops)**
 
@@ -1111,6 +1112,10 @@ The pages describe themselves to search engines in structured data, which may th
 #### <a id="nfr-seo-08"></a>NFR-SEO-08 — Search engines told of changes
 
 Where the deployment is indexable ([NFR-SEO-02](#nfr-seo-02)), the shop tells the search engines that take such notices which addresses changed, so a new, changed or removed product is crawled again without waiting for the sitemap to be read: through IndexNow, which a number of search engines share. A change made by hand and one an exchange brings ([FR-ADM-07](#fr-adm-07)) are told alike, gathered so that a large exchange sends a few notices, not one per product. A deployment that is not indexable tells nobody.
+
+#### <a id="nfr-seo-09"></a>NFR-SEO-09 — Supported browsers
+
+The shop works in the current releases of the three browser engines: Chromium (Chrome, Edge), Firefox and Safari. The storefront works in each of them, on a desktop and on a phone. The back office works in Chrome and Firefox, the browsers staff work in at a desk, and on a phone in Chrome. Every change is checked in these before it ships. An engine is checked, not every browser built on it, so what Safari adds around its engine on an iPhone, such as its collapsing toolbar or zooming into a small field, is checked by hand on a device. Older releases are not refused, but nothing is built for them alone.
 
 ---
 

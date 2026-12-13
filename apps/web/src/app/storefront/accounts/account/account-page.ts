@@ -144,13 +144,14 @@ function settled(resource: { status: Signal<string> }): boolean {
               } @else {
                 <ul class="divide-y divide-edge">
                   @for (address of addresses.value(); track address.id) {
+                    <!-- The buttons keep their place beside the text, which
+                         wraps instead: under it, they read as the next row's. -->
                     <li
-                      class="flex flex-wrap items-center justify-between gap-4
-                             py-4
+                      class="flex items-center justify-between gap-4 py-4
                              first:pt-0
                              last:pb-0"
                     >
-                      <div>
+                      <div class="min-w-0 wrap-break-word">
                         <p class="text-sm font-medium">
                           {{ name(address) }}
                         </p>

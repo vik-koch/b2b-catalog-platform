@@ -1,7 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
 
-import { hydrated } from '../support/hydration';
-
 /**
  * FR-UNIT-07, FR-CART-01/08: a product page's choice reaches the header,
  * survives a reload and is priced by the server. `hafen-espresso` is six to a
@@ -145,7 +143,6 @@ test('corrects a piece quantity to one the shop can supply, and says so', async 
   page,
 }) => {
   await page.goto('/product/hafen-espresso');
-  await hydrated(page);
 
   // By role, not by label: the steppers beside it are named "… the quantity".
   const quantity = page.getByRole('textbox', { name: 'Quantity' });

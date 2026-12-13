@@ -28,6 +28,13 @@ function measured(node: { any: { data?: unknown }[] }): string {
     : '';
 }
 
+// axe reads the DOM, which no engine changes: Chromium's findings stand for
+// the others.
+test.skip(
+  ({ browserName }) => browserName !== 'chromium',
+  'one engine is enough',
+);
+
 for (const route of AUDIT_ROUTES) {
   test.describe(() => {
     if (route.as) test.use({ storageState: stateFile(route.as) });

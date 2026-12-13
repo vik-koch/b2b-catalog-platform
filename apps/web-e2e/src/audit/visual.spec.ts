@@ -15,10 +15,23 @@ for (const route of AUDIT_ROUTES) {
       ? `${route.hide} { visibility: hidden !important; }`
       : '/* nothing hidden */';
 
-    test(route.name, async ({ page }, { project }) => {
+    test(route.name, async ({ page, browserName }, { project }) => {
+      // WebKit runs as an iPhone, and staff work on desktops (NFR-SEO-09).
+      test.skip(
+        browserName === 'webkit' &&
+          route.as !== undefined &&
+          route.as !== 'customer',
+        'staff pages are not audited on a phone engine',
+      );
       await openRoute(page, route);
       await page.addStyleTag({ content: hidden });
       await page.evaluate('document.fonts.ready');
+      // A full-page capture scrolls nothing into view, so lazy images far
+      // below the fold stay empty, and each engine stops at a different one.
+      await page.evaluate(`Promise.all([...document.images].map((img) => {
+        img.loading = 'eager';
+        return img.decode().catch(() => undefined);
+      }))`);
       await expect(page).toHaveScreenshot(
         ['visual', project.name, `${route.name}.png`],
         { fullPage: true, mask: route.mask?.(page) ?? [] },

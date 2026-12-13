@@ -15,6 +15,7 @@ import { FieldLabel } from '@b2b-catalog-platform/ui/fields/field-label';
 import { AutoGrow } from '@b2b-catalog-platform/ui/inputs/auto-grow';
 import { Input } from '@b2b-catalog-platform/ui/inputs/input';
 
+import { FirstRender } from '../../../platform/first-render';
 import { ProductBuyControls } from '../buying/product-buy-controls';
 import { ProductCart } from '../buying/product-cart';
 import { ProductPairings } from '../buying/product-pairings';
@@ -99,6 +100,7 @@ import { ProductUnitFacts } from '../ui/product-unit-facts';
                 [attr.maxlength]="noteMax"
                 [attr.placeholder]="notePrompt()"
                 [value]="note()"
+                [attr.readonly]="interactive() ? null : ''"
                 (input)="onNoteInput($event)"
                 (change)="saveNote()"
               ></textarea>
@@ -123,6 +125,8 @@ export class ProductBuyBlock {
   );
 
   private readonly cart = inject(ProductCart);
+  /** Typing into the server's markup would be overwritten (NFR-SEO-05). */
+  protected readonly interactive = inject(FirstRender).interactive;
 
   /** The cart line's note once the product is in the cart, so an earlier one
    * is not apparently lost; reset with the product. */
