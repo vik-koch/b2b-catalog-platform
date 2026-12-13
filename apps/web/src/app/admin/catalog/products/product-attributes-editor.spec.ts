@@ -339,6 +339,33 @@ describe('ProductAttributesEditor grid', () => {
     ]);
   });
 
+  it('clears the value, not the key, of cells selected from the row', () => {
+    // Firefox's shape for a drag across cells: each range ends on the `<tr>`,
+    // between its children, so neither end is inside a cell.
+    const h = render(rows());
+    const key = h.tbody.querySelector('[data-col="0"]') as HTMLElement;
+    const value = h.tbody.querySelector('[data-col="1"]') as HTMLElement;
+    const row = value.closest('tr') as HTMLElement;
+    const children = [...row.childNodes];
+    value.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    const range = document.createRange();
+    range.setStart(row, children.indexOf(key));
+    range.setEnd(row, children.indexOf(value) + 1);
+    const selection = document.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+
+    const pressed = new KeyboardEvent('keydown', {
+      key: 'Delete',
+      bubbles: true,
+      cancelable: true,
+    });
+    h.tbody.dispatchEvent(pressed);
+
+    expect(pressed.defaultPrevented).toBe(true);
+    expect(h.emitted.at(-1)?.[0]).toEqual({ key: 'Origin', value: '' });
+  });
+
   it('leaves ordinary typing inside one cell to the browser', () => {
     const h = render(rows());
     caretIn(h.tbody.querySelector('[data-col="1"]') as HTMLElement);

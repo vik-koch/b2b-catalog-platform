@@ -177,13 +177,14 @@ test.describe('as an admin', () => {
       transfer.items.add(
         new File([bytes], 'pasted.png', { type: 'image/png' }),
       );
-      element.dispatchEvent(
-        new ClipboardEvent('paste', {
-          clipboardData: transfer,
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
+      // Firefox drops a constructed event's clipboardData, so it is set on
+      // the event instead, which every engine keeps.
+      const paste = new ClipboardEvent('paste', {
+        bubbles: true,
+        cancelable: true,
+      });
+      Object.defineProperty(paste, 'clipboardData', { value: transfer });
+      element.dispatchEvent(paste);
     }, TINY_PNG_BASE64);
 
     await expect(body.locator('img')).toHaveAttribute(

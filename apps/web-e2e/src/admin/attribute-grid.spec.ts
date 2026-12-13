@@ -10,9 +10,9 @@ const ADMIN_EMAIL = env['ADMIN_EMAIL'];
 const ADMIN_PASSWORD = env['ADMIN_PASSWORD'];
 
 /*
- * The attribute grid (FR-CAT-05, FR-ATTR-10) in a browser, for what Chrome does
- * to a `contenteditable` table when a selection escapes its cell: typing over
- * it writes into the key column. So a real mouse drag. Desktop only, as touch
+ * The attribute grid (FR-CAT-05, FR-ATTR-10) in a browser, for what browsers
+ * do to a `contenteditable` table when a selection escapes its cell: typing
+ * over it writes into the key column, and Firefox selects whole cells. So a real mouse drag. Desktop only, as touch
  * selects by long-press; never saves.
  */
 
@@ -161,7 +161,7 @@ test.describe('the product attribute grid', () => {
     page,
   }) => {
     // The same grown selection as the typing case, and the same rule: Delete
-    // clears what was dragged over, not the key column Chrome added to it.
+    // clears what was dragged over, not the key column the browser added.
     await dragBetween(
       page,
       { cell: cell(page, 0, 1), at: 0.9 },
@@ -171,7 +171,7 @@ test.describe('the product attribute grid', () => {
     await page.keyboard.press('Delete');
 
     // Native behaviour empties both cells: the key is in the selection only
-    // because Chrome put it there.
+    // because the browser put it there.
     await expect(cell(page, 0, 1)).toHaveText('');
     await expect(cell(page, 0, 0)).toHaveText(first.key);
 
