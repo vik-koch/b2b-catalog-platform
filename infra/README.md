@@ -360,8 +360,8 @@ Per [ADR 0013](../docs/adr/0013-email-via-mailer-port-smtp-adapter.md) the api
 sends all mail over SMTP, and the dev/demo/public-prod stacks use **Mailpit** as
 the sink — no real email leaves. Those deploy workflows pass the
 [compose.mailpit.yml](../compose.mailpit.yml) overlay to
-[deploy.sh](deploy.sh), which lands it on the VM as `compose.override.yml`
-(Compose auto-merges it). That overlay adds the Mailpit service the api targets
+[deploy.sh](deploy.sh), which copies it beside `compose.yml` and names it in the
+stack's `COMPOSE_FILE`. That overlay adds the Mailpit service the api targets
 (`MAIL_HOST=mailpit`) and exposes its web UI through Traefik as the **reviewer
 inbox** at `https://<stack-domain>/inbox/`, behind HTTP basic-auth
 (username `reviewer`, password = the `INBOX_PASSWORD` secret; the workflow hashes
@@ -661,6 +661,14 @@ do them by hand (VM must meet the [requirements](#vm-requirements) above):
      CONFIG_DIR=deployments/slaney-labware-ie/config \
      infra/deploy.sh <host> <app-env-file> infra/traefik/.env compose.mailpit.yml
    ```
+
+   Where the shop's `www.` name points at the VM too, append
+   [compose.www.yml](../compose.www.yml), alone or after the Mailpit overlay: it
+   sends `www.$APP_DOMAIN` to `https://$APP_DOMAIN` for good, path included, with
+   a certificate of its own. Leave it out where `www.` does not resolve to the
+   VM, or Traefik fails to issue that certificate on every start. Each overlay
+   is copied under its own name and listed in the stack's `COMPOSE_FILE`, so
+   every `docker compose` command in `/srv/b2b/<stack>` sees the same stack.
 
    It SSHes as `deploy`, copies the [shared Traefik stack](traefik/) and the
    app stack (root [compose.yml](../compose.yml) + the given env file, derived
