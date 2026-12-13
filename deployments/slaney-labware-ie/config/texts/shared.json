@@ -83,7 +83,7 @@
       "required": "Please enter your company name."
     },
     "companyId": {
-      "label": "VAT or company number",
+      "label": "VAT",
       "required": "Please enter your VAT or company number.",
       "format": "Please enter it in one of the expected formats, e.g. {examples}."
     }
