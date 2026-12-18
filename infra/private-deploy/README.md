@@ -13,13 +13,13 @@ lives in `infra/` so this public repo's Actions tab stays clean.
 <!-- prettier-ignore -->
 |  | Public prod (this repo, `release.yml`) | Client prod (private repo, this template) |
 | --- | --- | --- |
-| Trigger | push a `v*.*.*` tag, or by hand from one | manual `workflow_dispatch` (pick a version) |
-| Image | just-promoted version tag | same public GHCR version tag |
+| Trigger | push a `v*.*.*` tag, or by hand from one or from `main` | manual `workflow_dispatch` (pick a version) |
+| Image | the ref's version tag, or `main`'s `sha-` build | a public GHCR version tag |
 | Platform files | in-repo | `actions/checkout` of this repo at `v<version>` |
 | Config | `deployments/slaney-labware-ie/config` | the **private** repo's own `config/` (`CONFIG_DIR`) |
 | Mail | Mailpit sink + reviewer inbox | **real SMTP**, no Mailpit |
-| Auth secrets | shared with the dev stack | client-specific `JWT_SECRET` + `ADMIN_*` |
-| Seeding | every deploy, its own bundle | never (catalog arrives via admin bulk sync) |
+| Auth secrets | per environment, the dev stack has its own | client-specific `JWT_SECRET` + `ADMIN_*` |
+| Seeding | its own bundle, on a deploy that changes it | never (catalog arrives via admin bulk sync) |
 | Indexing | `noindex` (portfolio) | indexed — `SEO_INDEXABLE` defaults true |
 
 ## What the private repo owns
