@@ -22,7 +22,7 @@ Both shops are fictional, and no mail leaves them. To sign in as a customer on S
 use `purchasing@brennan-biologics.example` and `demo-slaney-2014`. The account is on a customer
 tier, so some prices differ from a guest's. Placed orders are answered by the simulated back
 office on a regular basis. Staff access and the mail sink are available
-[on request](https://github.com/vik-koch).
+[on request](mailto:contact@vikkoch.com?subject=Staff%20access%20to%20the%20B2B%20demo).
 
 <p>
   <img src="docs/images/storefront-product.webp" width="76%" alt="A product page of the English demo shop: gallery, specifications, the price per piece, pack or box, and the add-to-cart panel">

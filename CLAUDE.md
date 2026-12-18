@@ -59,4 +59,5 @@ the recurring theme: the smallest component that does the job, on one VM.
 
 Trunk-based: short-lived `feat/123-*`, `fix/123-*` or `debt/123-*` branches into `main` through
 a pull request and green CI; issue titles carry requirement IDs (`[FR-CAT-04] …`). A merge
-deploys the German demo shop (dev), a release tag the English one (prod).
+deploys the German demo shop (dev), a release tag the English one (prod); prod can also be
+deployed from `main` by hand, for a changed config, text or seed bundle (ADR 0080).
