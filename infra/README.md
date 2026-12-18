@@ -88,28 +88,29 @@ Whatever the provider, the VM needs:
 4. **GHCR visibility**: after the first merge to `main` publishes the images,
    make both packages public (package → Package settings → Change visibility)
    so VMs can pull without a registry login.
-5. **GitHub Actions secrets** (repo → Settings → Secrets and variables → Actions):
+5. **GitHub Actions secrets and variables.** What one stack owns is an
+   _environment_ secret or variable (Settings → Environments → `dev` / `prod`),
+   under the same name in both: `APP_DOMAIN`, `POSTGRES_PASSWORD`, `JWT_SECRET`,
+   and on prod `ERP_SIM_TOKEN`. Both deploy jobs run under `environment:`, so
+   each reads its own. What the stacks share, and what demo-up uses, is a
+   _repo_ secret or variable (Settings → Secrets and variables → Actions). An
+   environment value shadows a repo value of the same name, so keep none of
+   the per-stack names at repo level, where an environment that forgot one
+   would quietly take it.
 
-   Naming: `DEPLOY_*` = the shared deploy target/key (dev, prod and demo all use
-   it); `DEV_*` / `PROD_*` = one environment's own domain + DB password; the rest
-   are provider tokens or shared services.
+   `JWT_SECRET` is per environment because NFR-OPS-02 asks for independent
+   signing keys. Two stacks holding the same one is not immediately
+   exploitable: the guard resolves authorization from each stack's own
+   database, so a token minted on dev names a user id prod's DB does not have,
+   and the session cookie is host-only. But that leaves an unguessable id as
+   the only thing between a leaked dev key and a prod session, and an id is
+   not a secret by design. A new key signs everyone on that stack out once.
 
-   The auth secrets (`JWT_SECRET`, `ADMIN_*`, see
-   [ADR 0019](../docs/adr/0019-session-auth-argon2-jwt-cookie.md)) are
-   **unprefixed**, and each environment gives them its own value: define them
-   as _environment_ secrets under Settings → Environments → `dev` / `prod`,
-   which shadow a repo-level secret of the same name. Both deploy jobs already
-   run under `environment:`, so nothing in the workflows changes — but a
-   `JWT_SECRET` defined only at repo level is one signing key for both stacks,
-   which is what NFR-OPS-02 asks you not to do.
+   The `prod` environment allows deployments from `v*` tags and `main` only,
+   with no required reviewer: pushing a tag or running _Deploy prod_ by hand is
+   already the decision.
 
-   Two stacks holding the same signing key is not immediately exploitable —
-   the guard resolves authorization from each stack's own database, so a token
-   minted on dev names a user id prod's DB does not have, and the session
-   cookie is host-only, so a browser never carries one to the other host. But
-   that leaves an unguessable id as the only thing between a leaked dev key
-   and a prod session, and an id is not a secret by design. A real client prod
-   (private repo) always has its own.
+   Repo secrets:
 
    <!-- prettier-ignore -->
    | Secret | Content |
@@ -118,14 +119,19 @@ Whatever the provider, the VM needs:
    | `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → template "Edit zone DNS", scoped to vikkoch.com |
    | `TF_API_TOKEN` | app.terraform.io → User Settings → Tokens (exported as `TF_TOKEN_app_terraform_io` in CI) |
    | `DEPLOY_SSH_PRIVATE_KEY` | Private half of the deploy key from step 1 (dev CD, prod CD and demo-up all use it) |
-   | `DEV_POSTGRES_PASSWORD` | The dev stack's database password. Must stay **stable across deploys** |
-   | `PROD_POSTGRES_PASSWORD` | The prod stack's database password (its own volume). Must stay **stable across deploys** |
    | `ADMIN_EMAIL` | Login of the bootstrap admin created on every deploy if missing (dev/prod/demo) |
    | `ADMIN_PASSWORD` | Its first-boot password, ≥ 8 chars, no `$` (see below). Rotate it in-app after first login |
-   | `JWT_SECRET` | Signs the session JWT. **Per environment** (see above); demo generates its own. ≥ 32 chars, **stable across deploys**. Generate one: `openssl rand -base64 48` |
    | `INBOX_PASSWORD` | Basic-auth password for the dev/demo/public-prod Mailpit reviewer inbox and the simulated back office's page (username `reviewer`) |
-   | `ERP_SIM_TOKEN` | The prod demo's simulated back office's machine token: seeded as its hash, used by the simulator. Generate one: `printf '%s.%s\n' "$(openssl rand -base64 6 \| tr '+/' '-_')" "$(openssl rand -base64 32 \| tr '+/' '-_' \| tr -d '=')"` |
    | `GRAFANA_ADMIN_PASSWORD` | Grafana `admin` password on the dev/prod observability stack. Optional — unset skips it |
+
+   Environment secrets, in `dev` and `prod` unless marked:
+
+   <!-- prettier-ignore -->
+   | Secret | Content |
+   | --- | --- |
+   | `POSTGRES_PASSWORD` | The stack's database password (its own volume). Must stay **stable across deploys** |
+   | `JWT_SECRET` | Signs the session JWT; demo generates its own. ≥ 32 chars, **stable across deploys**. Generate one: `openssl rand -base64 48` |
+   | `ERP_SIM_TOKEN` | `prod` only: the simulated back office's machine token, seeded as its hash, used by the simulator. Generate one: `printf '%s.%s\n' "$(openssl rand -base64 6 \| tr '+/' '-_')" "$(openssl rand -base64 32 \| tr '+/' '-_' \| tr -d '=')"` |
 
    Values landing in a stack's `.env` must contain **no `$`** — Compose reads
    that file for interpolation and would treat `$` as a variable reference.
@@ -134,16 +140,17 @@ Whatever the provider, the VM needs:
    fail fast if `JWT_SECRET` or `ADMIN_PASSWORD` is missing or too short,
    rather than letting the api crash-loop behind a smoke-check timeout.
 
-   Plus Actions **variables** (same page, Variables tab — not secret):
+   Plus Actions **variables** (not secret), at repo level:
 
    <!-- prettier-ignore -->
    | Variable | Content |
    | --- | --- |
    | `ACME_EMAIL` | Let's Encrypt account email Traefik registers with |
    | `DEPLOY_HOST` | Public IP (or DNS name) of the long-lived dev/prod VM, SSH target for CD |
-   | `DEV_APP_DOMAIN` | Hostname of the dev stack (A record → `DEPLOY_HOST`, DNS-only), e.g. b2b-dev.… |
-   | `PROD_APP_DOMAIN` | Hostname of the public-prod stack (A record → `DEPLOY_HOST`, DNS-only), e.g. b2b.… |
    | `GRAFANA_DOMAIN` | Ops hostname for Grafana (A record → `DEPLOY_HOST`, DNS-only). Set this + the `GRAFANA_ADMIN_PASSWORD` secret to turn on central logs (ADR 0016); leave unset to skip |
+
+   and per environment, `APP_DOMAIN`: the stack's hostname (A record →
+   `DEPLOY_HOST`, DNS-only), e.g. b2b-dev.… on `dev` and b2b.… on `prod`.
 
    Alert mail is **not** configured through CI. Dev and the public prod send
    application mail via Mailpit, which sits in the app stack's network where
@@ -167,18 +174,26 @@ by `Host` header and one shared observability stack collects both their logs.
   that changes it (see [Seeding a demo stack](#seeding-a-demo-stack)).
 - **public prod** — deployed on pushing a `v*.*.*` release tag (`release.yml` →
   [deploy-prod.yml](../.github/workflows/deploy-prod.yml)), from the promoted
-  **version-tagged** image (byte-identical to the sha dev ran). It runs the
-  English shop (`deployments/slaney-labware-ie`), reset to its seed bundle by
-  every release that changes it. It is a portfolio demonstration, so it keeps the Mailpit
+  **version-tagged** image (byte-identical to the sha dev ran), or by hand
+  (below). It runs the English shop (`deployments/slaney-labware-ie`), reset to
+  its seed bundle by every deploy that changes it. It is a portfolio demonstration, so it keeps the Mailpit
   reviewer inbox (below) and stays out of search results
   (`SEO_INDEXABLE=false`) — like dev and the demo.
 
-  **Redeploying a release** needs no tag: run _Deploy prod_ by hand (Actions →
-  Deploy prod → Run workflow) with _Use workflow from_ set to the release's tag.
-  Images, config, seed bundle and seeder all come from that tag, so it ships
-  exactly what the release shipped. Tick _Reset to seed_ to reset the shop to
-  its bundle although nothing in it changed. Any ref other than a `v*` tag is
-  refused.
+  **Deploying by hand** (Actions → Deploy prod → Run workflow): with _Use
+  workflow from_ set to a release's tag it redeploys that release; set to
+  `main` it deploys main's newest build ahead of a release, for a changed
+  config, text or seed bundle ([ADR 0080](../docs/adr/0080-redeploy-public-prod-from-main-by-hand.md)).
+  Images, config, seed bundle and seeder all come from that one ref. From
+  `main`, wait until `ci.yml` has finished on the commit: its images exist only
+  then, and the run refuses before touching the VM until they do. Tick _Reset
+  to seed_ to reset the shop to its bundle although nothing in it changed. Any
+  other ref is refused.
+
+  The workflow is read from the ref as well, so a release tagged before
+  environment-scoped names still reads the repo-level `PROD_APP_DOMAIN` and
+  `PROD_POSTGRES_PASSWORD`. Keep those until a newer release exists, then delete
+  them with `DEV_APP_DOMAIN` and `DEV_POSTGRES_PASSWORD`.
 
 A real **client prod** is a separate, client-owned VM deployed from the private
 repo — same `deploy.sh`, its own config and real SMTP, no Mailpit, and
@@ -210,7 +225,7 @@ the bundle, the seeder build, the stack's `deployment.json` and its
 `ERP_SIM_TOKEN` if it has one — on the schema,
 and a run that would load the same again leaves the stack and its data alone.
 So dev keeps what was done on it until a merge changes its bundle, and prod
-until a release does. `SEED_FORCE=1` resets regardless; on prod that is the
+until a deploy does. `SEED_FORCE=1` resets regardless; on prod that is the
 _Reset to seed_ box when running _Deploy prod_ by hand.
 
 **A simulated back office.** A bundle with a `simulation.json` describes one

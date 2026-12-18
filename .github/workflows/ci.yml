@@ -282,11 +282,10 @@ jobs:
 
   # Merge to main auto-deploys the dev environment (NFR-OPS-01/-02) with the
   # sha-pinned images published above, via the same infra/deploy.sh used for
-  # rehearsals and demo-up. Prod is deployed separately, from a release tag
-  # (release.yml). Needs (see infra/README.md): repo variables DEPLOY_HOST,
-  # DEV_APP_DOMAIN, ACME_EMAIL + secrets DEPLOY_SSH_PRIVATE_KEY,
-  # DEV_POSTGRES_PASSWORD, INBOX_PASSWORD, JWT_SECRET, ADMIN_EMAIL,
-  # ADMIN_PASSWORD.
+  # rehearsals and demo-up. Prod is deployed separately (deploy-prod.yml).
+  # Needs (see infra/README.md): repo variables DEPLOY_HOST, ACME_EMAIL +
+  # secrets DEPLOY_SSH_PRIVATE_KEY, INBOX_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD;
+  # dev environment variable APP_DOMAIN + secrets POSTGRES_PASSWORD, JWT_SECRET.
   deploy-dev:
     if: github.event_name == 'push'
     needs: merge-manifests
@@ -294,7 +293,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: dev
-      url: https://${{ vars.DEV_APP_DOMAIN }}
+      url: https://${{ vars.APP_DOMAIN }}
     steps:
       - uses: actions/checkout@v7
 
@@ -312,12 +311,11 @@ jobs:
         env:
           SSH_OPTS: -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 -i ${{ github.workspace }}/.deploy-key
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
-          APP_DOMAIN: ${{ vars.DEV_APP_DOMAIN }}
+          APP_DOMAIN: ${{ vars.APP_DOMAIN }}
           ACME_EMAIL: ${{ vars.ACME_EMAIL }}
-          POSTGRES_PASSWORD: ${{ secrets.DEV_POSTGRES_PASSWORD }}
-          # Session signing key + the bootstrap admin the one-shot creates if
-          # missing. Shared with prod rather than per-stack: the
-          # guard resolves authorization from each stack's own database.
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          # Session signing key, the environment's own (NFR-OPS-02), and the
+          # bootstrap admin the one-shot creates if missing.
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
@@ -334,11 +332,11 @@ jobs:
           GRAFANA_ADMIN_PASSWORD: ${{ secrets.GRAFANA_ADMIN_PASSWORD }}
         run: |
           : "${DEPLOY_HOST:?repo variable DEPLOY_HOST is not set}"
-          : "${APP_DOMAIN:?repo variable DEV_APP_DOMAIN is not set}"
+          : "${APP_DOMAIN:?dev variable APP_DOMAIN is not set}"
           : "${ACME_EMAIL:?repo variable ACME_EMAIL is not set}"
-          : "${POSTGRES_PASSWORD:?secret DEV_POSTGRES_PASSWORD is not set}"
+          : "${POSTGRES_PASSWORD:?dev secret POSTGRES_PASSWORD is not set}"
           : "${INBOX_PASSWORD:?secret INBOX_PASSWORD is not set}"
-          : "${JWT_SECRET:?secret JWT_SECRET is not set}"
+          : "${JWT_SECRET:?dev secret JWT_SECRET is not set}"
           : "${ADMIN_EMAIL:?secret ADMIN_EMAIL is not set}"
           : "${ADMIN_PASSWORD:?secret ADMIN_PASSWORD is not set}"
           # Same floors the api enforces at boot (apps/api/src/platform/env.ts) — check

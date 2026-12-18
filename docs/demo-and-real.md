@@ -25,12 +25,12 @@ arrives as a [migration map](../deployments/fixture/config/README.md#when-a-rele
 <!-- prettier-ignore -->
 |  | Test fixture | Coffee Kontor | Slaney Labware | Client |
 | --- | --- | --- | --- | --- |
-| **Runs on** | test suites, local serving | the demo VM, every merge to `main` | the demo VM, every release tag | the client's own VM, by hand |
+| **Runs on** | test suites, local serving | the demo VM, every merge to `main` | the demo VM, every release tag or by hand from `main` | the client's own VM, by hand |
 | **Language** | English | German | English (Ireland) | its own |
 | **Sells to** | businesses and private buyers | businesses and private buyers | companies only | its own choice |
 | **Back office** | none | none: the admin panel owns everything | simulated: owns catalog, customers, orders | the client's ERP, through the private adapter |
 | **Prices** | tax included | tax included | tax added | its own basis |
-| **Content** | seed bundle | seed bundle, reset by a deploy that changes it | seed bundle, reset by a release that changes it | real, never seeded |
+| **Content** | seed bundle | seed bundle, reset by a deploy that changes it | seed bundle, reset by a deploy that changes it | real, never seeded |
 | **Mail** | a local sink | a sink with a reviewer inbox | a sink with a reviewer inbox | real SMTP |
 | **Search engines** | — | kept out | kept out | indexed |
 

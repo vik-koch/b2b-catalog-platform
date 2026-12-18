@@ -6,19 +6,20 @@
 # Two ways in, one job:
 #   - release.yml calls it once the tag's images are promoted;
 #   - run by hand with "Use workflow from" set to a release tag, it redeploys
-#     that release: to go back to an earlier release, or — with "Reset to
-#     seed" ticked — to reset the shop to its seed bundle although nothing in
+#     that release; set to main, it deploys main's newest tested build ahead
+#     of a release, for a changed config, text or seed bundle (ADR 0080).
+#     "Reset to seed" resets the shop to its seed bundle although nothing in
 #     it changed. Any other ref is refused.
-# Images, config, seed bundle and seeder all come from the tag, so a redeploy
-# ships exactly what the release shipped.
+# Images, config, seed bundle and seeder all come from the one ref: a strict
+# config schema refuses a key the image does not know, so they never mix.
 #
 # Public prod is a portfolio demonstration: the English shop
 # (deployments/slaney-labware-ie), reset to its seed bundle whenever that
 # changed, with the Mailpit sink + reviewer inbox (no real mail leaves). Needs
-# (see infra/README.md):
-# repo variables DEPLOY_HOST, PROD_APP_DOMAIN, ACME_EMAIL + secrets
-# DEPLOY_SSH_PRIVATE_KEY, PROD_POSTGRES_PASSWORD, INBOX_PASSWORD, JWT_SECRET,
-# ADMIN_EMAIL, ADMIN_PASSWORD, ERP_SIM_TOKEN.
+# (see infra/README.md): repo variables DEPLOY_HOST, ACME_EMAIL + secrets
+# DEPLOY_SSH_PRIVATE_KEY, INBOX_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD; prod
+# environment variable APP_DOMAIN + secrets POSTGRES_PASSWORD, JWT_SECRET,
+# ERP_SIM_TOKEN.
 name: Deploy prod
 
 on:
@@ -44,13 +45,26 @@ jobs:
       cancel-in-progress: false
     environment:
       name: prod
-      url: https://${{ vars.PROD_APP_DOMAIN }}
+      url: https://${{ vars.APP_DOMAIN }}
     steps:
-      - name: Require a release tag
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+      - name: Require a release tag or main
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') && github.ref != 'refs/heads/main' }}
         run: |
-          echo "Prod deploys a release: run this from a v*.*.* tag, not $GITHUB_REF" >&2
+          echo "Prod deploys a release or main: run this from a v*.*.* tag or main, not $GITHUB_REF" >&2
           exit 1
+
+      # A tag ships its promoted version; main its sha build, which exists only
+      # once ci.yml has pushed it. Checked before anything on the VM changes.
+      - name: Resolve the images
+        id: images
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then tag="${GITHUB_REF_NAME#v}"; else tag="sha-$GITHUB_SHA"; fi
+          image_base="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for app in api web; do
+            docker manifest inspect "$image_base-$app:$tag" >/dev/null ||
+              { echo "No $app image $tag yet: wait for ci.yml on this commit to finish" >&2; exit 1; }
+          done
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
 
@@ -74,11 +88,12 @@ jobs:
         env:
           SSH_OPTS: -o StrictHostKeyChecking=accept-new -o ConnectTimeout=5 -i ${{ github.workspace }}/.deploy-key
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
-          APP_DOMAIN: ${{ vars.PROD_APP_DOMAIN }}
+          APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+          IMAGE_TAG: ${{ steps.images.outputs.tag }}
           ACME_EMAIL: ${{ vars.ACME_EMAIL }}
-          POSTGRES_PASSWORD: ${{ secrets.PROD_POSTGRES_PASSWORD }}
-          # Session signing key + the bootstrap admin the one-shot creates if
-          # missing, shared with the dev stack — see the note in ci.yml.
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          # Session signing key, the environment's own (NFR-OPS-02), and the
+          # bootstrap admin the one-shot creates if missing.
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
@@ -113,12 +128,12 @@ jobs:
           MEDIA_BACKUP_KEEP_DAYS: ${{ vars.MEDIA_BACKUP_KEEP_DAYS }}
         run: |
           : "${DEPLOY_HOST:?repo variable DEPLOY_HOST is not set}"
-          : "${APP_DOMAIN:?repo variable PROD_APP_DOMAIN is not set}"
+          : "${APP_DOMAIN:?prod variable APP_DOMAIN is not set}"
           : "${ACME_EMAIL:?repo variable ACME_EMAIL is not set}"
-          : "${POSTGRES_PASSWORD:?secret PROD_POSTGRES_PASSWORD is not set}"
+          : "${POSTGRES_PASSWORD:?prod secret POSTGRES_PASSWORD is not set}"
           : "${INBOX_PASSWORD:?secret INBOX_PASSWORD is not set}"
-          : "${ERP_SIM_TOKEN:?secret ERP_SIM_TOKEN is not set}"
-          : "${JWT_SECRET:?secret JWT_SECRET is not set}"
+          : "${ERP_SIM_TOKEN:?prod secret ERP_SIM_TOKEN is not set}"
+          : "${JWT_SECRET:?prod secret JWT_SECRET is not set}"
           : "${ADMIN_EMAIL:?secret ADMIN_EMAIL is not set}"
           : "${ADMIN_PASSWORD:?secret ADMIN_PASSWORD is not set}"
           # Same floors the api enforces at boot (apps/api/src/platform/env.ts) — check
@@ -130,21 +145,20 @@ jobs:
           # finds out once the shop is already closed for the reset.
           [[ $ERP_SIM_TOKEN =~ ^[A-Za-z0-9_-]{8}\.[A-Za-z0-9_-]{32,}$ ]] ||
             { echo "ERP_SIM_TOKEN must be <8 base64url chars>.<32+ base64url chars>" >&2; exit 1; }
-          version="${GITHUB_REF_NAME#v}"
           image_base="ghcr.io/${GITHUB_REPOSITORY,,}"
 
           # SHA1 htpasswd entry for Traefik basic-auth. SHA1 (not bcrypt) keeps
           # the string free of '$', which Compose would treat as interpolation.
           inbox_hash=$(printf '%s' "$INBOX_PASSWORD" | openssl sha1 -binary | openssl base64)
 
-          # Deployed from the version tag — byte-identical to the sha image dev
-          # ran (release.yml promoted it). POSTGRES_PASSWORD must stay stable
-          # across deploys — the prod volume keeps the first it ever saw.
+          # Byte-identical to a sha image dev ran, whichever the ref.
+          # POSTGRES_PASSWORD must stay stable across deploys: the prod volume
+          # keeps the first it ever saw.
           cat > "$RUNNER_TEMP/prod.env" <<EOF
           STACK_NAME=prod
           APP_DOMAIN=$APP_DOMAIN
-          API_IMAGE=$image_base-api:$version
-          WEB_IMAGE=$image_base-web:$version
+          API_IMAGE=$image_base-api:$IMAGE_TAG
+          WEB_IMAGE=$image_base-web:$IMAGE_TAG
           # Long-lived stack: nightly backups (NFR-OPS-04, ADRs 0017, 0028, 0067).
           COMPOSE_PROFILES=backup
           BACKUP_S3_ENDPOINT=$BACKUP_S3_ENDPOINT
