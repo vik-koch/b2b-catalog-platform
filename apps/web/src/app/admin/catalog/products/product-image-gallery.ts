@@ -6,13 +6,24 @@ import {
   CdkDropList,
   moveItemInArray,
 } from '@angular/cdk/drag-drop';
-import { Component, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
 import {
+  PRODUCT_IMAGES_MAX,
   ProductImageInput,
   ProductVariantInput,
 } from '@b2b-catalog-platform/shared/admin/catalog';
-import { ACCEPTED_IMAGE_MIME_TYPES } from '@b2b-catalog-platform/shared/platform';
+import {
+  ACCEPTED_IMAGE_MIME_TYPES,
+  fillText,
+} from '@b2b-catalog-platform/shared/platform';
 import { IconButton } from '@b2b-catalog-platform/ui/actions/icon-button';
 import { delayedLoading } from '@b2b-catalog-platform/ui/core/delayed-loading';
 import { RovingGroup } from '@b2b-catalog-platform/ui/core/roving-group';
@@ -155,32 +166,38 @@ import { CatalogUploadsService } from '../uploads/catalog-uploads.service';
           </li>
         }
 
-        <li>
-          <input
-            #fileInput
-            type="file"
-            class="hidden"
-            [accept]="accept"
-            multiple
-            (change)="onFiles($event)"
-          />
-          <button
-            type="button"
-            [uiFileTarget]="accept"
-            [fileTargetMultiple]="true"
-            uiDropZone
-            class="size-26"
-            [disabled]="uploading()"
-            (click)="fileInput.click()"
-            (filesReceived)="upload($event)"
-          >
-            <ui-icon [glyph]="imagePlusIcon" class="size-6" />
-            <span class="text-xs">
-              {{ showUploading() ? adminText.upload.progress : text.add }}
-            </span>
-          </button>
-        </li>
+        @if (room() > 0) {
+          <li>
+            <input
+              #fileInput
+              type="file"
+              class="hidden"
+              [accept]="accept"
+              multiple
+              (change)="onFiles($event)"
+            />
+            <button
+              type="button"
+              [uiFileTarget]="accept"
+              [fileTargetMultiple]="true"
+              uiDropZone
+              class="size-26"
+              [disabled]="uploading()"
+              (click)="fileInput.click()"
+              (filesReceived)="upload($event)"
+            >
+              <ui-icon [glyph]="imagePlusIcon" class="size-6" />
+              <span class="text-xs">
+                {{ showUploading() ? adminText.upload.progress : text.add }}
+              </span>
+            </button>
+          </li>
+        }
       </ul>
+
+      @if (room() <= 0) {
+        <p class="mt-3 text-xs text-ink-subtle">{{ limitLabel }}</p>
+      }
 
       @if (error()) {
         <p uiErrorText class="mt-2" role="alert">{{ error() }}</p>
@@ -204,6 +221,14 @@ export class ProductImageGallery {
   readonly variants = input<readonly ProductVariantInput[]>([]);
   readonly valueChange = output<ProductImageInput[]>();
 
+  /** How many more pictures the product can take. */
+  protected readonly room = computed(
+    () => PRODUCT_IMAGES_MAX - this.value().length,
+  );
+  protected readonly limitLabel = fillText(this.text.limit, {
+    count: PRODUCT_IMAGES_MAX,
+  });
+
   protected readonly uploading = signal(false);
   /** The tile stops taking files at once; its words wait out a quick upload. */
   protected readonly showUploading = delayedLoading(this.uploading);
@@ -223,15 +248,17 @@ export class ProductImageGallery {
       files = [framed];
     }
     if (files.length === 0) return;
+    const fitting = files.slice(0, Math.max(0, this.room()));
     this.uploading.set(true);
     this.error.set(null);
     try {
       const uploaded: ProductImageInput[] = [];
-      for (const file of files) {
+      for (const file of fitting) {
         const stored = await this.uploads.uploadImage(file);
         uploaded.push({ ...stored, variantId: null });
       }
       this.valueChange.emit([...this.value(), ...uploaded]);
+      if (fitting.length < files.length) this.error.set(this.text.leftOut);
     } catch {
       this.error.set(this.adminText.upload.error);
     } finally {
@@ -276,6 +303,7 @@ export class ProductImageGallery {
   }
 
   protected remove(index: number): void {
+    this.error.set(null);
     this.valueChange.emit(this.value().filter((_, i) => i !== index));
   }
 

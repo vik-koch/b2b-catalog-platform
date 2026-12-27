@@ -217,6 +217,11 @@ export const adminCatalogTextShape = {
                * choice for a picture of the whole range (FR-CAT-11). */
               variantAria: z.string(),
               noVariant: z.string(),
+              /** Shown in place of the add tile once the gallery is full;
+               * `{count}`. */
+              limit: z.string(),
+              /** After an upload of more files than there was room for. */
+              leftOut: z.string(),
               /** Opens a stored picture in the framer again. */
               reframe: z.string(),
             })

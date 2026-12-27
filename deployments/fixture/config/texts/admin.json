@@ -311,6 +311,8 @@
           "add": "Add images",
           "variantAria": "Variant this picture shows",
           "noVariant": "No variant",
+          "limit": "A product can have up to {count} images.",
+          "leftOut": "Some of the chosen images did not fit and were left out.",
           "reframe": "Frame again"
         },
         "variants": {

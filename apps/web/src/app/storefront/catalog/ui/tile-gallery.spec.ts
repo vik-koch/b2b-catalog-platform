@@ -72,6 +72,20 @@ describe('TileGallery', () => {
     expect(activeIndex(f)).toBe(0);
   });
 
+  it('drops the gaps between the marks once they would outgrow the photo', () => {
+    const marks = (count: number) => {
+      TestBed.resetTestingModule();
+      const f = render(Array.from({ length: count }, (_, n) => img(n)));
+      return (f.nativeElement as HTMLElement).querySelector(
+        'a > [aria-hidden="true"]',
+      );
+    };
+
+    expect(marks(20)?.classList).toContain('gap-1');
+    expect(marks(60)?.classList).not.toContain('gap-1');
+    expect(marks(60)?.childElementCount).toBe(60);
+  });
+
   it('shows the placeholder instead of an image when there are none', () => {
     const f = render([]);
     const root = f.nativeElement as HTMLElement;
