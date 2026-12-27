@@ -13,10 +13,10 @@ import type { StructuredNode } from '../../platform/page-seo';
 import { absoluteUrl } from '../../platform/public-origin';
 
 /** Untracked stock states none: the page shows no badge. */
-const AVAILABILITY: Record<ProductAvailability, string | null> = {
+const AVAILABILITY: Record<ProductAvailability, string> = {
   in: 'https://schema.org/InStock',
   low: 'https://schema.org/LimitedAvailability',
-  out: null,
+  out: 'https://schema.org/OutOfStock',
 };
 
 /**
@@ -49,7 +49,8 @@ export function breadcrumbNode(
 
 /**
  * The product with the offer a guest is shown: the piece's price, which the
- * page opens on. An empty shelf shows no price, so it states no offer.
+ * page opens on. An empty shelf keeps its offer, as the page keeps the price:
+ * search engines refuse a product without one.
  */
 export function productNode(
   origin: string,
@@ -60,7 +61,6 @@ export function productNode(
 ): StructuredNode {
   const url = `${origin}/product/${item.slug}`;
   const availability = item.availability && AVAILABILITY[item.availability];
-  const offered = item.availability !== 'out';
   const price = (
     item.prices.piece /
     10 ** currencyFractionDigits(money)
@@ -74,26 +74,22 @@ export function productNode(
       ? { image: item.images.map((image) => absoluteUrl(origin, image.full)) }
       : {}),
     category: item.category.name,
-    ...(offered
-      ? {
-          offers: {
-            '@type': 'Offer',
-            url,
-            price,
-            priceCurrency: money.code,
-            ...(availability ? { availability } : {}),
-            ...(tax.basis === 'none'
-              ? {}
-              : {
-                  priceSpecification: {
-                    '@type': 'UnitPriceSpecification',
-                    price,
-                    priceCurrency: money.code,
-                    valueAddedTaxIncluded: tax.basis === 'included',
-                  },
-                }),
-          },
-        }
-      : {}),
+    offers: {
+      '@type': 'Offer',
+      url,
+      price,
+      priceCurrency: money.code,
+      ...(availability ? { availability } : {}),
+      ...(tax.basis === 'none'
+        ? {}
+        : {
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price,
+              priceCurrency: money.code,
+              valueAddedTaxIncluded: tax.basis === 'included',
+            },
+          }),
+    },
   };
 }

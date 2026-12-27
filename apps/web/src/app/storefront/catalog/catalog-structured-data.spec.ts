@@ -50,11 +50,14 @@ describe('productNode (NFR-SEO-07)', () => {
     ).not.toHaveProperty('availability');
   });
 
-  it('states no offer for an empty shelf, whose page shows no price', () => {
+  it('keeps the offer of an empty shelf, stated as out of stock', () => {
     const out = productDetail({ availability: 'out' });
     expect(
-      productNode(origin, out, undefined, euro, included),
-    ).not.toHaveProperty('offers');
+      productNode(origin, out, undefined, euro, included)['offers'],
+    ).toMatchObject({
+      price: '12.50',
+      availability: 'https://schema.org/OutOfStock',
+    });
   });
 
   it('names its pictures whole', () => {

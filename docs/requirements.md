@@ -1108,7 +1108,7 @@ A link to a page shared in a messenger or a social network shows the page's name
 
 #### <a id="nfr-seo-07"></a>NFR-SEO-07 — Pages described to search engines
 
-The pages describe themselves to search engines in structured data, which may then show them as richer results. A product page states the product, its pictures and its offer: the price and the availability a guest is shown ([FR-AUTH-05](#fr-auth-05), [FR-STOCK-03](#fr-stock-03)), and whether that price includes tax ([NFR-LEGAL-11](#nfr-legal-11)). Product and category pages state the path to them through the categories. The main page states the business, with its contact details and, where the deployment names them, its places elsewhere and its pickup locations with their opening hours. Structured data never claims what the page does not show, and a product a guest cannot buy states no offer.
+The pages describe themselves to search engines in structured data, which may then show them as richer results. A product page states the product, its pictures and its offer: the price and the availability a guest is shown ([FR-AUTH-05](#fr-auth-05), [FR-STOCK-03](#fr-stock-03)), and whether that price includes tax ([NFR-LEGAL-11](#nfr-legal-11)). Product and category pages state the path to them through the categories. The main page states the business, with its contact details and, where the deployment names them, its places elsewhere and its pickup locations with their opening hours. Structured data never claims what the page does not show, and a product that is out of stock keeps its offer, stated as out of stock.
 
 #### <a id="nfr-seo-08"></a>NFR-SEO-08 — Search engines told of changes
 
