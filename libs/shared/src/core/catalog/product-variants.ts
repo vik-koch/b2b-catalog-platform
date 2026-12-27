@@ -5,7 +5,7 @@
  */
 
 /** The list is read at a glance, not searched. */
-export const PRODUCT_VARIANTS_MAX = 20;
+export const PRODUCT_VARIANTS_MAX = 30;
 
 /** A variant name is a one-line label over a picture. */
 export const PRODUCT_VARIANT_NAME_MAX_LENGTH = 40;

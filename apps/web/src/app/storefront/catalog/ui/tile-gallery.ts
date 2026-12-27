@@ -6,6 +6,9 @@ import { ImagePlaceholder } from '@b2b-catalog-platform/ui/content/image-placeho
 import { brokenImages } from '@b2b-catalog-platform/ui/core/broken-images';
 import { swipeStep, touchX } from '@b2b-catalog-platform/ui/core/swipe';
 
+/** The most pictures whose marks keep a gap between them. */
+const MARKS_WITH_GAPS = 20;
+
 /** `lazy` near the viewport, `eager` with the page, `high` ahead of other
  * images. Only the first photo; the rest load when wanted. */
 export type ImagePriority = 'lazy' | 'eager' | 'high';
@@ -75,12 +78,15 @@ export type ImagePriority = 'lazy' | 'eager' | 'high';
 
       @if (hasMultiple()) {
         <div
-          class="pointer-events-none absolute inset-x-2 bottom-2 flex gap-1"
+          class="pointer-events-none absolute inset-x-2 bottom-2 flex"
+          [class.gap-1]="!crowded()"
           aria-hidden="true"
         >
           @for (img of images(); track $index) {
             <span
-              class="h-0.5 flex-1 rounded-full transition-colors"
+              class="h-0.5 flex-1 transition-colors"
+              [class.rounded-full]="!crowded()"
+              [class.min-w-2]="crowded() && $index === selected()"
               [class.bg-secondary]="$index === selected()"
               [class.bg-edge-strong]="$index !== selected()"
             ></span>
@@ -177,6 +183,11 @@ export class TileGallery {
   }
 
   protected readonly hasMultiple = computed(() => this.images().length > 1);
+
+  /** Too many for gaps: on a phone's card they would outgrow the photo. */
+  protected readonly crowded = computed(
+    () => this.images().length > MARKS_WITH_GAPS,
+  );
 
   protected readonly broken = brokenImages();
 

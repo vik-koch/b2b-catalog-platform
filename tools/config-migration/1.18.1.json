@@ -1,0 +1,13 @@
+{
+  "from": "v1.18.0",
+  "keys": {
+    "texts/admin.json:catalog.products.editor.images.limit": {
+      "new": "A product can have up to {count} images."
+    },
+    "texts/admin.json:catalog.products.editor.images.leftOut": {
+      "new": "Some of the chosen images did not fit and were left out."
+    }
+  },
+  "drop": [],
+  "moves": {}
+}

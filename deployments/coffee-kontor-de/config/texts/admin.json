@@ -311,6 +311,8 @@
           "add": "Bilder hinzufügen",
           "variantAria": "Variante auf diesem Bild",
           "noVariant": "Keine Variante",
+          "limit": "Ein Produkt kann bis zu {count} Bilder haben.",
+          "leftOut": "Einige der ausgewählten Bilder passten nicht mehr und wurden ausgelassen.",
           "reframe": "Neu zuschneiden"
         },
         "variants": {

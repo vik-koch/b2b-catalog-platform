@@ -30,8 +30,11 @@ export const PRODUCT_ATTRIBUTES_MAX = 100;
 /** Matches the `products.lineNotePrompt` varchar(200): one short question. */
 export const PRODUCT_LINE_NOTE_PROMPT_MAX_LENGTH = 200;
 
-/** A gallery is a short ordered list, not an archive. */
-export const PRODUCT_IMAGES_MAX = 20;
+/**
+ * A bound, not a business rule. Twice `PRODUCT_VARIANTS_MAX`: a picture shows at
+ * most one variant, so each can have two, or one beside shots of the range.
+ */
+export const PRODUCT_IMAGES_MAX = 60;
 
 /**
  * A bound, not a business rule: a deployment sells to a handful of customer
